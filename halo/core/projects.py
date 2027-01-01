@@ -1,11 +1,11 @@
 # Copyright (c) 2026 Lida
 """リリース版のプロジェクト保存先ポリシー（エンジン内部への新規作成防止）。
 
-リリース版（エンジンルートに ``release.json`` が存在するか ``HALO_RELEASE_MODE=1``）では、
+リリース版（エンジンルートに ``release.json`` または ``release_edition.json`` が存在するか ``HALO_RELEASE_MODE=1``）では、
 ユーザーの新規プロジェクトをエンジン本体フォルダの外側に保存させることで、
 更新・再配布・キャッシュ整理時に自作データとエンジン本体が混在しないようにする。
 
-- 開発版（``release.json`` なし）では従来の ``projects/`` 基準の挙動を維持する。
+- 開発版（いずれの印もなし）では従来の ``projects/`` 基準の挙動を維持する。
 - 環境変数:
   - ``HALO_PROJECTS_DIR``: ユーザープロジェクトの保存先フォルダを明示指定
   - ``HALO_RELEASE_MODE``: ``1/true/yes/on`` でリリース版判定を強制、``0/false/no/off`` で開発版扱い
@@ -47,7 +47,8 @@ def is_release_mode(root=None):
     forced = _parse_bool_env(ENV_RELEASE_MODE)
     if forced is not None:
         return forced
-    return (_root_path(root) / RELEASE_MARKER).is_file()
+    eng = _root_path(root)
+    return (eng / RELEASE_MARKER).is_file() or (eng / "release_edition.json").is_file()
 
 
 def is_inside_engine(path, root=None):

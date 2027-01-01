@@ -27,8 +27,8 @@ python -m halo params                # All project.json parameters & valid range
 | 6 | **Natural Worlds & Weather** (`world_weather`) | Procedural forests, streams, coastlines, valleys, rivers/roads/bridges; GPU shallow-water waves, breaker foam & moving-body coupling; dynamic snow/wetness, deformable footprints, rain impact on roofs/hair/hems & wind fields. | `landscape`, `world-studio`, `layout`, `params --world` |
 | 7 | **VFX, Fluids & 120 Hz Fracture** (`vfx_fracture`) | 21+ VFX presets (slash, fire, lightning, sakura, shield), combustion/cooling fire-smoke fluid sim, turbulent gas grids, metaballs, shockwave refraction, 120 Hz rigid-body & joints, building collapse & terrain craters. | `vfx`, `physics`, `halo.vfx.combust` |
 | 8 | **Lighting, Baking & Path Tracing** (`lighting_materials`) | Toon & PBR rendering (bounce GI, contact shadows, spectral atmospheric multiple scattering, caustics, subsurface transmission), procedural PBR texture baking, cobblestone tracing & path-traced linear EXR output. | `lighting`, `bake`, `trace`, `estimate` |
-| 9 | **48 kHz Physical Acoustics & HRTF** (`acoustics`) | Sample-free 48 kHz modal resonance synthesis (metal, wood, glass, stone, rubber), footsteps, cloth/gear rustle, bubble/river water audio, room-geometry reverb/occlusion & MIT KEMAR 1994 binaural HRTF. | `audio`, `sfx`, `python -m halo.acoustics.studio` |
-| 10 | **Precision CAD & ModelKit** (`cad_kit`) | NURBS/solid modeling for ducts, architecture & props (STEP/GLB export, wall auditing, optional OCP) plus modular ModelKit UV/rig/mesh assembly desk. | `python -m halo.cad`, `python -m halo.cad.desk`, `python -m halo.kit.desk` |
+| 9 | **48 kHz Physical Acoustics & HRTF** (`acoustics`) | Sample-free 48 kHz modal resonance synthesis (metal, wood, glass, stone, rubber), footsteps, cloth/gear rustle, bubble/river water audio, room-geometry reverb/occlusion & MIT KEMAR 1994 binaural HRTF. | `audio`, `sfx`, `python -m halo.acoustics.studio projects/sound_studio --open` |
+| 10 | **Precision CAD & ModelKit** (`cad_kit`) | NURBS/solid modeling for ducts, architecture & props (STEP/GLB export, wall auditing, optional OCP) plus modular ModelKit UV/rig/mesh assembly desk. | `python -m halo.cad`, `python -m halo.cad.desk work/cad_editor/cad.json --new`, `python -m halo.modelkit desk` |
 | 11 | **Film Studio, Review & 3D Notes** (`film_review`) | Timeline cuts, cinema cameras, lip-sync & expressions, anime stretch/smear FX, 4-view + clay review sheets, 360° turnaround notes, rehearsals, pixel reverse-picking & OpenCV comparison. | `film-studio`, `render`, `movie`, `review`, `check`, `notes --spin`, `rehearse`, `see`, `pick`, `watch` |
 | 12 | **Playable Game, GLB/VRM & Packager** (`game_export`) | Real-time interactive runtime (WASD, portals, dynamic ground & camera avoidance), rigged GLB/VRM export (`standard` / `replay`) & standalone Windows `.exe` / macOS `.app` packaging. | `play`, `export`, `package`, `halo.rig_io` |
 | 13 | **AI Production & 18 Prompt Templates** (`ai_prompts`) | Natural-language multi-step production, 18 engine-validated prompt templates, PC hardware auto-profiler (14 optional tool checks) & opt-in AI motion models (`kimodo`, `motionbricks`, `animeface`). | `produce`, `prompt list`, `profile`, `models list`, `act`, `join`, `release-gate` |
@@ -41,10 +41,10 @@ python -m halo params                # All project.json parameters & valid range
 | **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | Motion editing, acting timelines, physics & joint breakage checks |
 | **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | Shot sequencing, cinema cameras, expressions & movie export |
 | **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | Terrain sculpting, rivers, roads, bridges, scatter & climate |
-| **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio` | 48 kHz spatial audio, modal SFX & HRTF mixing (browser UI) |
+| **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio projects/sound_studio --open` | 48 kHz spatial audio, modal SFX & HRTF mixing (browser UI) |
 | **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | Slash, fire, fluid, terrain break & demolition VFX |
-| **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk` | Precision NURBS & solid modeling workbench |
-| **ModelKit** | `ModelKit.cmd` | `python -m halo.kit.desk` | Modular mesh, UV, rig & GLB export workbench |
+| **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk work/cad_editor/cad.json --new` | Precision NURBS & solid modeling workbench |
+| **ModelKit** | `ModelKit.cmd` | `python -m halo.modelkit desk` | Modular mesh, UV, rig & GLB export workbench |
 | **3D Notes** | `NOTES.cmd` | `python -m halo notes projects/lida` | 3D annotations, turnaround spin & multi-angle review |
 
 ### Do NOT Reimplement From Scratch
@@ -85,8 +85,8 @@ python -m halo models list              # Optional opt-in AI models & licenses
 | 6 | **自然環境・GPU 浅水波・気象** (`world_weather`) | 森林・渓流・海岸・山岳と川/道/橋の生成、GPU 浅水波・砕波泡・動体干渉、動的積雪と濡れ、変形する足跡、屋根/髪/裾への降雨衝突、風場・草の押し分け。 | `landscape`, `world-studio`, `layout`, `params --world` |
 | 7 | **VFX・燃焼流体・120 Hz 剛体破壊** (`vfx_fracture`) | 21 種以上の VFX プリセット、燃焼/冷却流体（炎・爆発・煙）、乱流ガス格子、メタボール、衝撃波屈折、120 Hz 剛体・ジョイント計算、建物崩落・クレーター変形。 | `vfx`, `physics`, `halo.vfx.combust` |
 | 8 | **照明・材質ベイク・経路積分** (`lighting_materials`) | トゥーン/PBR 両対応（バウンス GI・大気多重散乱・コースティクス・透過光）、PBR マップ自動ベイク、石畳トレース、経路積分リニア EXR 出力。 | `lighting`, `bake`, `trace`, `estimate` |
-| 9 | **48 kHz 物理音響・HRTF** (`acoustics`) | 録音不要の 48 kHz モーダル共振合成（金属・木・ガラス・石・ゴム）、足音・衣擦れ・気泡/河川水音、室内反射/残響・遮蔽、MIT KEMAR 1994 バイノーラル立体音響。 | `audio`, `sfx`, `python -m halo.acoustics.studio` |
-| 10 | **精密 CAD・ModelKit** (`cad_kit`) | ダクト・建築・硬質小物向け NURBS/ソリッド CAD（STEP/GLB 出力・厚み検査・任意で OCP）と UV/リグ/部品組立 ModelKit 机。 | `python -m halo.cad`, `python -m halo.cad.desk`, `python -m halo.kit.desk` |
+| 9 | **48 kHz 物理音響・HRTF** (`acoustics`) | 録音不要の 48 kHz モーダル共振合成（金属・木・ガラス・石・ゴム）、足音・衣擦れ・気泡/河川水音、室内反射/残響・遮蔽、MIT KEMAR 1994 バイノーラル立体音響。 | `audio`, `sfx`, `python -m halo.acoustics.studio projects/sound_studio --open` |
+| 10 | **精密 CAD・ModelKit** (`cad_kit`) | ダクト・建築・硬質小物向け NURBS/ソリッド CAD（STEP/GLB 出力・厚み検査・任意で OCP）と UV/リグ/部品組立 ModelKit 机。 | `python -m halo.cad`, `python -m halo.cad.desk work/cad_editor/cad.json --new`, `python -m halo.modelkit desk` |
 | 11 | **Film Studio・確認図・3D Notes** (`film_review`) | カット構成・シネマカメラ・口パク/表情・作画のび縮み/スミア、4 方向＋無地確認図、一周回転 3D Notes、リハーサル検証、画素逆引き、OpenCV 比較。 | `film-studio`, `render`, `movie`, `review`, `check`, `notes --spin`, `rehearse`, `see`, `pick`, `watch` |
 | 12 | **ゲーム実行・GLB/VRM・単体アプリ化** (`game_export`) | 実時間実行（WASD・ポータル・動的接地・カメラ回避）、GLB/VRM 入出力（`standard` / `replay`）、Windows `.exe` / macOS `.app` パッケージ化。 | `play`, `export`, `package`, `halo.rig_io` |
 | 13 | **AI 制作・18 プロンプト・環境計測** (`ai_prompts`) | 自然言語での複合制作、検証済み 18 プロンプトテンプレート、PC 環境自動計測（14 ツール検知）、同意取得型の任意 AI モデル連携（`kimodo`・`motionbricks`・`animeface`）。 | `produce`, `prompt list`, `profile`, `models list`, `act`, `join`, `release-gate` |

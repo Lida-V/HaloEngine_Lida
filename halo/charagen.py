@@ -16,10 +16,10 @@ HARD RIGHTS/SECURITY POLICY:
 
 CLI:
   python -m halo charagen --list
-  python -m halo charagen projects/my_hero --preset athletic --base tall --seed 42
-  python -m halo charagen projects/my_hero --poly low --hair bob --outfit casual --preview
-  python -m halo charagen projects/crowd --poly crowd --count 5 --seed 10
-  python -m halo charagen projects/hero --max-tris 140000 --morph waist=0.35 hips=0.2 --glb out.glb --sliders
+  python -m halo charagen ../LidaHaloProjects/my_hero --preset athletic --base tall --seed 42
+  python -m halo charagen ../LidaHaloProjects/my_hero --poly low --hair bob --outfit casual --preview
+  python -m halo charagen ../LidaHaloProjects/crowd --poly crowd --count 5 --seed 10
+  python -m halo charagen ../LidaHaloProjects/hero --max-tris 140000 --morph waist=0.35 hips=0.2 --glb out.glb --sliders
 """
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ from typing import Any
 
 from .body import morph as _morph
 from .core.geom import ROOT
+from .core import projects as _projects
 
 # ---------------------------------------------------------------------------
 # i18n helper
@@ -1525,7 +1526,7 @@ def generate(
     resolve_hair(hair, chart=chart)
     resolve_outfit(outfit)
 
-    dest = Path(out_dir).resolve()
+    dest = _projects.resolve_new_project_dir(out_dir).resolve()
     n = int(count)
     if n == 1:
         return _generate_one(
@@ -1552,7 +1553,7 @@ def generate(
     width = max(3, len(str(n)))
     for i in range(n):
         sub_name = f"char_{i + 1:0{width}d}"
-        sub_dir = dest / sub_name
+        sub_dir = _projects.guard_new_project_path(dest / sub_name)
         res = _generate_one(
             sub_dir,
             name=sub_name,
@@ -1644,7 +1645,8 @@ def open_dialog(parent=None, on_created=None):
     body_frame.pack(fill="both", expand=True)
 
     v_name = tk.StringVar(value="original_chara")
-    v_dir = tk.StringVar(value=str(ROOT / "projects"))
+    default_dir = str(_projects.dialog_initial_dir(ROOT, for_new=True))
+    v_dir = tk.StringVar(value=default_dir)
     v_preset = tk.StringVar(value="balanced")
     v_seed = tk.StringVar(value=str(random.randint(1, 99999)))
     v_base = tk.StringVar(value="lida_base")
@@ -1680,7 +1682,7 @@ def open_dialog(parent=None, on_created=None):
     ttk.Button(
         body_frame,
         text=_t("参照…", "Browse…"),
-        command=lambda: (d := filedialog.askdirectory(parent=win, initialdir=v_dir.get() or str(ROOT / "projects"))) and v_dir.set(d),
+        command=lambda: (d := filedialog.askdirectory(parent=win, initialdir=v_dir.get() or default_dir)) and v_dir.set(d),
     ).grid(row=1, column=2, padx=(6, 0), pady=4)
 
     _row(_t("プリセット", "Preset"), 2)
@@ -1783,7 +1785,7 @@ def open_dialog(parent=None, on_created=None):
             proj = _sanitize_project_name(v_name.get())
             seed_val = int(v_seed.get().strip())
             cnt = int(v_count.get())
-            parent_dir = Path(v_dir.get().strip() or str(ROOT / "projects"))
+            parent_dir = Path(v_dir.get().strip() or default_dir)
             out_path = parent_dir / proj
             morph_ov = {k: round(float(var.get()), 3) for k, var in morph_vars.items() if abs(float(var.get())) > 1e-4}
             status_var.set(_t("生成中…", "Generating…"))
@@ -1830,7 +1832,7 @@ def register(p) -> None:
     p.add_argument(
         "out",
         nargs="?",
-        help=_t("出力先フォルダ（例 projects/my_hero）。--list のときは不要", "Output folder (e.g. projects/my_hero). Optional with --list"),
+        help=_t("出力先フォルダ（例 ../LidaHaloProjects/my_hero）。--list のときは不要", "Output folder (e.g. ../LidaHaloProjects/my_hero). Optional with --list"),
     )
     p.add_argument("--name", help=_t("作品名（省略時はフォルダ名）", "Project name (defaults to folder name)"))
     p.add_argument("--preset", default="random", choices=PRESETS, help=_t("キャラクタープリセット", "Character preset"))
@@ -1864,8 +1866,8 @@ def command(a) -> dict[str, Any]:
     if not a.out:
         raise ValueError(
             _bilingual(
-                "出力フォルダを指定してください（例 python -m halo charagen projects/hero）。一覧は --list",
-                "Please specify an output folder (e.g. python -m halo charagen projects/hero). Use --list for options",
+                "出力フォルダを指定してください（例 python -m halo charagen ../LidaHaloProjects/hero）。一覧は --list",
+                "Please specify an output folder (e.g. python -m halo charagen ../LidaHaloProjects/hero). Use --list for options",
             )
         )
     return generate(

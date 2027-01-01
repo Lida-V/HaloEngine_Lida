@@ -64,16 +64,40 @@
 
 ## クイックスタート
 
+### Windows
+
 ```powershell
 git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # 最初に実行：全13領域の機能・収録アセット一覧（依存不要）
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m halo version          # 現在のバージョン確認 (1.0.0.0)
 python -m halo doctor --run     # OS ごとの利用可能機能・不足項目を診断
 ```
 
 **`HaloStudio.cmd`** をダブルクリック（または `python -m halo.ui.hub`）すると統合ランチャーが開きます。
+
+### macOS（Apple Silicon）
+
+エンジンは Python で起動するソース配布です。Intel Mac 用の計算・描画ライブラリは含みません。修正前の v1.0.0.0 ZIP をお持ちの場合は、作品を別の場所に保管し、最新の main を新しいフォルダに展開してください。以下はその直下から実行します。Python 3.13（arm64、Tk 付き）と Homebrew がある場合の例です。
+
+```sh
+brew install sdl3 molten-vk ffmpeg
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -c 'import tkinter, numpy, scipy, PIL'
+sh engine/HaloStudio.sh --check
+sh engine/HaloStudio.sh
+```
+
+描画には SDL3（3.4 以降）と MoltenVK、動画の出力・検査には FFmpeg と ffprobe を使います。デスクトップにログインして実行してください。作品を単体の `.app` にする場合は、再配布可能な構成の Python（例として uv 管理の CPython 3.13）を使い、`python -m halo doctor --only package --run` で最低 OS を確認します。
+
+### Linux (x86_64)
+
+Python 3.13、Tk、SDL3、Vulkan、動画用の FFmpeg を用意し、上と同じ仮想環境と依存パッケージを準備します。`sh engine/HaloStudio.sh --check` で確認し、`sh engine/HaloStudio.sh` で起動します。計算ライブラリの再ビルドが必要な場合は C++17 対応の g++ を用意し、`sh engine/HaloStudio.sh --build-calc` を実行してください。
+
+新規作品はエンジンの外に保存します。`python -m halo new MyProject` は既定の外部フォルダ（`HALO_PROJECTS_DIR` で変更可）を使います。以下の例はエンジンと同じ階層の `LidaHaloProjects` を明示しています。
 
 ### 統合スタジオ・ツール一覧
 
@@ -82,24 +106,24 @@ python -m halo doctor --run     # OS ごとの利用可能機能・不足項目�
 | <img src="assets/ui/cards/motion.png" width="22" align="absmiddle" /> **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | モーション編集・演技・関節破綻検査 |
 | **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | カット構成・カメラ・表情・動画出力 |
 | <img src="assets/ui/cards/layout.png" width="22" align="absmiddle" /> **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | 地形彫刻・河川・道路・橋・配置・天候編集 |
-| <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio` | 48 kHz 空間音響・効果音ミキシング（ブラウザ UI） |
+| <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio projects/sound_studio --open` | 48 kHz 空間音響・効果音ミキシング（ブラウザ UI） |
 | <img src="assets/ui/cards/vfx.png" width="22" align="absmiddle" /> **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | 斬撃・炎・流体・地形破壊・建物崩落 VFX |
-| <img src="assets/ui/cards/cad.png" width="22" align="absmiddle" /> **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk` | 精密 NURBS・ソリッドモデリング環境 |
-| <img src="assets/ui/cards/modelkit.png" width="22" align="absmiddle" /> **ModelKit** | `ModelKit.cmd` | `python -m halo.kit.desk` | 小物・部品向けの統合モデリングツール |
+| <img src="assets/ui/cards/cad.png" width="22" align="absmiddle" /> **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk work/cad_editor/cad.json --new` | 精密 NURBS・ソリッドモデリング環境 |
+| <img src="assets/ui/cards/modelkit.png" width="22" align="absmiddle" /> **ModelKit** | `ModelKit.cmd` | `python -m halo.modelkit desk` | 小物・部品向けの統合モデリングツール |
 | <img src="assets/ui/cards/notes.png" width="22" align="absmiddle" /> **3D Notes** | `NOTES.cmd` | `python -m halo notes projects/lida` | 3D 印付け・ターンアラウンド・多角度確認 |
 | **ゲーム書き出し** | CLI | `python -m halo package <dir> --zip` | `halo play` 作品を独立アプリ（Windows `.exe` / macOS `.app`）化 |
 
 ### 基本 CLI コマンド
 
 ```powershell
-python -m halo new projects/my_character          # 見本から新規作品を作成
-python -m halo review projects/my_character       # 多方向・無地・表情確認図を出力
-python -m halo check projects/my_character        # 形状・ウェイト・貫通検査
-python -m halo render projects/my_character       # 静止画レンダリング（renders/）
-python -m halo movie projects/my_character        # 動画レンダリング（mp4）
+python -m halo new ../LidaHaloProjects/my_character          # 見本から新規作品を作成
+python -m halo review ../LidaHaloProjects/my_character       # 多方向・無地・表情確認図を出力
+python -m halo check ../LidaHaloProjects/my_character        # 形状・ウェイト・貫通検査
+python -m halo render ../LidaHaloProjects/my_character       # 静止画レンダリング（renders/）
+python -m halo movie ../LidaHaloProjects/my_character        # 動画レンダリング（mp4）
 python -m halo play projects/treasure             # プレイ可能デモ（WASD・ドラッグ・ホイール）
-python -m halo export projects/my_character       # 骨・表情付き GLB 出力（--motion, --scene, --mode standard|replay）
-python -m halo package projects/my_character      # 単体ゲームアプリにパッケージ化
+python -m halo export ../LidaHaloProjects/my_character       # 骨・表情付き GLB 出力（--motion, --scene, --mode standard|replay）
+python -m halo package ../LidaHaloProjects/my_character      # 単体ゲームアプリにパッケージ化
 python -m halo params                             # project.json の設計値一覧と範囲
 ```
 
@@ -124,7 +148,7 @@ python -m halo params                             # project.json の設計値一
 python -m halo charagen --list
 
 # 4方向プレビュー付きで単体生成
-python -m halo charagen projects/heroine_01 `
+python -m halo charagen ../LidaHaloProjects/heroine_01 `
   --preset athletic `
   --seed 42 `
   --base lida_base `
@@ -133,13 +157,13 @@ python -m halo charagen projects/heroine_01 `
   --hair ponytail `
   --outfit travel `
   --morph shoulders=0.2 waist=0.35 leg_length=0.25 `
-  --preview projects/heroine_01/preview.png
+  --preview ../LidaHaloProjects/heroine_01/preview.png
 
 # 上限ポリゴン指定で群衆用5体を一括生成
-python -m halo charagen projects/crowd --count 5 --poly crowd --max-tris 25000 --seed 100
+python -m halo charagen ../LidaHaloProjects/crowd --count 5 --poly crowd --max-tris 25000 --seed 100
 
 # 28モーフターゲット＋骨オフセット付き GLB 出力
-python -m halo charagen projects/heroine_02 --preset classic --seed 7 --glb hero.glb --sliders
+python -m halo charagen ../LidaHaloProjects/heroine_02 --preset classic --seed 7 --glb hero.glb --sliders
 ```
 
 ### 14 軸・非破壊体型モーフ
@@ -153,12 +177,12 @@ python -m halo charagen projects/heroine_02 --preset classic --seed 7 --glb hero
 `weight`（肉づき）· `muscle`（筋肉）· `shoulders`（肩幅）· `torso`（胴）· `waist`（くびれ）· `hips`（腰幅）· `seat`（お尻）· `thighs`（もも）· `calves`（すね）· `arms`（腕）· `leg_length`（脚の長さ）· `bust`（胸の大きさ）· `bust_height`（胸の高さ）· `bust_gap`（胸の間隔）
 
 ```powershell
-python -m halo morph projects/my_character                               # 現在値の一覧
-python -m halo morph projects/my_character --set hips=0.4 bust=-0.3      # 値の設定（英語・日本語対応）
-python -m halo morph projects/my_character --look                        # 元形と比較した一周図
-python -m halo morph projects/my_character --sheet hips bust waist       # -1 / 0 / +1 比較シート
-python -m halo morph projects/my_character --glb out.glb --sliders       # 28モーフ付き GLB 出力
-python -m halo morph projects/my_character --reset                       # すべて 0 に戻す
+python -m halo morph ../LidaHaloProjects/my_character                               # 現在値の一覧
+python -m halo morph ../LidaHaloProjects/my_character --set hips=0.4 bust=-0.3      # 値の設定（英語・日本語対応）
+python -m halo morph ../LidaHaloProjects/my_character --look                        # 元形と比較した一周図
+python -m halo morph ../LidaHaloProjects/my_character --sheet hips bust waist       # -1 / 0 / +1 比較シート
+python -m halo morph ../LidaHaloProjects/my_character --glb out.glb --sliders       # 28モーフ付き GLB 出力
+python -m halo morph ../LidaHaloProjects/my_character --reset                       # すべて 0 に戻す
 ```
 
 ---

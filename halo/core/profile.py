@@ -444,24 +444,35 @@ def probe_capabilities():
     d3d11 = (os_kind == "windows" and x64 and (ROOT / "bin/halo_core.dll").is_file())
     tgt = _calc_target()
     gpu_files = {"linux-amd64": "libhalo_gpu.so", "win32-amd64": "halo_gpu.dll", "darwin-arm64": "libhalo_gpu.dylib"}
+    sdl3 = _has_sdl3()
+    vulkan = None
+    if os_kind == "macos":
+        from . import gpu
+        try:
+            vulkan = bool(gpu.vulkan())
+        except (gpu.Absent, OSError):
+            vulkan = False
     sdl_gpu = (
-        tgt in gpu_files
+        sdl3 and vulkan is not False
+        and tgt in gpu_files
         and (ROOT / "bin/gpu" / tgt / gpu_files[tgt]).is_file()
         and (ROOT / "bin/gpu/shaders.bin").is_file()
     )
-    ffmpeg_ok = False
+    ffmpeg_ok = ffprobe_ok = False
     encoders = []
     try:
         from ..film import video
         exe = video.ffmpeg()
         ffmpeg_ok = True
         encoders = sorted(video._available_encoders(exe))
+        ffprobe_ok = bool(shutil.which(str(video.ffprobe())))
     except Exception:
         pass
     return dict(
         d3d11=d3d11,
         sdl_gpu=sdl_gpu,
-        sdl3=_has_sdl3(),
+        sdl3=sdl3,
+        vulkan=vulkan,
         dlss=_has_dll_in("work/sdk/ngx"),
         fsr3=_has_dll_in("work/sdk/ffx"),
         dxr=(os_kind == "windows" and (ROOT / "work/lighting/trace/halo_trace.dll").is_file()),
@@ -471,6 +482,7 @@ def probe_capabilities():
         cad_ocp=_has_cad_ocp(),
         rapier=_has_rapier(),
         ffmpeg=ffmpeg_ok,
+        ffprobe=ffprobe_ok,
         video_encoders=encoders,
         torch=(importlib.util.find_spec("torch") is not None),
         onnxruntime=(importlib.util.find_spec("onnxruntime") is not None),
@@ -543,7 +555,7 @@ def install_guide(hw, caps, tools=None):
     }.get(os_kind, "ffmpeg を導入して PATH に通す")
     sdl_how = {
         "windows": "python engine/setup_sdl.py",
-        "macos": "brew install sdl3",
+        "macos": "brew install sdl3 molten-vk （HALO_SDL・HALO_VULKAN・SDL_VULKAN_LIBRARY の指定先も確認）",
         "linux": "libsdl3 を導入するか、環境変数 HALO_SDL にライブラリの場所を指定",
     }.get(os_kind, "SDL3 を導入")
     geo_how = (
@@ -574,7 +586,8 @@ def install_guide(hw, caps, tools=None):
         else ("recommended" if (cuda and ram_total >= 24) else ("optional" if ram_total >= 16 else "unsupported"))
     )
     af_status = "ready" if ai_ready.get("animeface") else ("recommended" if caps.get("torch") else "optional")
-    sdl_status = "ready" if caps.get("sdl3") else ("recommended" if os_kind != "windows" else "optional")
+    sdl_ready = caps.get("sdl3") and (os_kind != "macos" or caps.get("vulkan") is not False)
+    sdl_status = "ready" if sdl_ready else ("recommended" if os_kind != "windows" else "optional")
     oidn_status = (
         "ready" if caps.get("oidn") else ("recommended" if (os_kind == "windows" and ram_total >= 8) else "unsupported")
     )
@@ -585,10 +598,10 @@ def install_guide(hw, caps, tools=None):
     return [
         _entry(
             "ffmpeg", "FFmpeg / ffprobe", "video",
-            "ready" if caps.get("ffmpeg") else "recommended",
+            "ready" if caps.get("ffmpeg") and caps.get("ffprobe", True) else "recommended",
             "MP4 動画の直接書き出し・音声付き試写・再検証",
             "未導入だと連番PNG+WAV出力になり、動画確認やSNS共有用のMP4生成を手作業で行う必要がある",
-            ffmpeg_how,
+            ffmpeg_how + " （ffprobe は PATH または HALO_FFPROBE で指定）",
             "連番PNGとWAVは ffmpeg なしで書き出し可能",
             "GPL/LGPLビルド混在に注意（配布物には非同梱・ユーザー環境から利用。非GPLエンコーダは HALO_VIDEO_NON_GPL=1）",
             ("HALO_FFMPEG", "HALO_FFPROBE", "HALO_VIDEO_ENCODER", "HALO_VIDEO_NON_GPL"),
@@ -624,14 +637,14 @@ def install_guide(hw, caps, tools=None):
             ("HALO_MODELS",),
         ),
         _entry(
-            "sdl3", "SDL3 ウィンドウ・入力ライブラリ", "window",
+            "sdl3", "SDL3 + MoltenVK" if os_kind == "macos" else "SDL3 ウィンドウ・入力ライブラリ", "window",
             sdl_status,
             "macOS/Linux の窓表示・入力、Windows の SDL_GPU 照合モード",
             "macOS/Linux ではリアルタイム表示・プレイに必要。Windows は標準Direct3D窓があるため任意",
             sdl_how,
             "Windows では標準 Direct3D 窓が利用可能（描画なし計算・静止画確認は不要）",
             "zlib License（各OSで個別導入またはビルド）",
-            ("HALO_SDL", "HALO_RENDER"),
+            ("HALO_SDL", "HALO_RENDER", "HALO_VULKAN", "SDL_VULKAN_LIBRARY") if os_kind == "macos" else ("HALO_SDL", "HALO_RENDER"),
         ),
         _entry(
             "oidn", "Intel OpenImageDenoise (OIDN)", "lighting",
@@ -736,7 +749,7 @@ def recommend(hw, caps, *, priority="balanced", non_gpl=False):
     # 描画バックエンド & アップスケール
     if caps.get("d3d11"):
         backend = "d3d11"
-    elif caps.get("sdl_gpu"):
+    elif caps.get("sdl_gpu") and caps.get("sdl3") and caps.get("vulkan") is not False:
         backend = "sdl_gpu"
     else:
         backend = "cpu_still"
@@ -773,7 +786,7 @@ def recommend(hw, caps, *, priority="balanced", non_gpl=False):
 
     # 動画エンコーダ
     enc = None
-    if caps.get("ffmpeg"):
+    if caps.get("ffmpeg") and caps.get("ffprobe", True):
         enc = recommended_video_encoder(
             caps.get("video_encoders", ()),
             gpu_vendor=hw.get("gpu_vendor", "unknown"),
@@ -789,7 +802,7 @@ def recommend(hw, caps, *, priority="balanced", non_gpl=False):
     else:
         video_mode = "png_wav"
         crf, preset = 18, "fast"
-        reasons["video"] = "対応 ffmpeg エンコーダが見つからないため連番PNG+WAVを推奨"
+        reasons["video"] = "対応 ffmpeg エンコーダまたは ffprobe が見つからないため連番PNG+WAVを推奨"
 
     # 計算デバイス・並列数
     compute_dev = "opencl_auto" if (caps.get("opencl_lib") and vram >= 2 and ram_total >= 8) else "cpu"

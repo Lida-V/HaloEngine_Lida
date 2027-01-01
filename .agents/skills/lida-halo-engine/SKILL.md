@@ -28,7 +28,7 @@ Read [`docs/CAPABILITIES.md`](../../../docs/CAPABILITIES.md) for the complete re
 - **VFX & Fracture (`vfx_fracture`)**: `vfx` (21+ presets, combustion fluids, gas grids, metaballs), `physics` (120 Hz rigid-body & collapse)
 - **Lighting & Materials (`lighting_materials`)**: `lighting` (Toon/PBR, bounce GI, scattering, EXR path trace), `bake`, `trace`, `estimate`
 - **48 kHz Acoustics (`acoustics`)**: `audio`, `sfx`, `halo.acoustics.studio` (modal resonance, room reverb, MIT KEMAR HRTF)
-- **CAD & ModelKit (`cad_kit`)**: `halo.cad`, `halo.cad.desk`, `halo.kit.desk`
+- **CAD & ModelKit (`cad_kit`)**: `halo.cad`, `halo.cad.desk`, `halo.modelkit desk`
 - **Film & Review (`film_review`)**: `film-studio`, `render`, `movie`, `review`, `check`, `notes --spin`, `rehearse`, `see`, `pick`, `watch`
 - **Game & Export (`game_export`)**: `play`, `export` (GLB/VRM), `package` (`.exe`/`.app`)
 - **AI & Prompts (`ai_prompts`)**: `produce`, `prompt list` (18 verified templates), `profile`, `models list`, `act`, `join`, `release-gate`
@@ -51,15 +51,15 @@ Language switching (release default: `en`):
 - **Original Character Generation (`halo charagen`)**:
   ```powershell
   python -m halo charagen --list
-  python -m halo charagen projects/hero --preset athletic --seed 42 --base lida_base --poly high --hair ponytail --outfit travel --morph waist=0.3 leg_length=0.2 --preview projects/hero/preview.png
-  python -m halo charagen projects/crowd --count 5 --poly crowd --max-tris 25000
+  python -m halo charagen ../LidaHaloProjects/hero --preset athletic --seed 42 --base lida_base --poly high --hair ponytail --outfit travel --morph waist=0.3 leg_length=0.2 --preview ../LidaHaloProjects/hero/preview.png
+  python -m halo charagen ../LidaHaloProjects/crowd --count 5 --poly crowd --max-tris 25000
   ```
   Bases: **`lida_base` only** (completed Lida's sculpted body & face base, no dress/heels/nails/wings/tiara; aliases `default`/`standard`/`detail`; stature profiles `small`/`tall`). 10 presets, 16 generic hair templates, 4 generic sewing outfit templates (`casual`, `travel`, `blouse`, `kimono`), 5-tier LOD (`crowd`, `low`, `medium`, `high`, `ultra` with pure-Python `slim.json`/`slim.npz` mesh thinning), `--max-tris`, and `--count`. Classic standard toon shader only (`look.preset="toon"`, `bloom=0.0`, no `luster.json` / `gloss`).
 - **14-Axis Body Morph (`halo morph`)**:
   ```powershell
-  python -m halo morph projects/hero --set hips=0.4 bust=-0.3
-  python -m halo morph projects/hero --look
-  python -m halo morph projects/hero --glb hero.glb --sliders
+  python -m halo morph ../LidaHaloProjects/hero --set hips=0.4 bust=-0.3
+  python -m halo morph ../LidaHaloProjects/hero --look
+  python -m halo morph ../LidaHaloProjects/hero --glb hero.glb --sliders
   ```
   Sliders (`-1` to `+1`): `weight`, `muscle`, `shoulders`, `torso`, `waist`, `hips`, `seat`, `thighs`, `calves`, `arms`, `leg_length`, `bust`, `bust_height`, `bust_gap`.
 - **Render, Movie, Play, Export & Package**:

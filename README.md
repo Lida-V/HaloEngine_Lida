@@ -64,16 +64,40 @@
 
 ## Quick Start
 
+### Windows
+
 ```powershell
 git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # First step: list all 13 built-in domains & live inventory (zero deps!)
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m halo version          # Check installed version (1.0.0.0)
 python -m halo doctor --run     # Diagnose OS readiness & optional features
 ```
 
 Double-click **`HaloStudio.cmd`** (or run `python -m halo.ui.hub`) to open the main studio hub.
+
+### macOS (Apple Silicon)
+
+The engine ships as Python source. Native compute and rendering libraries target arm64. If you have the original v1.0.0.0 ZIP, preserve your projects separately and unpack the latest main into a new directory. Run these commands from its root with arm64 Python 3.13 including Tk and Homebrew available.
+
+```sh
+brew install sdl3 molten-vk ffmpeg
+python3.13 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -c 'import tkinter, numpy, scipy, PIL'
+sh engine/HaloStudio.sh --check
+sh engine/HaloStudio.sh
+```
+
+Rendering uses SDL3 (3.4+) and MoltenVK in a logged-in desktop session. MP4 export and verification use FFmpeg and ffprobe. To package a game as a standalone `.app`, use a relocatable Python build such as uv-managed CPython 3.13 and check the minimum OS with `python -m halo doctor --only package --run`.
+
+### Linux (x86_64)
+
+Install Python 3.13 with Tk, SDL3, Vulkan and FFmpeg for video. Prepare the virtual environment and Python dependencies as above. Run `sh engine/HaloStudio.sh --check` and `sh engine/HaloStudio.sh`. To rebuild the compute library if needed, install g++ with C++17 support and run `sh engine/HaloStudio.sh --build-calc`.
+
+Save new projects outside the engine. `python -m halo new MyProject` uses the default external folder (override with `HALO_PROJECTS_DIR`). The examples below explicitly use a sibling `LidaHaloProjects` directory.
 
 ### Integrated Studios &amp; Tools
 
@@ -82,24 +106,24 @@ Double-click **`HaloStudio.cmd`** (or run `python -m halo.ui.hub`) to open the m
 | <img src="assets/ui/cards/motion.png" width="22" align="absmiddle" /> **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | Motion editing, acting, physics &amp; joint-breakage inspection |
 | **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | Shot sequencing, cameras, facial expressions &amp; movie export |
 | <img src="assets/ui/cards/layout.png" width="22" align="absmiddle" /> **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | Terrain sculpting, rivers, roads, bridges, scatter &amp; climate |
-| <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio` | 48 kHz spatial audio, modal SFX &amp; mixing (browser UI) |
+| <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio projects/sound_studio --open` | 48 kHz spatial audio, modal SFX &amp; mixing (browser UI) |
 | <img src="assets/ui/cards/vfx.png" width="22" align="absmiddle" /> **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | Slash, fire, fluid, terrain break &amp; demolition VFX |
-| <img src="assets/ui/cards/cad.png" width="22" align="absmiddle" /> **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk` | Precision NURBS &amp; solid modeling environment |
-| <img src="assets/ui/cards/modelkit.png" width="22" align="absmiddle" /> **ModelKit** | `ModelKit.cmd` | `python -m halo.kit.desk` | Unified modeling toolkit for props &amp; modular parts |
+| <img src="assets/ui/cards/cad.png" width="22" align="absmiddle" /> **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk work/cad_editor/cad.json --new` | Precision NURBS &amp; solid modeling environment |
+| <img src="assets/ui/cards/modelkit.png" width="22" align="absmiddle" /> **ModelKit** | `ModelKit.cmd` | `python -m halo.modelkit desk` | Unified modeling toolkit for props &amp; modular parts |
 | <img src="assets/ui/cards/notes.png" width="22" align="absmiddle" /> **3D Notes** | `NOTES.cmd` | `python -m halo notes projects/lida` | 3D annotations, turnarounds &amp; multi-angle visual review |
 | **Game Packager** | CLI | `python -m halo package <dir> --zip` | Bundle `halo play` apps into standalone Windows `.exe` / macOS `.app` |
 
 ### Essential CLI Commands
 
 ```powershell
-python -m halo new projects/my_character          # Create a project from a starter template
-python -m halo review projects/my_character       # Render multi-view, clay & expression sheets
-python -m halo check projects/my_character        # Check geometry, weights & cloth clearance
-python -m halo render projects/my_character       # Render still images (renders/)
-python -m halo movie projects/my_character        # Render animated movie (mp4)
+python -m halo new ../LidaHaloProjects/my_character          # Create a project from a starter template
+python -m halo review ../LidaHaloProjects/my_character       # Render multi-view, clay & expression sheets
+python -m halo check ../LidaHaloProjects/my_character        # Check geometry, weights & cloth clearance
+python -m halo render ../LidaHaloProjects/my_character       # Render still images (renders/)
+python -m halo movie ../LidaHaloProjects/my_character        # Render animated movie (mp4)
 python -m halo play projects/treasure             # Real-time playable demo (WASD, drag, scroll)
-python -m halo export projects/my_character       # Export rigged GLB (--motion, --scene, --mode standard|replay)
-python -m halo package projects/my_character      # Package into a standalone executable app
+python -m halo export ../LidaHaloProjects/my_character       # Export rigged GLB (--motion, --scene, --mode standard|replay)
+python -m halo package ../LidaHaloProjects/my_character      # Package into a standalone executable app
 python -m halo params                             # Print all project.json parameters & ranges
 ```
 
@@ -124,7 +148,7 @@ Generate seed-reproducible original characters from **`lida_base`** (completed L
 python -m halo charagen --list
 
 # Generate a single character with 4-view preview PNG
-python -m halo charagen projects/heroine_01 `
+python -m halo charagen ../LidaHaloProjects/heroine_01 `
   --preset athletic `
   --seed 42 `
   --base lida_base `
@@ -133,13 +157,13 @@ python -m halo charagen projects/heroine_01 `
   --hair ponytail `
   --outfit travel `
   --morph shoulders=0.2 waist=0.35 leg_length=0.25 `
-  --preview projects/heroine_01/preview.png
+  --preview ../LidaHaloProjects/heroine_01/preview.png
 
 # Batch-generate 5 crowd characters with a triangle budget
-python -m halo charagen projects/crowd --count 5 --poly crowd --max-tris 25000 --seed 100
+python -m halo charagen ../LidaHaloProjects/crowd --count 5 --poly crowd --max-tris 25000 --seed 100
 
 # Export rigged GLB with 28 morph targets + joint offsets
-python -m halo charagen projects/heroine_02 --preset classic --seed 7 --glb hero.glb --sliders
+python -m halo charagen ../LidaHaloProjects/heroine_02 --preset classic --seed 7 --glb hero.glb --sliders
 ```
 
 ### 14-Axis Non-Destructive Body Morphing
@@ -153,12 +177,12 @@ Adjust proportions non-destructively at any time in `morph.json` (`-1.0` to `+1.
 `weight` · `muscle` · `shoulders` · `torso` · `waist` · `hips` · `seat` · `thighs` · `calves` · `arms` · `leg_length` · `bust` · `bust_height` · `bust_gap`
 
 ```powershell
-python -m halo morph projects/my_character                               # Show current values
-python -m halo morph projects/my_character --set hips=0.4 bust=-0.3      # Apply sliders (EN or JP)
-python -m halo morph projects/my_character --look                        # 360° before/after sheet
-python -m halo morph projects/my_character --sheet hips bust waist       # -1 / 0 / +1 grid
-python -m halo morph projects/my_character --glb out.glb --sliders       # Export 28 morph targets
-python -m halo morph projects/my_character --reset                       # Reset all sliders to 0
+python -m halo morph ../LidaHaloProjects/my_character                               # Show current values
+python -m halo morph ../LidaHaloProjects/my_character --set hips=0.4 bust=-0.3      # Apply sliders (EN or JP)
+python -m halo morph ../LidaHaloProjects/my_character --look                        # 360° before/after sheet
+python -m halo morph ../LidaHaloProjects/my_character --sheet hips bust waist       # -1 / 0 / +1 grid
+python -m halo morph ../LidaHaloProjects/my_character --glb out.glb --sliders       # Export 28 morph targets
+python -m halo morph ../LidaHaloProjects/my_character --reset                       # Reset all sliders to 0
 ```
 
 ---

@@ -1,7 +1,7 @@
 {
  "version": 1,
  "target": "darwin-arm64",
- "compiler": "clang version 19.1.7 (https://github.com/ziglang/zig-bootstrap de1b01a8c1dddf75a560123ac1c2ab182b4830da)",
+ "compiler": "Apple clang version 15.0.0 (clang-1500.3.9.4)",
  "flags": [
   "-std=c++17",
   "-O2",
@@ -10,7 +10,7 @@
   "-ffp-contract=off",
   "-fvisibility=hidden"
  ],
- "source_sha256": "4c80c455685e2bf6f3a66b34f1d76249ddde0f244aebb5410e8cee249c305400",
- "library_sha256": "c69469a47c4769322f385868459e48adf9a04c3e011e4b74944a19ad55aac040",
- "bytes": 390608
+ "source_sha256": "3e5cb8cd12bbc38e0330ff687122044e6a63768639071d12c83f8d83b5a23045",
+ "library_sha256": "c493b5ba95c910ba0dcab42f69ca180da8fb8fb6b60ee255597340d42823a600",
+ "bytes": 179472
 }

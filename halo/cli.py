@@ -174,6 +174,9 @@ def cmd_sim_policy(a):
 
 def cmd_test(a):
     """試験をまとめて回す（halo/regress.py）"""
+    if not (ROOT / "tests/suite.json").is_file():
+        raise SpecError(_t("配布版に開発用試験は含まれません。python -m halo doctor --run で診断できます。",
+                           "Development tests are not bundled. Run python -m halo doctor --run for diagnostics."))
     from . import regress
     if a.list:
         return dict(ok=True, tests=regress.table(first_release=a.first_release))

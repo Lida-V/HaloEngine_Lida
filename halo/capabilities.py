@@ -17,6 +17,7 @@ from pathlib import Path
 import sys
 
 from . import __version__, i18n
+from .core import projects
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,10 +60,10 @@ STUDIOS = (
     dict(id="motion", name="Motion Studio", launcher="MotionStudio.cmd", cmd="python -m halo motion-studio --gui", en="Motion editing, acting timelines, physics & joint breakage checks", ja="モーション編集・演技タイムライン・物理/関節破綻検査"),
     dict(id="film", name="Film Studio", launcher="FilmStudio.cmd", cmd="python -m halo.film.studio", en="Shot sequencing, cinema cameras, expressions, sakuga FX & movie export", ja="カット構成・シネマカメラ・表情・作画演出・動画出力"),
     dict(id="world", name="World Studio", launcher="WorldStudio.cmd", cmd="python -m halo world-studio", en="Terrain sculpting, rivers, roads, bridges, scatter & climate", ja="地形彫刻・河川・道路・橋・植生配置・天候編集"),
-    dict(id="sound", name="Sound Studio", launcher="SoundStudio.cmd", cmd="python -m halo.acoustics.studio", en="48 kHz physical modal SFX, room acoustics & HRTF mixing (browser UI)", ja="48 kHz 物理音響・室内反響・HRTF ミキシング（ブラウザ UI）"),
+    dict(id="sound", name="Sound Studio", launcher="SoundStudio.cmd", cmd="python -m halo.acoustics.studio projects/sound_studio --open", en="48 kHz physical modal SFX, room acoustics & HRTF mixing (browser UI)", ja="48 kHz 物理音響・室内反響・HRTF ミキシング（ブラウザ UI）"),
     dict(id="vfx", name="VFX Desk", launcher="VFX.cmd", cmd="python -m halo vfx crescent --edit", en="Slash, fire, fluid, terrain break & structural demolition VFX", ja="斬撃・炎・流体・地形破壊・建物崩落 VFX 編集"),
-    dict(id="cad", name="CAD Desk", launcher="CAD.cmd", cmd="python -m halo.cad.desk", en="Precision NURBS & solid modeling workbench", ja="精密 NURBS・ソリッドモデリング作業台"),
-    dict(id="modelkit", name="ModelKit", launcher="ModelKit.cmd", cmd="python -m halo.kit.desk", en="Modular modeling, UV, rigging & GLB export workbench", ja="メッシュ・UV・リグ・GLB 書き出しの統合編集机"),
+    dict(id="cad", name="CAD Desk", launcher="CAD.cmd", cmd="python -m halo.cad.desk work/cad_editor/cad.json --new", en="Precision NURBS & solid modeling workbench", ja="精密 NURBS・ソリッドモデリング作業台"),
+    dict(id="modelkit", name="ModelKit", launcher="ModelKit.cmd", cmd="python -m halo.modelkit desk", en="Modular modeling, UV, rigging & GLB export workbench", ja="メッシュ・UV・リグ・GLB 書き出しの統合編集机"),
     dict(id="notes", name="3D Notes", launcher="NOTES.cmd", cmd="python -m halo notes projects/lida", en="3D annotations, turnaround spin & multi-angle visual review", ja="3D 印付け・一周回転・多角度ビジュアル確認"),
 )
 
@@ -154,7 +155,7 @@ CATEGORIES = (
         title_ja="48 kHz 物理モーダル音響・室内反響・MIT KEMAR HRTF 立体音響",
         summary_en="Sample-free 48 kHz modal resonance synthesis for metal, wood, glass, stone & rubber; footsteps, cloth/gear rustle, bubble/river water audio, room-geometry reflections/reverb, occlusion & MIT KEMAR 1994 binaural HRTF.",
         summary_ja="録音不要の 48 kHz モーダル共振合成（金属・木・ガラス・石・ゴム）、足音・衣擦れ・装備音・気泡/河川水音、室内形状に基づく初期反射・残響・遮蔽、MIT KEMAR 1994 バイノーラル立体音響。",
-        key_commands=("python -m halo audio <dir>", "python -m halo sfx --help", "python -m halo.acoustics.studio"),
+        key_commands=("python -m halo audio <dir>", "python -m halo sfx --help", "python -m halo.acoustics.studio projects/sound_studio --open"),
         module_entrypoints=("halo/acoustics/__init__.py", "halo/acoustics/studio.py", "halo/sound.py"),
         config_files=("sound.json",),
     ),
@@ -164,7 +165,7 @@ CATEGORIES = (
         title_ja="精密 NURBS / ソリッド CAD ＆ モジュラー ModelKit",
         summary_en="NURBS/solid modeling for ducts, brackets, architecture & hard-surface props with STEP/GLB export, thickness/wall auditing, plus modular ModelKit UV/rig/mesh assembly desk (optional OCP for CAD).",
         summary_ja="ダクト・建築・硬質小物向けの NURBS / ソリッド CAD（STEP/GLB 出力・厚み/壁検査・任意で OCP 導入）と、UV/リグ/部品組立の統合 ModelKit 机。",
-        key_commands=("python -m halo.cad --help", "python -m halo.cad.desk", "python -m halo.kit.desk"),
+        key_commands=("python -m halo.cad --help", "python -m halo.cad.desk work/cad_editor/cad.json --new", "python -m halo.modelkit desk"),
         module_entrypoints=("halo/cad/__init__.py", "halo/cad/desk.py", "halo/kit/desk.py"),
         config_files=("loft.json", "reducer.json"),
     ),
@@ -303,7 +304,7 @@ def collect(*, root: Path = ROOT, lang: str | None = None, category: str | None 
     chosen = i18n.normalize_lang(lang) if lang is not None else None
     if chosen is None:
         chosen = i18n.get_lang(root=root)
-    edition = "release" if (root / "release_edition.json").is_file() else "dev"
+    edition = "release" if projects.is_release_mode(root) else "dev"
     cats = _localize_categories(root, chosen, category_filter=category)
     studios = [
         dict(
