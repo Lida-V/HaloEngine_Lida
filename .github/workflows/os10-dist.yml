@@ -4,26 +4,29 @@ on:
     branches: [build/os10-dist-0102]
 permissions:
   contents: read
-concurrency: halo-archive-update
+concurrency: halo-mac-26-test
 env:
   ENGINE_SHA: da16c112e54e68935cd25eab294df60ef31a0062
 jobs:
-  source:
-    runs-on: ubuntu-24.04
+  inspect-mac:
+    runs-on: macos-26
     timeout-minutes: 10
-    permissions:
-      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.ENGINE_SHA }}
-          path: engine-src
-          persist-credentials: false
-      - run: python3 tools/macos_dist/source.py
-      - name: Replace only the old verified source ZIP
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/macos_dist/publish.py LidaHaloEngine-v1.0.0.0-Release.zip
+      - name: Check arm64 hardware and runtime
+        run: |
+          uname -m
+          sw_vers
+          which uv || true
+          brew list --versions sdl3 molten-vk uv || true
+          command -v uv >/dev/null || brew install uv
+          uv python install 3.13
+          PY=$(uv python find --managed-python 3.13)
+          echo "$PY"
+          "$PY" -c 'import tkinter as t,sys;print(t.Tcl().eval("info library"),sys.version)'
+          "$PY" -c 'import tkinter as t;r=t.Tk();r.withdraw();r.update();r.destroy();print("TK WINDOW OK")'
+          brew install sdl3 molten-vk
+          otool -L "$(brew --prefix sdl3)/lib/libSDL3.dylib"
+          otool -L "$(brew --prefix molten-vk)/lib/libMoltenVK.dylib"
