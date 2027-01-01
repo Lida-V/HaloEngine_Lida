@@ -1,45 +1,33 @@
-name: Linux calculation library
+name: Verify public engine archive on Linux
 on:
   push:
     branches: [build/os10-linux-0102]
 permissions:
   contents: read
 jobs:
-  build:
-    runs-on: ubuntu-22.04
+  archive:
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Compare the published v1.0.0.0 archive to the initial public commit
+      - name: Validate fixed ZIP from the public repository
         run: |
-          curl --fail --silent --show-error --location -o /tmp/halo-release.zip 'https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.0.0/LidaHaloEngine-v1.0.0.0-Release.zip'
-          echo '7b1dc4289559254ffbee78a544096889e22b8b2531a2f723df1d66cbd1fb76c4  /tmp/halo-release.zip' | sha256sum --check
+          curl --fail --silent --show-error --location -o /tmp/engine.zip 'https://github.com/Lida-V/HaloEngine_Lida/archive/da16c112e54e68935cd25eab294df60ef31a0062.zip'
+          sha256sum /tmp/engine.zip
+          unzip -q /tmp/engine.zip -d /tmp/verification
+          cd /tmp/verification/HaloEngine_Lida-da16c112e54e68935cd25eab294df60ef31a0062
+          sh -n engine/HaloStudio.sh
+          python3 -S -m halo capabilities --check --json > /tmp/observed.json
           python3 - <<'PY'
-          from zipfile import ZipFile
-          from pathlib import Path
-          import subprocess
-          z = ZipFile('/tmp/halo-release.zip')
-          paths = {s for s in z.namelist() if not s.endswith('/')}
-          prefix = next(n[:-len('halo/core/projects.py')] for n in paths if n.endswith('halo/core/projects.py'))
-          repo = set(subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0'))
-          repo.discard('.github/workflows/os10-linux.yml')
-          names = {p[len(prefix):] for p in paths if p.startswith(prefix)}
-          changed = sorted(p for p in names & repo if Path(p).read_bytes()!=z.read(prefix+p))
-          print('ZIP-CHECK',len(paths),len(repo),len(changed),len(repo-names),len(names-repo))
-          changed = [p for p in changed if Path(p).read_bytes().replace(b'\r\n', b'\n')!=z.read(prefix+p).replace(b'\r\n', b'\n')]
-          print('ZIP-NORMALIZED',len(changed))
-          from halo.core import calc
           import hashlib,json
-          digest = hashlib.sha256()
-          for p in calc.SOURCES:
-              digest.update(p.encode()+b'\0'+z.read(prefix+p).replace(b'\r\n',b'\n')+b'\0')
-          for target, name in calc.FILES.items():
-              root = prefix+'bin/calc/'+target+'/'
-              info = json.loads(z.read(root+'build.json'))
-              print('ZIP-CALC',target, 'source match',digest.hexdigest()==info['source_sha256'],'binary match', hashlib.sha256(z.read(root+name)).hexdigest()==info['library_sha256'])
-          print('ZIP-CHANGED',changed[:15],sorted(repo-names)[:15],sorted(names-repo)[:15])
-          for p in ['halo/core/projects.py','halo/core/profile.py','release_edition.json','bin/calc/darwin-arm64/build.json','bin/calc/linux-amd64/build.json']:
-              print('ZIP-FILE', p, p in names and p not in changed)
+          from pathlib import Path
+          from halo.core import calc, projects
+          assert projects.is_release_mode()
+          for key,name in calc.FILES.items():
+              folder=Path('bin/calc')/key
+              meta=json.loads((folder/'build.json').read_text())
+              assert meta['source_sha256']==calc.digest()
+              assert meta['library_sha256']==hashlib.sha256((folder/name).read_bytes()).hexdigest()
+              print('ZIP-CALC',key,'OK')
+          assert calc.load().hc_calc()==calc.VERSION
+          print('ZIP-LINUX native load OK')
           PY
