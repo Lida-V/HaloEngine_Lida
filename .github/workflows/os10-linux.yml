@@ -22,3 +22,9 @@ jobs:
           name: linux-amd64
           path: bin/calc/linux-amd64/
           retention-days: 1
+      - name: Provide a text copy of the two public build outputs for repository import
+        run: |
+          cd bin/calc/linux-amd64
+          zip -q -X /tmp/halo-calc.zip build.json libhalo_calc.so
+          sha256sum /tmp/halo-calc.zip
+          base64 -w 1024 /tmp/halo-calc.zip | sed 's/^/CALC-ZIP /'
