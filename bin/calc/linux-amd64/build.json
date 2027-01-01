@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "target": "linux-amd64",
+ "compiler": "clang version 19.1.7 (https://github.com/ziglang/zig-bootstrap de1b01a8c1dddf75a560123ac1c2ab182b4830da)",
+ "flags": [
+  "-std=c++17",
+  "-O2",
+  "-fPIC",
+  "-shared",
+  "-ffp-contract=off",
+  "-fvisibility=hidden"
+ ],
+ "source_sha256": "4c80c455685e2bf6f3a66b34f1d76249ddde0f244aebb5410e8cee249c305400",
+ "library_sha256": "09ad131d6b889e334f86618c324ff8a3e5953f67300b2a81007865fad754cc71",
+ "bytes": 404400
+}

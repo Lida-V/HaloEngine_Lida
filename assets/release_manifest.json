@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "description": "LidaHaloEngine v1.0.0.0 public release manifest",
+  "allow_globs": [
+    ".gitignore",
+    "VERSION",
+    "CHANGELOG.md",
+    "requirements.txt",
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".cursorrules",
+    ".github/copilot-instructions.md",
+    ".agents/skills/lida-halo-engine/SKILL.md",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES.txt",
+    "README.md",
+    "README.ja.md",
+    "release_edition.json",
+    "*.cmd",
+    "ModelKit.sh",
+    "LICENSES/*.txt",
+    "docs/**",
+    "halo/**",
+    "engine/**",
+    "bin/**",
+    "assets/release_manifest.json",
+    "assets/audio/**",
+    "assets/vfx/**",
+    "assets/ui/**",
+    "assets/prompts/**",
+    "assets/models/*.json",
+    "assets/hair/recipes/*.json",
+    "assets/hair/styles/*.json",
+    "assets/hair/styles/*_tone.png",
+    "assets/hair/styles/*_parts.png",
+    "assets/sew/styles/*.json",
+    "assets/sew/styles/*/*.png",
+    "assets/base/lida_base/**",
+    "assets/base/lida_face/**",
+    "assets/base/elyse/**",
+    "assets/base/elyse_body63/**",
+    "assets/motions/P*.json",
+    "assets/motions/S*.json",
+    "assets/motions/K*.json",
+    "assets/motions/PROP_sword.json",
+    "assets/motions/packs/*/*.hm",
+    "assets/motions/packs/*/pack.json",
+    "assets/motions/index.json",
+    "assets/motions/README.md",
+    "projects/lida/*.json",
+    "projects/lida/*.npz",
+    "projects/lida/models/*.json",
+    "projects/production/character/project.json",
+    "projects/production/perform.json",
+    "projects/production/box.json",
+    "projects/sample/*.json",
+    "projects/treasure/*.json",
+    "projects/coop/*.json",
+    "projects/coop_route/*.json",
+    "projects/vfx_live/*.json",
+    "projects/vfx_break/*.json",
+    "projects/vfx_ruins/*.json",
+    "projects/cad_sample/*.json",
+    "projects/motion_bodies/*.json",
+    "projects/motion_studio/*.json",
+    "projects/sound_studio/*.json",
+    "projects/*_plan.json"
+  ],
+  "review_required_globs": [],
+  "deny_globs": [
+    ".git/**",
+    ".claude/**",
+    "halo_license.json",
+    "work/**",
+    "tests/**",
+    "tools/**",
+    "models/**",
+    "普段着/**",
+    "assets/masters/**",
+    "assets/models/*.png",
+    "assets/motions/M*.json",
+    "assets/motions/fingers/**",
+    "assets/motions/acted/**",
+    "assets/motions/joined/**",
+    "assets/base/_t_*/**",
+    "assets/base/facecraft*/**",
+    "assets/base/std_*/**",
+    "assets/base/lida/**",
+    "assets/base/lida_look/**",
+    "assets/base/lida_head/**",
+    "assets/hair/lida.json",
+    "assets/sew/styles/手本*.png",
+    "docs/制作Wiki/**",
+    "docs/参考/**",
+    "docs/キャラクターモデリングガイド/図/**",
+    "docs/Windows限定α*",
+    "docs/限定α内部用.LICENSE",
+    "docs/商用ライセンス草案_EULA.md",
+    "bin/rs/**",
+    "engine/gpu_trial/*.patch",
+    "**/__pycache__/**",
+    "**/*.pyc",
+    "**/*.pyo",
+    "**/*.pyd",
+    "**/*.old",
+    "**/*.obj",
+    "**/*.lib",
+    "**/*.exp",
+    "**/*.pdb",
+    "**/*.bak",
+    "**/*.mp4",
+    "**/*.mkv",
+    "**/*.avi",
+    "**/*.mov",
+    "**/*.gif",
+    "**/*.glb",
+    "**/*.pkl",
+    "**/*.onnx",
+    "**/*.safetensors",
+    "**/*.pth",
+    "projects/lida/dress.py",
+    "projects/lida/design/**",
+    "projects/lida/check/**",
+    "projects/lida/notes/**",
+    "projects/lida/parts/**",
+    "projects/lida/face/**",
+    "projects/lida/hair_versions/**",
+    "projects/lida/export/**",
+    "projects/*/design/**",
+    "projects/*/renders/**",
+    "projects/*/review/**",
+    "projects/*/check/**",
+    "projects/*/export/**",
+    "projects/*/storyboard*.png"
+  ],
+  "required_notices": {
+    "halo/wholebody/muscles.json": [
+      "THIRD_PARTY_LICENSES.txt"
+    ],
+    "bin/halo_audio_mix.dll": [
+      "bin/halo_audio_mix.NOTICE.txt"
+    ],
+    "bin/halo_core.dll": [
+      "LICENSES/MIT-sky.txt"
+    ],
+    "assets/motions/packs/sports/pack.json": [
+      "LICENSES/CC-BY-4.0.txt",
+      "assets/motions/README.md"
+    ],
+    "assets/audio/kemar.zip": [
+      "assets/audio/README.md"
+    ],
+    "halo/ai/bricks.py": [
+      "LICENSES/Apache-2.0-motionbricks.txt"
+    ],
+    "halo/ai/kimodo.json": [
+      "LICENSES/Apache-2.0-kimodo.txt"
+    ],
+    "bin/gpu/shaders.bin": [
+      "bin/gpu/NOTICE.txt",
+      "LICENSES/MIT-sky.txt"
+    ],
+    "bin/native/linux-amd64/libhalo_audio_mix.so": [
+      "bin/native/linux-amd64/libhalo_audio_mix.NOTICE.txt"
+    ],
+    "bin/native/darwin-arm64/libhalo_audio_mix.dylib": [
+      "bin/native/darwin-arm64/libhalo_audio_mix.NOTICE.txt"
+    ],
+    "bin/sdl/linux-amd64/libSDL3.so.0": [
+      "LICENSES/zlib-SDL3.txt"
+    ],
+    "bin/sdl/win32-amd64/SDL3.dll": [
+      "LICENSES/zlib-SDL3.txt"
+    ]
+  },
+  "required_legal_files": [
+    "LICENSE",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "aggregate_workspace_dirs": [
+    ".git"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "plate",
+      "op": "box",
+      "size": [
+        80,
+        50,
+        6
+      ],
+      "at": [
+        -40,
+        -25,
+        0
+      ]
+    },
+    {
+      "id": "round",
+      "op": "fillet",
+      "source": "plate",
+      "radius": 1.4
+    },
+    {
+      "id": "holeA",
+      "op": "hole",
+      "source": "round",
+      "center": [
+        28,
+        0
+      ],
+      "radius": 5,
+      "color": "#dd944c"
+    },
+    {
+      "id": "mount",
+      "op": "hole",
+      "source": "holeA",
+      "center": [
+        -28,
+        0
+      ],
+      "radius": 5,
+      "color": "#dd944c"
+    },
+    {
+      "id": "arch",
+      "op": "curve",
+      "points": [
+        [
+          -18,
+          -20,
+          6
+        ],
+        [
+          -18,
+          -20,
+          32
+        ],
+        [
+          0,
+          -20,
+          32
+        ],
+        [
+          18,
+          -20,
+          32
+        ],
+        [
+          18,
+          -20,
+          6
+        ]
+      ],
+      "weights": [
+        1,
+        0.7071067811865476,
+        1,
+        0.7071067811865476,
+        1
+      ],
+      "degree": 2,
+      "knots": [
+        0,
+        0,
+        0,
+        0.5,
+        0.5,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "cover",
+      "op": "extrude_surface",
+      "source": "arch",
+      "vector": [
+        0,
+        40,
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "mount",
+      "color": "#285763"
+    },
+    {
+      "id": "cover",
+      "color": "#d99554"
+    }
+  ]
+}

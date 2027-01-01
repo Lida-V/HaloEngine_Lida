@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "id": "motion_act",
+  "title": "英語動作プロンプト・Kimodo手順JSON生成",
+  "category": "動作生成・演技",
+  "why_not_full_auto": "演技の性格（慎重／大胆／疲れた等）、手のニュアンス、候補seedの採否は数値で一意に決まらず、一覧図（候補.png）を見た意図判断が不可欠なため。",
+  "cost_tradeoff": {
+    "enables": "演技トーン切替と halo.ai.act.tidy() 互換の ASCII 英語文・手順JSON即時生成",
+    "reduces": "非ASCII混入・文長過多・手の形指定漏れによる Kimodo 再生成コスト",
+    "increases": "生成候補（seeds）の目視比較と必要時の再選択（--pick）コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.ai.act",
+    "cli": "python -m halo prompt render motion_act --preset cautious --vars '{\"action\":\"walks forward and waves with her right hand\"}'",
+    "next_check": "python -m halo act <出力recipe.json>"
+  },
+  "variables": {
+    "actor": {
+      "type": "str",
+      "required": false,
+      "ascii": true,
+      "default": "A young woman",
+      "description": "主語（ASCII英語）"
+    },
+    "action": {
+      "type": "str",
+      "required": true,
+      "ascii": true,
+      "description": "主動作の英語句（1文に大きな動作1つ、末尾ピリオドなし推奨）"
+    },
+    "seconds": {
+      "type": "float",
+      "required": false,
+      "default": 4.0,
+      "min": 2.0,
+      "max": 10.0,
+      "description": "動作の長さ（2.0〜10.0秒）"
+    },
+    "hand_right": {
+      "type": "str",
+      "required": false,
+      "default": "relax",
+      "choices": ["relax", "open", "fist", "grip", "cat", "peace"],
+      "description": "右手の手形"
+    },
+    "hand_left": {
+      "type": "str",
+      "required": false,
+      "default": "relax",
+      "choices": ["relax", "open", "fist", "grip", "cat", "peace"],
+      "description": "左手の手形"
+    },
+    "seeds": {
+      "type": "int",
+      "required": false,
+      "default": 4,
+      "min": 1,
+      "max": 16,
+      "description": "生成候補数（1〜16）"
+    },
+    "name": {
+      "type": "str",
+      "required": false,
+      "ascii": true,
+      "default": "T_sample",
+      "description": "素材名（英数字・_・-）"
+    },
+    "extra_style": {
+      "type": "str",
+      "required": false,
+      "ascii": true,
+      "default": "",
+      "description": "演技ニュアンスの英語修飾句（任意）"
+    }
+  },
+  "presets": {
+    "natural": {
+      "label": "自然・標準",
+      "defaults": {
+        "extra_style": "naturally with relaxed shoulders and smooth balance"
+      },
+      "overrides": {}
+    },
+    "cautious": {
+      "label": "慎重・控えめ",
+      "defaults": {
+        "extra_style": "cautiously with small measured steps and guarded posture",
+        "hand_left": "fist"
+      },
+      "overrides": {}
+    },
+    "bold": {
+      "label": "大胆・堂々",
+      "defaults": {
+        "extra_style": "boldly with wide confident posture and clear follow-through",
+        "hand_right": "open"
+      },
+      "overrides": {}
+    },
+    "energetic": {
+      "label": "活発・元気",
+      "defaults": {
+        "extra_style": "energetically with lively bounce and brisk rhythm",
+        "hand_right": "open",
+        "hand_left": "open"
+      },
+      "overrides": {}
+    },
+    "tired": {
+      "label": "疲労・脱力",
+      "defaults": {
+        "extra_style": "wearily with slumped shoulders and heavy slow motion",
+        "hand_right": "relax",
+        "hand_left": "relax"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "kimodo_text": "{actor} {action}{extra_style_lead}.",
+    "authoring_guide": "【Kimodo設計ガイド】\n- 素材名: {name} / 長さ: {seconds}秒 / 候補数: {seeds}\n- 手形: 右={hand_right} / 左={hand_left}（指アニメは自動生成されない）\n- 1文に大きな動作は1つに絞る。左右指定が守られない場合があるため、必ず work/act/{name}/候補.png を目視確認して --pick で採用する。",
+    "recipe_json": "{{\n  \"name\": {name_json},\n  \"title\": {name_json},\n  \"text\": \"{actor} {action}{extra_style_lead}.\",\n  \"seconds\": {seconds},\n  \"seeds\": {seeds},\n  \"hands\": [{{\"right\": {hand_right_json}, \"left\": {hand_left_json}}}]\n}}"
+  }
+}

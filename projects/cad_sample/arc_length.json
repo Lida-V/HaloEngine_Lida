@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "rail", "op": "curve", "degree": 2,
+      "points": [[0,0,0], [0,60,0], [0,60,60]],
+      "weights": [1, 0.7071067811865476, 1],
+      "knots": [2,2,2,5,5,5]
+    },
+    {"id": "start", "op": "split", "source": "rail", "side": "left", "distance": 30},
+    {"id": "end", "op": "split", "source": "rail", "side": "right", "distance": 30},
+    {"id": "brass", "op": "sweep", "source": "start", "radius": 6, "inner": 4},
+    {"id": "steel", "op": "sweep", "source": "end", "radius": 6, "inner": 4}
+  ],
+  "outputs": [
+    {"id": "brass", "color": "#dc9242"},
+    {"id": "steel", "color": "#4791ab"}
+  ]
+}

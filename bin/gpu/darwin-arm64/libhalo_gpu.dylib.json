@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "target": "darwin-arm64",
+ "source_sha256": "7a16c09dbce8b589a6264857d89c870782bc1a61052f2b52256d6cbb3657366d",
+ "compiler": "zig 0.14.1 c++",
+ "sha256": "a6977c10a2b715ae35b4558483a1b0f0aa91228066215ea8d95ce5bcf390a8cc",
+ "bytes": 439184
+}

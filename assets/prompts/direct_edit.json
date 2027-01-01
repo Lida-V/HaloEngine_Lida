@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "direct_edit",
+  "title": "直接編集・造形修正ブリーフ",
+  "category": "モデリング・直接編集",
+  "why_not_full_auto": "大きな形から細部へ直す順番や、どの線を信用してどこを保持するかは設定画の癖や制作意図に依存し、自動矢印追従を全面自動化すると別部品に引っ張られて崩れるため。",
+  "cost_tradeoff": {
+    "enables": "大きな形→比率→細部→配置物形状の段階別に、保護対象と移動上限を揃えた修正指示を作成",
+    "reduces": "自動設定値の遠回り調整・保護すべき面の破壊・過大移動によるやり直しコスト",
+    "increases": "修正ブリーフ記述と各編集後の前後比較目視の往復回数"
+  },
+  "tool_bridge": {
+    "module": "halo.edit",
+    "cli": "python -m halo prompt render direct_edit --preset silhouette_first --vars '{\"target\":\"Halo_Hair\",\"goal\":\"横髪の広がりを左右各6mm締める\"}'",
+    "next_check": "python -m halo edit <作品> --preview または python -m halo layout <作品> --shape-do ..."
+  },
+  "variables": {
+    "tool": {
+      "type": "str",
+      "required": false,
+      "default": "halo edit",
+      "description": "使用する直接編集コマンド"
+    },
+    "target": {
+      "type": "str",
+      "required": true,
+      "description": "編集対象の部品名または配置物ID"
+    },
+    "goal": {
+      "type": "str",
+      "required": true,
+      "description": "具体的にどう直すか"
+    },
+    "preserve": {
+      "type": "list",
+      "required": false,
+      "default": [],
+      "description": "変えてはいけない領域・属性・非選択物"
+    },
+    "reference_sheet": {
+      "type": "str",
+      "required": false,
+      "default": "body8",
+      "description": "照合に使う参考シート名"
+    },
+    "max_mm": {
+      "type": "float",
+      "required": false,
+      "default": 15.0,
+      "min": 0.1,
+      "max": 2000.0,
+      "description": "1回の最大移動目安（mm）"
+    }
+  },
+  "presets": {
+    "silhouette_first": {
+      "label": "大きな外形から修正",
+      "defaults": {
+        "tool": "halo edit",
+        "preserve": ["目・口・関節の極位置", "左右対称軸（意図した非対称を除く）", "UV・骨の重み"],
+        "max_mm": 25.0
+      },
+      "overrides": {}
+    },
+    "proportion_tune": {
+      "label": "比率・バランス調整",
+      "defaults": {
+        "tool": "halo edit",
+        "preserve": ["接地高", "隣接部品との取り付け点", "表情キー"],
+        "max_mm": 20.0
+      },
+      "overrides": {}
+    },
+    "detail_finish": {
+      "label": "細部仕上げ（頂点固定後）",
+      "defaults": {
+        "tool": "halo edit",
+        "preserve": ["頂点番号（DEC-04）", "四角面トポロジー", "着衣マスク対応"],
+        "max_mm": 8.0
+      },
+      "overrides": {}
+    },
+    "layout_shape_d38": {
+      "label": "場面内の小物・建物形状（D38）",
+      "defaults": {
+        "tool": "halo layout --shape-do",
+        "reference_sheet": "scene_4views",
+        "preserve": ["未選択の複製インスタンス（差0.0mm）", "接地高・底面", "元のモデルJSON"],
+        "max_mm": 600.0
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "edit_brief": "【直接編集ブリーフ】\n使用道具: {tool}\n対象: {target}（照合シート: {reference_sheet}）\n目的: {goal}\n1回あたりの最大変位目安: {max_mm} mm\n保護対象:\n{preserve_bullets}\n\n方針: 自動パラメータの遠回り調整ではなく、複数方向で一致してずれている箇所から最小手で直接直す。まず --preview で前後比較し、保存後に再読込して一致を確認する。",
+    "safety_checklist": "1. 保存前に元状態の控えまたはUndo履歴を確認\n2. 編集後に {preserve_csv} の非破壊を確認\n3. 面の裏返り・自己交差・影の破綻を通常＋無地で確認\n4. 確定後のみ保存し、GLB/動画/実時間への反映を確認"
+  }
+}

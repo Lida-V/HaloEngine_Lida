@@ -1,0 +1,69 @@
+{
+ "version": 1,
+ "pace": "source",
+ "shots": [
+  {
+   "seconds": 16.0,
+   "motion": {
+    "type": "dance",
+    "beats": {
+     "bpm": 120,
+     "count": 16,
+     "first": 0.0
+    },
+    "loop": true,
+    "steps": [
+     "R side",
+     "L behind",
+     "R side",
+     "L tap",
+     "L front turn 90",
+     "R side turn 90",
+     "L side turn 180",
+     "R tap",
+     "R front",
+     "L tap side",
+     "L back",
+     "R tap side",
+     "R cross",
+     "L side",
+     "R close",
+     "L place"
+    ],
+    "poses": {
+     "1": "groove",
+     "4": "sky.R",
+     "5": "open",
+     "7": "cheer",
+     "8": "groove",
+     "9": "swing.L",
+     "10": "swing.R",
+     "11": "groove",
+     "12": "cat",
+     "13": "groove",
+     "16": "high"
+    }
+   },
+   "camera": {
+    "target": "hips",
+    "yaw": 10,
+    "pitch": 6,
+    "distance": 4.4,
+    "lens": 38
+   },
+   "look": [
+    {
+     "t": 0,
+     "at": "front"
+    }
+   ]
+  }
+ ],
+ "tools": [
+  "body",
+  "contact",
+  "audit"
+ ],
+ "video": true,
+ "glb": true
+}

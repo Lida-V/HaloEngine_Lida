@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "sheet_5maps",
+  "title": "5種参考シート生成（カラー・グレー・法線・深度・色分け）",
+  "category": "画像生成・参考シート",
+  "why_not_full_auto": "画調（トゥーン／写実）、対象種別（人物／小物／建物）、照明や遮蔽の伝え方は作品意図に依存し、全自動固定だと不要な線や陰影が混入して位置合わせ（CV01/03）が崩れるため。",
+  "cost_tradeoff": {
+    "enables": "対象・画調に応じた5種参考シート生成プロンプトの即時切替と凡例（#RRGGBB）検証",
+    "reduces": "毎回手打ちする長文プロンプトの漏れ・表記揺れ・やり直し生成コスト",
+    "increases": "プリセット定義・凡例JSONの事前整備と生成後の位置照合（halo maps）コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.maps.prompts",
+    "cli": "python -m halo prompt render sheet_5maps --preset character_toon --vars '{\"legend\":{\"hair\":\"#ff0000\",\"body\":\"#00ff00\"}}'",
+    "next_check": "python -m halo maps <カラー.png>"
+  },
+  "variables": {
+    "legend": {
+      "type": "dict",
+      "required": true,
+      "color_map": true,
+      "description": "部品名と16進カラー(#RRGGBB)の対応辞書"
+    },
+    "subject": {
+      "type": "str",
+      "required": false,
+      "default": "the same subject",
+      "description": "描かれている対象の英語表現"
+    },
+    "panel_layout": {
+      "type": "str",
+      "required": false,
+      "default": "multi-angle sheet",
+      "description": "シートの配置形式"
+    },
+    "lighting": {
+      "type": "str",
+      "required": false,
+      "default": "one soft light from the upper front",
+      "description": "グレースケール粘土図の照明指定"
+    },
+    "extra_constraints": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加の英語制約（任意）"
+    }
+  },
+  "presets": {
+    "character_toon": {
+      "label": "人物・トゥーン",
+      "defaults": {
+        "subject": "the same character",
+        "panel_layout": "multi-angle turnaround sheet",
+        "lighting": "one soft light from the upper front"
+      },
+      "overrides": {}
+    },
+    "character_real": {
+      "label": "人物・写実",
+      "defaults": {
+        "subject": "the same realistic character",
+        "panel_layout": "multi-angle orthographic sheet",
+        "lighting": "neutral studio softbox from the upper front with subtle rim separation"
+      },
+      "overrides": {
+        "gray": "Convert this {panel_layout} of {subject} into a GRAYSCALE CLAY sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Remove all color, makeup, albedo textures, and drawn highlights: every surface is matte neutral gray sculpture (albedo 60% gray), lit by {lighting}, emphasizing anatomical planes, folds, and ambient occlusion. Plain flat dark gray background.{extra_constraints_lead} No text, no labels, no borders."
+      }
+    },
+    "prop_asset": {
+      "label": "小物・プロップ",
+      "defaults": {
+        "subject": "the same prop asset",
+        "panel_layout": "multi-angle product turnaround sheet",
+        "lighting": "soft even studio lighting from the upper front-left"
+      },
+      "overrides": {
+        "depth": "Convert this {panel_layout} of {subject} into a DEPTH MAP sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Pure grayscale linear depth in each panel: nearest surfaces are white, farther surfaces progressively darker gray, background pure black. Preserve crisp depth steps across trims, straps, and recessed holes. Same depth scale in all panels. No line art, no lighting, no shading, no colors.{extra_constraints_lead} No text, no labels, no borders."
+      }
+    },
+    "building_arch": {
+      "label": "建物・建築",
+      "defaults": {
+        "subject": "the same architectural building",
+        "panel_layout": "orthographic elevation sheet",
+        "lighting": "broad overcast skylight from above with subtle contact shadows"
+      },
+      "overrides": {
+        "normal": "Convert this {panel_layout} of {subject} into a CAMERA-SPACE NORMAL MAP sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Standard OpenGL tangent colors: facing camera = RGB(128,128,255), right = red/pink, left = teal/cyan, up = green, down = purple/magenta. Keep planar walls, roof slopes, window reveals, and arches crisp and unwarped. No line art, no shading, no lighting, no original colors. Flat RGB(128,128,255) background.{extra_constraints_lead} No text, no labels, no borders."
+      }
+    }
+  },
+  "outputs": {
+    "gray": "Convert this {panel_layout} of {subject} into a GRAYSCALE CLAY sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Remove all color, texture, line art and drawn highlights: every surface is matte neutral gray clay sculpture (albedo 60% gray), lit by {lighting}, so that every volume is clearly readable by smooth shading and ambient occlusion in the gaps. Plain flat dark gray background.{extra_constraints_lead} No text, no labels, no borders.",
+    "normal": "Convert this {panel_layout} of {subject} into a CAMERA-SPACE NORMAL MAP sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Standard OpenGL tangent colors: surface facing the camera = RGB(128,128,255) light blue-violet, facing screen right = red/pink, facing screen left = teal/cyan, facing up = green, facing down = purple/magenta. Smooth continuous gradients over each rounded form. No line art, no shading, no lighting, no original colors. Flat RGB(128,128,255) background.{extra_constraints_lead} No text, no labels, no borders.",
+    "depth": "Convert this {panel_layout} of {subject} into a DEPTH MAP sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Pure grayscale linear depth in each panel: the point nearest to the camera is white, farther surfaces are progressively darker gray, background is pure black. Same depth scale in all panels. Smooth gradients, clear depth steps between overlapping parts. No line art, no lighting, no shading, no colors.{extra_constraints_lead} No text, no labels, no borders.",
+    "parts": "Convert this {panel_layout} of {subject} into a FLAT PART-COLOR SEGMENTATION sheet. Keep the exact same panels, same positions, same scale, same silhouettes and same details pixel for pixel. Do not move, add or remove anything. Fill every part with one perfectly flat solid color, hard edges, no line art, no shading, no gradients. Use the same color for the same part in all panels: {legend_legend}; background = black #000000.{extra_constraints_lead} No text, no labels, no borders."
+  }
+}

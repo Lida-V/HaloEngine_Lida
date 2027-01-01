@@ -1,0 +1,176 @@
+{
+ "river": {
+  "points": [
+   [
+    -8,
+    24
+   ],
+   [
+    -3,
+    14
+   ],
+   [
+    -3.5,
+    6
+   ],
+   [
+    -1,
+    0
+   ],
+   [
+    -1,
+    -7
+   ],
+   [
+    4,
+    -21
+   ]
+  ],
+  "width": 4.2,
+  "grade": 0.014,
+  "wall": "left",
+  "height": 0.93
+ },
+ "items": [
+  {
+   "type": "path",
+   "points": [
+    [
+     4,
+     -14
+    ],
+    [
+     2.9,
+     -7
+    ],
+    [
+     3.3,
+     0
+    ],
+    [
+     1.1,
+     6
+    ],
+    [
+     1.5,
+     13
+    ],
+    [
+     0.2,
+     18
+    ]
+   ],
+   "width": 1.85,
+   "kind": "gravel",
+   "seed": 52
+  },
+  {
+   "type": "house",
+   "style": "lodge",
+   "id": "inn",
+   "at": [
+    6.35,
+    5.4
+   ],
+   "turn": -74,
+   "width": 6.8,
+   "depth": 4.5,
+   "floors": 2,
+   "wood": "#63412d",
+   "color": "#d6be94",
+   "seed": 14
+  },
+  {
+   "type": "grass",
+   "style": "fern",
+   "at": [
+    1,
+    3
+   ],
+   "radius": [
+    0,
+    7.5
+   ],
+   "count": 52,
+   "height": 0.39,
+   "color": "#62743e",
+   "seed": 75
+  },
+  {
+   "type": "tree",
+   "id": "maple",
+   "at": [
+    -7,
+    2
+   ],
+   "height": 6,
+   "color": "#a35428",
+   "seed": 24
+  },
+  {
+   "type": "rock",
+   "id": "ledge",
+   "at": [
+    -4,
+    -3
+   ],
+   "size": 1.45,
+   "moss": 0.64,
+   "seed": 62
+  },
+  {
+   "type": "lamp",
+   "style": "post",
+   "id": "light",
+   "at": [
+    5.4,
+    -3.3
+   ],
+   "height": 2.6,
+   "light": 0.38
+  },
+  {
+   "type": "path",
+   "points": [
+    [
+     -11,
+     -0.3
+    ],
+    [
+     -5,
+     0.12
+    ],
+    [
+     0.5,
+     0.23
+    ],
+    [
+     3.12,
+     0.25
+    ]
+   ],
+   "kind": "gravel",
+   "width": 2.05,
+   "seed": 911
+  }
+ ],
+ "camera": {
+  "target": [
+   -0.3,
+   1.25,
+   1.5
+  ],
+  "yaw": -19,
+  "pitch": 18,
+  "distance": 14,
+  "lens": 33
+ },
+ "start": [
+  -7.0,
+  0.0
+ ],
+ "goal": [
+  2.83,
+  0.24
+ ]
+}

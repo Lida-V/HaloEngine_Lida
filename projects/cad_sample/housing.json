@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "stock",
+      "op": "prism",
+      "height": 28,
+      "profile": [
+        [-25, -23],
+        [25, -23],
+        [31, -17],
+        [31, 17],
+        [25, 23],
+        [-25, 23],
+        [-31, 17],
+        [-31, -17],
+        [-25, -23]
+      ],
+      "arcs": [
+        null,
+        [29.242640687, -21.242640687],
+        null,
+        [29.242640687, 21.242640687],
+        null,
+        [-29.242640687, 21.242640687],
+        null,
+        [-29.242640687, -21.242640687]
+      ]
+    },
+    {
+      "id": "cup",
+      "op": "shell",
+      "source": "stock",
+      "thickness": 1.2
+    },
+    {
+      "id": "slot0",
+      "op": "box",
+      "at": [28, -13.5, 7],
+      "size": [5, 2, 14]
+    },
+    {
+      "id": "notch0",
+      "op": "difference",
+      "left": "cup",
+      "right": "slot0"
+    },
+    {
+      "id": "slot1",
+      "op": "box",
+      "at": [28, -8.5, 7],
+      "size": [5, 2, 14]
+    },
+    {
+      "id": "notch1",
+      "op": "difference",
+      "left": "notch0",
+      "right": "slot1"
+    },
+    {
+      "id": "slot2",
+      "op": "box",
+      "at": [28, -3.5, 7],
+      "size": [5, 2, 14]
+    },
+    {
+      "id": "notch2",
+      "op": "difference",
+      "left": "notch1",
+      "right": "slot2"
+    },
+    {
+      "id": "slot3",
+      "op": "box",
+      "at": [28, 1.5, 7],
+      "size": [5, 2, 14]
+    },
+    {
+      "id": "notch3",
+      "op": "difference",
+      "left": "notch2",
+      "right": "slot3"
+    },
+    {
+      "id": "slot4",
+      "op": "box",
+      "at": [28, 6.5, 7],
+      "size": [5, 2, 14]
+    },
+    {
+      "id": "notch4",
+      "op": "difference",
+      "left": "notch3",
+      "right": "slot4"
+    },
+    {
+      "id": "slot5",
+      "op": "box",
+      "at": [28, 11.5, 7],
+      "size": [5, 2, 14]
+    },
+    {
+      "id": "notch5",
+      "op": "difference",
+      "left": "notch4",
+      "right": "slot5"
+    },
+    {
+      "id": "rim",
+      "op": "paint",
+      "source": "notch5",
+      "axis": "z",
+      "end": "max",
+      "color": "#e1aa5e"
+    },
+    {
+      "id": "case",
+      "op": "wall_check",
+      "source": "rim",
+      "minimum": 1.19,
+      "samples": 5
+    }
+  ],
+  "outputs": [
+    {
+      "id": "case",
+      "group": ["enclosure","outer"],
+      "color": "#376883"
+    }
+  ]
+}

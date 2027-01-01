@@ -1,0 +1,45 @@
+{
+ "character": {
+  "base": "elyse_body63",
+  "hair": {
+   "style": "none"
+  },
+  "outfit": {
+   "type": "none"
+  }
+ },
+ "movie": {
+  "size": [
+   640,
+   480
+  ],
+  "fps": 24,
+  "shots": [
+   {
+    "seconds": 2.4,
+    "motion": {
+     "type": "idle"
+    },
+    "camera": {
+     "target": [
+      0,
+      0,
+      0.94
+     ],
+     "yaw": 20,
+     "pitch": 6,
+     "distance": 4.2,
+     "lens": 40
+    }
+   }
+  ]
+ },
+ "world": {
+  "ground": {
+   "type": "stone",
+   "size": 24,
+   "flat": 8,
+   "hills": 0
+  }
+ }
+}

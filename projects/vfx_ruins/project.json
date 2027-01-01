@@ -1,0 +1,22 @@
+{
+  "halo":1, "name":"VFX Ruins",
+  "character":{"base":"elyse_body63","hair":{"style":"none"},"outfit":{"type":"none"}},
+  "world":{
+    "ground":{"type":"stone","color":"#575766","size":40,"flat":18,"hills":0.25},
+    "sky":{"sun_pitch":35,"sun_yaw":-46,"sun_power":3.3,"top":"#293453","horizon":"#BAA599","haze":0.07,"clouds":0.1}
+  },
+  "look":{"preset":"real","bloom":0.25,"contact":0.6,"reflect":0.0},
+  "vfx":[
+    {"source":"impact","at":[3.2,0,0],"t":0.62,
+      "demolition":{
+        "building":{"at":[0,1.16,0],"columns":8,"rows":7,"returns":3,"door":2,"brick":[0.56,0.31,0.35]},
+        "vault":{"at":[0,0.35,0],"opening":[2.75,2.4,0.18],"room":[4.2,3.8,2.6],"columns":5,"rows":4},
+        "density":1350,"strength":142,"friction":0.63,"bounce":0.18,"seed":57,"duration":5.4,
+        "hits":[{"t":0.08,"at":[0,0.1,0.65],"radius":2.65,"impulse":820},
+                {"t":1.32,"at":[-1.6,2.05,1.55],"radius":1.65,"impulse":410}]
+      }},
+    {"source":"impact","at":[1.72,1.88,1.23],"t":1.85,"scale":0.74},
+    {"source":"dust.json","at":[3.2,0.65,0.03],"t":0.73,"scale":1.0},
+    {"source":"dust.json","at":[2.75,0.95,0.03],"t":2.18,"scale":1.12}
+  ]
+}

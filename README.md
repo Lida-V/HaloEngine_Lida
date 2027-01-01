@@ -1,0 +1,257 @@
+<p align="center">
+  <img src="assets/ui/halo_hub_hero_banner.png" alt="LidaHaloEngine" width="100%" />
+</p>
+
+<h1 align="center">LidaHaloEngine</h1>
+
+<p align="center">
+  <strong>Standalone AI-Native 3D Engine</strong> — Characters, Multi-Physics, Fluids, Spatial Audio, Film, CAD &amp; Standalone Games<br />
+  No external 3D modeling software required.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.0.0"><img src="https://img.shields.io/badge/release-v1.0.0.0-e2b86b?style=flat-square" alt="Release v1.0.0.0" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
+  <a href="https://lida-halo-engine.bang-band-produce.workers.dev"><img src="https://img.shields.io/badge/Official%20LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
+  <a href="https://lida-vt.fanbox.cc/plans"><img src="https://img.shields.io/badge/Commercial%20License-FANBOX-ff675c?style=flat-square" alt="FANBOX Commercial License" /></a>
+  <a href="https://discord.gg/JdCBCNhVcc"><img src="https://img.shields.io/badge/Community-Discord-5865F2?style=flat-square" alt="Official Discord" /></a>
+</p>
+
+<p align="center">
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.ja.md">日本語 (Japanese)</a>
+</p>
+
+---
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/images/studio-hub.png" alt="HaloStudio unified launcher" width="100%" /><br />
+      <sub><strong>HaloStudio</strong> — Unified hub for every studio, character generator &amp; live EN / JA switching</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/images/world-landscape.png" alt="Natural world and lighting landscape" width="100%" /><br />
+      <sub><strong>Natural Worlds &amp; Lighting</strong> — Procedural rivers, waves, foliage, atmospheric sky &amp; bounce GI</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Why LidaHaloEngine?
+
+**LidaHaloEngine** (`v1.0.0.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
+
+- **Zero External 3D App Dependencies** — Native C++ / Direct3D 11 on Windows, SDL_GPU on Linux &amp; macOS, and Python / NumPy / SciPy orchestration.
+- **Unified Coordinate Space** — Characters, multi-layer cloth, rigid-body destruction, GPU fluids, weather, optics, and 48 kHz acoustics all run together inside one consistent world.
+- **Built for Humans &amp; AI Agents** — Visual studio apps for hands-on editing plus structured JSON/CLI pipelines ready for Claude Code, Codex, and custom automation.
+- **Customizable Engine Source** — Full C++, C, Rust, and HLSL source files under `engine/` so teams can extend and rebuild native modules directly.
+
+---
+
+## Integrated Multi-Physics, Fluid, Weather &amp; Acoustic Simulation
+
+| Domain | Simulation Highlights |
+| :--- | :--- |
+| **120 Hz Cloth &amp; Soft-Body** | Fixed-step cloth inertia, drape, and hair sway with IPC contact correction across multi-layer skirts, sleeves, capes, and hair; local soft-body elasticity, hand/finger skin indentation, garment support, and smooth skin-to-cloth follow. |
+| **Biomechanics &amp; Whole-Body Musculoskeletal** | **24-segment / 122-muscle whole-body musculoskeletal solver** (`halo.wholebody`: catching, grasping, regrip, reaction transfer); center-of-mass trajectories from foot placement &amp; ground reaction forces; coupled pelvis/chest/scapula motion; natural finger swing; slope-adaptive sole fit; pair-dance hand-holding with crossing checks; swordplay, combat, and daily prop interaction. |
+| **Rigid-Body &amp; Fracture** | Seed-reproducible 120 Hz sequential-impulse rigid-body dynamics and joints (with optional double-precision solver); structural building collapse, debris scatter/collision/rest states, and crater/terrain deformation. |
+| **Shallow-Water &amp; Weather** | GPU slope-driven river flow, coastal shallow-water waves and breaker foam, moving-body water coupling, dynamic snow accumulation and wetness, deformable snow/ground footprints, rain impacts on roofs/hair/hems, wind fields, and grass displacement. |
+| **Physical Acoustics &amp; HRTF** | 48 kHz modal resonance synthesis for metal, wood, glass, stone, and rubber; elastic impacts, footsteps, cloth/gear rustle, bubble/river water audio, room-geometry early reflections and reverb, obstacle occlusion, and **MIT KEMAR 1994** binaural HRTF output. |
+| **Fluid VFX &amp; Light Transport** | Combustion/cooling fire, explosion, and smoke fluid simulation; turbulent gas grids, metaball fluids, shockwave refraction, occluded volumetric glow, spectral atmospheric multiple scattering, dynamic bounce GI, water/ice caustics, subsurface transmission, and path-traced linear EXR output. |
+
+---
+
+## Quick Start
+
+```powershell
+git clone https://github.com/Lida-V/HaloEngine_Lida.git
+cd HaloEngine_Lida
+python -m halo capabilities     # First step: list all 13 built-in domains & live inventory (zero deps!)
+pip install -r requirements.txt
+python -m halo version          # Check installed version (1.0.0.0)
+python -m halo doctor --run     # Diagnose OS readiness & optional features
+```
+
+Double-click **`HaloStudio.cmd`** (or run `python -m halo.ui.hub`) to open the main studio hub.
+
+### Integrated Studios &amp; Tools
+
+| Studio / Tool | Launcher | Command | What It Does |
+| :--- | :--- | :--- | :--- |
+| <img src="assets/ui/cards/motion.png" width="22" align="absmiddle" /> **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | Motion editing, acting, physics &amp; joint-breakage inspection |
+| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | Shot sequencing, cameras, facial expressions &amp; movie export |
+| <img src="assets/ui/cards/layout.png" width="22" align="absmiddle" /> **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | Terrain sculpting, rivers, roads, bridges, scatter &amp; climate |
+| <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio` | 48 kHz spatial audio, modal SFX &amp; mixing (browser UI) |
+| <img src="assets/ui/cards/vfx.png" width="22" align="absmiddle" /> **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | Slash, fire, fluid, terrain break &amp; demolition VFX |
+| <img src="assets/ui/cards/cad.png" width="22" align="absmiddle" /> **CAD Desk** | `CAD.cmd` | `python -m halo.cad.desk` | Precision NURBS &amp; solid modeling environment |
+| <img src="assets/ui/cards/modelkit.png" width="22" align="absmiddle" /> **ModelKit** | `ModelKit.cmd` | `python -m halo.kit.desk` | Unified modeling toolkit for props &amp; modular parts |
+| <img src="assets/ui/cards/notes.png" width="22" align="absmiddle" /> **3D Notes** | `NOTES.cmd` | `python -m halo notes projects/lida` | 3D annotations, turnarounds &amp; multi-angle visual review |
+| **Game Packager** | CLI | `python -m halo package <dir> --zip` | Bundle `halo play` apps into standalone Windows `.exe` / macOS `.app` |
+
+### Essential CLI Commands
+
+```powershell
+python -m halo new projects/my_character          # Create a project from a starter template
+python -m halo review projects/my_character       # Render multi-view, clay & expression sheets
+python -m halo check projects/my_character        # Check geometry, weights & cloth clearance
+python -m halo render projects/my_character       # Render still images (renders/)
+python -m halo movie projects/my_character        # Render animated movie (mp4)
+python -m halo play projects/treasure             # Real-time playable demo (WASD, drag, scroll)
+python -m halo export projects/my_character       # Export rigged GLB (--motion, --scene, --mode standard|replay)
+python -m halo package projects/my_character      # Package into a standalone executable app
+python -m halo params                             # Print all project.json parameters & ranges
+```
+
+---
+
+## Procedural Character Generator (`halo charagen`) &amp; 14-Axis Morph (`halo morph`)
+
+<p align="center">
+  <img src="docs/images/charagen-lida-toon.png" alt="Three original characters generated with halo charagen on lida_base" width="100%" />
+</p>
+
+Generate seed-reproducible original characters from **`lida_base`** (completed Lida's sculpted body &amp; face base, with no dress, heels, nails, wings, or tiara) via CLI or the **CHARA GENERATOR** button in **HaloStudio**.
+
+- **5-Tier Polygon LOD &amp; Batch Generation** — Scale geometry from crowds to hero shots using `--poly crowd|low|medium|high|ultra` (pure-Python `slim.json`/`slim.npz` mesh thinning preserving `Head` and `Hand` weights), enforce exact triangle budgets with `--max-tris`, and generate deterministic multi-character sets with `--count N`.
+- **10 Style Presets** — `balanced`, `slender`, `athletic`, `petite`, `tall_model`, `curvy`, `cool`, `energetic`, `classic`, `random`.
+- **16 Hair &amp; 4 Outfit Templates** — Parametric hair/outfits plus 16 generic hair templates (EN aliases &amp; JP names) and 4 generic sewing outfits (`casual`, `travel`, `blouse`, `kimono`).
+- **Clean Toon Shading** — Clean, balanced cel shading (`bloom=0.0`) ready for games, previews, and animation.
+- **Rights Guardrails** — Procedural generation uses `lida_base` only; `elyse*`, `lida_face`, Lida's signature outfit (`gown`), wings, head-wings, tiara, and hair are blocked in `halo charagen`. Original generated characters may be used in your own games and videos; standalone 3D asset resale and engine redistribution are prohibited.
+
+```powershell
+# Inspect all presets, templates, LOD tiers, 14 morph axes & blocked items
+python -m halo charagen --list
+
+# Generate a single character with 4-view preview PNG
+python -m halo charagen projects/heroine_01 `
+  --preset athletic `
+  --seed 42 `
+  --base lida_base `
+  --poly high `
+  --height 1.72 `
+  --hair ponytail `
+  --outfit travel `
+  --morph shoulders=0.2 waist=0.35 leg_length=0.25 `
+  --preview projects/heroine_01/preview.png
+
+# Batch-generate 5 crowd characters with a triangle budget
+python -m halo charagen projects/crowd --count 5 --poly crowd --max-tris 25000 --seed 100
+
+# Export rigged GLB with 28 morph targets + joint offsets
+python -m halo charagen projects/heroine_02 --preset classic --seed 7 --glb hero.glb --sliders
+```
+
+### 14-Axis Non-Destructive Body Morphing
+
+<p align="center">
+  <img src="docs/images/morph-lida-toon.png" alt="14-axis body morph sheet showing weight, waist, and hips" width="88%" />
+</p>
+
+Adjust proportions non-destructively at any time in `morph.json` (`-1.0` to `+1.0`; `0` = original form). Skin, outfits, bones, and physics colliders move together seamlessly across **14 sliders**:
+
+`weight` · `muscle` · `shoulders` · `torso` · `waist` · `hips` · `seat` · `thighs` · `calves` · `arms` · `leg_length` · `bust` · `bust_height` · `bust_gap`
+
+```powershell
+python -m halo morph projects/my_character                               # Show current values
+python -m halo morph projects/my_character --set hips=0.4 bust=-0.3      # Apply sliders (EN or JP)
+python -m halo morph projects/my_character --look                        # 360° before/after sheet
+python -m halo morph projects/my_character --sheet hips bust waist       # -1 / 0 / +1 grid
+python -m halo morph projects/my_character --glb out.glb --sliders       # Export 28 morph targets
+python -m halo morph projects/my_character --reset                       # Reset all sliders to 0
+```
+
+---
+
+## Bundled Character Models (`Lida` &amp; `Elyse`)
+
+<p align="center">
+  <img src="docs/images/lida-showcase.png" alt="Canonical 72-part Lida 4-view turnaround render" width="100%" />
+</p>
+
+| Model / Base | Path | Purpose | Terms |
+| :--- | :--- | :--- | :--- |
+| **Lida** (canonical ~200k-poly, 72 parts) | `projects/lida` | Ready-to-use character model incl. tiara, wings &amp; exclusive dress; the sole 3D topology &amp; multi-angle structural reference. **Only `projects/lida` is canonical Lida.** | Allowed as Lida herself &amp; as structural reference. **You must clearly credit both the character name (`"Lida"` / JP: 「リダ」) and source (`LidaHaloEngine`) in any work (non-commercial or commercial). Modifying, reselling, or redistributing the completed model is prohibited.** |
+| **`lida_base`** (sculpted body &amp; face base) | `assets/base/lida_base` | Sculpted Lida body &amp; face base (no dress, heels, nails, wings, or tiara) powering `halo charagen` and original characters. | Generated characters allowed in your works; standalone 3D asset resale prohibited. |
+| **`lida_face`** | `assets/base/lida_face` | Internal assembly input used to build canonical `projects/lida`. | Not used by `halo charagen`. |
+| **Elyse** | `assets/base/elyse`, `assets/base/elyse_body63` | Completed character model (use as Elyse herself and functional/regression testing only). | **Do NOT use as a modeling, topology, or structural reference due to quality issues.** When using Elyse in any work (non-commercial or commercial), **credit both the character name (`"Elyse"` / JP: 「エリース」) and source (`LidaHaloEngine`). Modifying, reselling, or redistributing the completed model is prohibited.** |
+
+> **Modeling Philosophy:** When building original characters, **always prioritize your target character's reference sheet** (silhouette, proportions, face, and traits). For topology flow and missing-angle volume cues, use **canonical Lida (`projects/lida`) only** — do **not** use Elyse as a reference due to modeling quality issues. Any other acts or uses deemed prohibited by the developer are prohibited. See the [Character Modeling Guide](docs/CHARACTER_MODELING_GUIDE.md) for full details.
+
+---
+
+## Language Switching (EN / JA)
+
+The release defaults to **English** (`release_edition.json`). Switch anytime:
+
+| Method | Example | Scope |
+| :--- | :--- | :--- |
+| **Environment variable** | `HALO_LANG=ja python -m halo --help` | Current shell / process |
+| **Global CLI flag** | `python -m halo --lang ja license` | Single invocation |
+| **Persistent CLI command** | `python -m halo lang ja --save` | Saved to user config |
+| **GUI Header Button** | Click **`EN / JA`** in HaloStudio or Studio headers | Persists &amp; refreshes UI |
+
+*Priority:* `--lang` / `HALO_LANG` → user config (`lang.json`) → `release_edition.json` → OS locale. *(Chinese `zh` is planned separately and not included in this initial release.)*
+
+---
+
+## AI Coding Agent Ready
+
+The repository ships ready for AI coding agents such as **Claude Code**, **Codex**, **Cursor**, and **GitHub Copilot**:
+
+- **`python -m halo capabilities`** ([docs/CAPABILITIES.md](docs/CAPABILITIES.md)) — Zero-dependency first-contact command returning all **13 built-in domains**, **9 studios**, anti-patterns, and live asset inventory (`--json`, `--lang en|ja`, `--check`).
+- **`AGENTS.md` / `CLAUDE.md` / `.cursorrules` / `.github/copilot-instructions.md`** — Playbooks directing agents to check `halo capabilities` first, covering standalone rules, core CLI commands, modeling philosophy, rights guardrails, and mandatory 4-view + clay visual checks.
+- **`.agents/skills/lida-halo-engine/SKILL.md`** — Auto-discoverable skill definition for agent tools that load `.agents/skills/`.
+
+---
+
+## Customizing &amp; Rebuilding Native `engine/` Source
+
+Full C++, C, Rust, and HLSL source files and build scripts are included under `engine/` for Windows, Linux, and macOS. See the bilingual [Custom Build Guide (EN / JA)](docs/CUSTOM_BUILD_GUIDE.md) to modify and rebuild DLLs, cross-platform calculation libraries, and D3D11 / SDL_GPU shaders.
+
+---
+
+## Bundled Motions &amp; Required Credits
+
+Includes poses (`P001`–`P005`), martial arts (`K001`–`K004`), sword motions &amp; prop (`S001`–`S005`, `PROP_sword`), and sports motions (`packs/sports/`).
+
+When publishing works using **`SP_*`** sports motions (**Booca All Sports**, CC BY 4.0), you **must** include this attribution:
+
+> Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changed
+
+The movie exporter automatically writes `<output>.credits.txt` when required. See [assets/motions/README.md](assets/motions/README.md) and [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) for complete attributions (including **MIT KEMAR 1994** HRTF data and **Lumbar_C_210** MIT trunk muscle parameters).
+
+---
+
+## License, Commercial Use (FANBOX) &amp; Tripo Partner Perks
+
+- **Free Edition / Non-Commercial Use:** Download free from **GitHub** — **https://github.com/Lida-V/HaloEngine_Lida**
+- **Commercial Use:** Requires a **Personal** or **Corporate Commercial License** via official **FANBOX** — **https://lida-vt.fanbox.cc/plans**
+  - A **1-time FANBOX contribution** covers all **`v1.x.y.z`** updates (`v2.0.0.0+` requires renewal; no recurring subscription required for v1.x).
+  - Commercial use is limited to **creating and using works** made with the engine (3D models, images, videos, audio, games, etc.).
+  - Applications incorporating internal engine tools/modules must credit **`LidaHaloEngine`**; **selling tools, apps, or services that incorporate the engine or its internal tools/modules is prohibited** (even with a Commercial License).
+  - Using bundled **Lida** or **Elyse** in any work (free or commercial) requires crediting **both the character name (`"Lida"` / `"Elyse"`) and source (`LidaHaloEngine`)**.
+  - Support is available via the **Discord support channel** for monthly FANBOX supporters. Because the free edition can be tested beforehand, **no refunds apply**.
+  - Any other acts or uses deemed prohibited by the developer are prohibited.
+  - Place your issued `halo_license.json` in the repository root and check status with `python -m halo license`.
+- **Release Notes:** See [CHANGELOG.md](CHANGELOG.md) and [LICENSE](LICENSE).
+
+### Free-Edition Partner Perks — Tripo 3D
+
+On the free edition, HaloStudio and `python -m halo license` display optional Tripo 3D partner perks:
+
+- **Sign up for Tripo** — **500 credits** + **60% OFF** first month of Pro/Max + **1,000 API credits**:
+  https://tripo.pxf.io/c/7830352/3975844/55781?p.invite_code=VQRZ86
+- **API Credit Top-Up** — **10% OFF** additional API credit purchases:
+  https://developers.tripo3d.ai/?invite=U2UHUNVKWZ
+
+---
+
+## Community &amp; Support
+
+- **Official LP:** https://lida-halo-engine.bang-band-produce.workers.dev
+- **Official Discord:** https://discord.gg/JdCBCNhVcc — Questions, showcases, feedback &amp; release updates.
+
+---
+
+<p align="center"><sub>Copyright &copy; 2026–2027 Lida. All Rights Reserved.</sub></p>

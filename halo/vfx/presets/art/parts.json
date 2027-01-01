@@ -1,0 +1,146 @@
+{
+ "crescent": [
+  {"role": "主役", "name": "刃の帯", "layers": ["Veil", "Blade"]},
+  {"role": "空気", "name": "追う糸", "layers": ["Filament", "Counter"]},
+  {"role": "当たり", "name": "打点と破片", "layers": ["Shards", "Pulse"]},
+  {"role": "余韻", "name": "星", "layers": ["Stars"]}
+ ],
+ "pyre": [
+  {"role": "土台", "name": "足もとの陣", "layers": ["Seal"]},
+  {"role": "主役", "name": "炎の柱", "layers": ["Flame"]},
+  {"role": "当たり", "name": "根元の光", "layers": ["Flare"]},
+  {"role": "余韻", "name": "火の粉", "layers": ["Embers"]}
+ ],
+ "tide": [
+  {"role": "主役", "name": "水の立ち上がり", "layers": ["Surge", "Water"]},
+  {"role": "当たり", "name": "泡のはじけ", "layers": ["Foam"]},
+  {"role": "空気", "name": "水煙", "layers": ["Mist"]},
+  {"role": "余韻", "name": "引き波", "layers": ["Wake"]}
+ ],
+ "seal": [
+  {"role": "予兆", "name": "中心の芯", "layers": ["heart", "diamond", "pillar"]},
+  {"role": "土台", "name": "床の円", "layers": ["floor", "floor_inner"]},
+  {"role": "主役", "name": "門の輪", "layers": ["gate_0", "gate_1", "gate_2", "gate_3", "outer_ring", "outer_lace", "trine_0", "trine_1"]},
+  {"role": "空気", "name": "めぐる輪", "layers": ["orbit_0", "orbit_1", "orbit_2"]},
+  {"role": "当たり", "name": "閉じる光", "layers": ["flare"]},
+  {"role": "余韻", "name": "光の粒", "layers": ["motes", "ember"]}
+ ],
+ "impact": [
+  {"role": "主役", "name": "突き抜ける槍", "layers": ["lance", "fan"]},
+  {"role": "当たり", "name": "打点の光", "layers": ["flash", "core"]},
+  {"role": "空気", "name": "衝撃の輪", "layers": ["ground", "echo", "backlash"]},
+  {"role": "余韻", "name": "火花と破片", "layers": ["sparks", "shards"]}
+ ],
+ "wisp": [
+  {"role": "主役", "name": "星と羽", "layers": ["star", "halo", "wing"]},
+  {"role": "空気", "name": "尾の帯", "layers": ["ribbon", "filament"]},
+  {"role": "余韻", "name": "漂う粒", "layers": ["pollen", "flicker"]}
+ ],
+ "bud": [
+  {"role": "土台", "name": "床の縁", "layers": ["rim", "rim_lace", "star_a", "star_b"]},
+  {"role": "主役", "name": "籠の骨", "layers": ["inner_0", "inner_1", "inner_2", "rib_2", "rib_1", "rib_3", "rib_0", "rib_4", "rib_7", "rib_5", "rib_6"]},
+  {"role": "当たり", "name": "頂の錠", "layers": ["lock", "lock_echo", "apex"]},
+  {"role": "空気", "name": "結ぶ糸", "layers": ["thread"]},
+  {"role": "余韻", "name": "花粉", "layers": ["pollen"]}
+ ],
+ "pierce": [
+  {"role": "予兆", "name": "迫る線", "layers": ["approach"]},
+  {"role": "主役", "name": "貫く槍", "layers": ["keel", "lance"]},
+  {"role": "空気", "name": "波の輪", "layers": ["ring_0", "ring_1", "bow_0", "bow_1", "bow_2"]},
+  {"role": "当たり", "name": "触れた光", "layers": ["contact"]},
+  {"role": "余韻", "name": "すだれの火花", "layers": ["sparks"]}
+ ],
+ "moonwing": [
+  {"role": "予兆", "name": "通り道", "layers": ["path"]},
+  {"role": "主役", "name": "羽と体", "layers": ["wing_l", "wing_r", "under_l", "under_r", "body"]},
+  {"role": "空気", "name": "尾の流れ", "layers": ["drift", "tail"]},
+  {"role": "余韻", "name": "粉", "layers": ["dust"]}
+ ],
+ "frost": [
+  {"role": "空気", "name": "歪む冷気", "layers": ["cold_lens", "wave", "mist"]},
+  {"role": "予兆", "name": "走る冷気", "layers": ["chill"]},
+  {"role": "土台", "name": "床の割れ目", "layers": ["crack_0", "crack_1", "crack_2"]},
+  {"role": "主役", "name": "氷柱", "layers": ["spike_0", "gleam_0", "spike_1", "gleam_1", "spike_2", "gleam_2", "king", "king_gleam"]},
+  {"role": "当たり", "name": "突き抜ける光", "layers": ["hit_bloom", "hit_ice", "hit_violet", "hit_long", "chips"]},
+  {"role": "余韻", "name": "砕けた氷と星", "layers": ["shatter", "frost_dust", "frost_star", "frost_big"]}
+ ],
+ "bolt": [
+  {"role": "予兆", "name": "先触れ", "layers": ["feeler"]},
+  {"role": "主役", "name": "落雷", "layers": ["trunk_glow", "trunk", "fork_0", "fork_1", "fork_2", "fork_3", "second_glow", "second", "fork2_0", "fork2_1"]},
+  {"role": "土台", "name": "焦げた割れ目", "layers": ["scorch"]},
+  {"role": "当たり", "name": "着地の光", "layers": ["bloom", "flare", "burst"]},
+  {"role": "空気", "name": "輪と煙", "layers": ["shock", "shock_in", "smoke"]},
+  {"role": "余韻", "name": "火花と這う電気", "layers": ["spit", "rubble", "crawl_0", "crawl_1", "crawl_2"]}
+ ],
+ "iai": [
+  {"role": "予兆", "name": "鯉口の光と一太刀", "layers": ["glint", "ink_draw", "blade_draw", "core_draw", "thread"]},
+  {"role": "主役", "name": "遅れて開く斬り", "layers": ["ink_0", "blade_0", "core_0", "ink_1", "blade_1", "core_1", "ink_2", "blade_2", "core_2", "ink_3", "blade_3", "core_3", "ink_4", "blade_4", "core_4"]},
+  {"role": "当たり", "name": "交わる光", "layers": ["bloom", "cross", "burst"]},
+  {"role": "空気", "name": "払う輪", "layers": ["ring"]},
+  {"role": "余韻", "name": "散る赤", "layers": ["blood", "flakes", "motes"]}
+ ],
+ "shroud": [
+  {"role": "空気", "name": "押し寄せる風", "layers": ["gust_lens", "draft_0", "draft_2"]},
+  {"role": "予兆", "name": "くすぶる火種", "layers": ["coal", "coal_glow"]},
+  {"role": "主役", "name": "煙の柱", "layers": ["column_0", "column_1"]},
+  {"role": "当たり", "name": "煙を断つ突風", "layers": ["cut_0", "cut_1", "cut_2", "torn", "cut_flash"]},
+  {"role": "余韻", "name": "舞う火の粉", "layers": ["ember_rise", "ember_blow"]}
+ ],
+ "sakura": [
+  {"role": "空気", "name": "春の風", "layers": ["bloom_lens", "sweep", "sweep_hi"]},
+  {"role": "予兆", "name": "先ぶれの花びら", "layers": ["early"]},
+  {"role": "主役", "name": "宙返りする花の流れ", "layers": ["silk_a", "silk_b", "silk_c", "deep", "stream", "stream_flower", "lead"]},
+  {"role": "当たり", "name": "開く花の光", "layers": ["bloom", "hit_pink", "hit_gold", "ring"]},
+  {"role": "余韻", "name": "舞い散る花と光", "layers": ["scatter", "scatter_flower", "near", "near_flower", "sakura_dust", "sakura_star", "sakura_big"]}
+ ],
+ "blast": [
+  {"role": "空気", "name": "爆風の殻と煙", "layers": ["air_dome", "floor_lens", "shock", "skirt", "smoke", "trail"]},
+  {"role": "予兆", "name": "吸い込む火花", "layers": ["draw", "spark"]},
+  {"role": "土台", "name": "焼けた割れ目", "layers": ["scorch"]},
+  {"role": "主役", "name": "ふくらむ火球", "layers": ["fire", "heat"]},
+  {"role": "当たり", "name": "弾ける閃光", "layers": ["bloom", "flare", "hit_gold", "hit_white", "hit_blue"]},
+  {"role": "余韻", "name": "瓦礫と火の粉", "layers": ["sparks", "rubble", "ember", "blast_star", "blast_big"]}
+ ],
+ "gale": [
+  {"role": "空気", "name": "ゆがむ風", "layers": ["air_0", "air_1", "thread_0", "thread_2", "dust"]},
+  {"role": "予兆", "name": "足もとの風", "layers": ["floor"]},
+  {"role": "主役", "name": "巻き上がる竜巻", "layers": ["twist_0", "twist_1", "twist_2", "twist_3", "twist_4", "twist_5", "twist_6", "coil_1", "coil_4"]},
+  {"role": "当たり", "name": "吹き上げる一撃", "layers": ["hit_ring", "hit_bloom", "hit_mint", "hit_gold"]},
+  {"role": "余韻", "name": "舞う葉と光", "layers": ["leaf", "leaf_young", "leaf_old", "leaf_near", "maple_near", "mote", "gale_star", "gale_big"]}
+ ],
+ "aura": [
+  {"role": "予兆", "name": "集まる光", "layers": ["gather"]},
+  {"role": "土台", "name": "文字の陣", "layers": ["rune", "rune_in", "seal"]},
+  {"role": "主役", "name": "立ちのぼる炎", "layers": ["flame_back", "flame", "flame_low", "flame_core"]},
+  {"role": "当たり", "name": "解き放つ光", "layers": ["bloom", "burst"]},
+  {"role": "空気", "name": "めぐる帯と波", "layers": ["wave", "coil_0", "coil_1", "coil_2", "coil_3"]},
+  {"role": "余韻", "name": "金の粒", "layers": ["motes", "glint"]}
+ ],
+ "ray": [
+  {"role": "予兆", "name": "引き寄せる輪", "layers": ["charge", "charge_star", "draw_0", "draw_1", "draw_2"]},
+  {"role": "主役", "name": "光線", "layers": ["halo", "sheath", "heart", "coil_0", "coil_1", "coil_2"]},
+  {"role": "空気", "name": "砲口の輪", "layers": ["muzzle", "muzzle_b", "muzzle_c"]},
+  {"role": "当たり", "name": "発射と着弾", "layers": ["fire", "fire_star", "head", "head_burst", "head_ring"]},
+  {"role": "余韻", "name": "こぼれる粒", "layers": ["spill", "scatter", "drip"]}
+ ],
+ "volley": [
+  {"role": "空気", "name": "押しのける輪", "layers": ["goal_lens", "finish_ring", "finish_smoke"]},
+  {"role": "予兆", "name": "放つ口", "layers": ["bow", "mouth"]},
+  {"role": "主役", "name": "七つの光弾", "layers": ["tail_0", "shot_0", "tail_1", "shot_1", "tail_2", "shot_2", "tail_3", "shot_3", "tail_4", "shot_4", "tail_5", "shot_5", "tail_6", "shot_6"]},
+  {"role": "当たり", "name": "重なる着弾", "layers": ["pop_0", "pop_1", "pop_2", "pop_3", "pop_4", "pop_5", "finish", "finish_gold", "finish_blue"]},
+  {"role": "余韻", "name": "星と火の粉", "layers": ["sprinkle", "volley_star", "volley_big"]}
+ ],
+ "slash": [
+  {"role": "予兆", "name": "振り始めの光", "layers": ["glint"]},
+  {"role": "主役", "name": "刃の筋", "layers": ["shade", "blade", "core"]},
+  {"role": "空気", "name": "引かれる膜", "layers": ["air", "echo", "strand_a", "strand_b"]},
+  {"role": "当たり", "name": "先端の光", "layers": ["bloom", "flare", "burst", "ring"]},
+  {"role": "余韻", "name": "火花と粒", "layers": ["sparks", "shards", "dust", "motes"]}
+ ],
+ "aether": [
+  {"role": "主役", "name": "三日月の軌跡", "layers": ["trail_base", "trail_inner", "trail_body", "trail_edge", "trail_thread", "trail_strand_a", "trail_strand_b", "trail_heat"]},
+  {"role": "当たり", "name": "当たりの火花", "layers": ["hit_bloom", "hit_core", "hit_line", "hit_line2", "hit_gold", "hit_teal", "hit_long", "hit_long2", "hit_chip", "hit_chip2"]},
+  {"role": "余韻", "name": "星の粒", "layers": ["mote_dust", "mote_star", "mote_big"]},
+  {"role": "空気", "name": "空気の歪み", "layers": ["air_lens", "air_haze", "air_thread"]}
+ ]
+}

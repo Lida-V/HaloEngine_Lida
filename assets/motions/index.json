@@ -1,0 +1,164 @@
+{
+  "version": 2,
+  "motions": [
+    {
+      "id": "K001",
+      "name": "回し蹴り",
+      "category": "08_格闘・アクション",
+      "source": "Kimodo",
+      "fps": 30,
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": "restart",
+      "file": "K001.json"
+    },
+    {
+      "id": "K002",
+      "name": "パンチ連撃",
+      "category": "08_格闘・アクション",
+      "source": "Kimodo",
+      "fps": 30,
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": "restart",
+      "file": "K002.json"
+    },
+    {
+      "id": "K003",
+      "name": "前蹴り（ハイキック）",
+      "category": "08_格闘・アクション",
+      "source": "Kimodo",
+      "fps": 30,
+      "frames": 105,
+      "seconds": 3.5,
+      "loop": "restart",
+      "file": "K003.json"
+    },
+    {
+      "id": "K004",
+      "name": "格闘構え",
+      "category": "08_格闘・アクション",
+      "source": "Kimodo",
+      "fps": 30,
+      "frames": 63,
+      "seconds": 2.1,
+      "loop": "cycle",
+      "file": "K004.json"
+    },
+    {
+      "id": "P001",
+      "name": "肩ごしに振り返る（手を腰に）",
+      "category": "09_ポーズ",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 174,
+      "seconds": 5.8,
+      "loop": "cycle",
+      "file": "P001.json"
+    },
+    {
+      "id": "P002",
+      "name": "しゃがんで両手を頬に",
+      "category": "09_ポーズ",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 186,
+      "seconds": 6.2,
+      "loop": "cycle",
+      "file": "P002.json"
+    },
+    {
+      "id": "P003",
+      "name": "ピース（手を腰に）",
+      "category": "09_ポーズ",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 174,
+      "seconds": 5.8,
+      "loop": "cycle",
+      "file": "P003.json"
+    },
+    {
+      "id": "P004",
+      "name": "歩きかけて振り向く",
+      "category": "09_ポーズ",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 174,
+      "seconds": 5.8,
+      "loop": "cycle",
+      "file": "P004.json"
+    },
+    {
+      "id": "P005",
+      "name": "猫の手 にゃんにゃん",
+      "category": "09_ポーズ",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 174,
+      "seconds": 5.8,
+      "loop": "cycle",
+      "file": "P005.json"
+    },
+    {
+      "id": "S001",
+      "name": "剣の構え（中段）",
+      "category": "07_剣舞",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 97,
+      "seconds": 3.23,
+      "loop": "cycle",
+      "file": "S001.json",
+      "prop": "sword"
+    },
+    {
+      "id": "S002",
+      "name": "正面斬り（振りかぶって斬り下ろす）",
+      "category": "07_剣舞",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 87,
+      "seconds": 2.9,
+      "loop": "cycle",
+      "file": "S002.json",
+      "prop": "sword"
+    },
+    {
+      "id": "S003",
+      "name": "袈裟斬り 二連",
+      "category": "07_剣舞",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 95,
+      "seconds": 3.17,
+      "loop": "cycle",
+      "file": "S003.json",
+      "prop": "sword"
+    },
+    {
+      "id": "S004",
+      "name": "横薙ぎ（片手）",
+      "category": "07_剣舞",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 85,
+      "seconds": 2.83,
+      "loop": "cycle",
+      "file": "S004.json",
+      "prop": "sword"
+    },
+    {
+      "id": "S005",
+      "name": "突き",
+      "category": "07_剣舞",
+      "source": "Studio",
+      "fps": 30,
+      "frames": 73,
+      "seconds": 2.43,
+      "loop": "cycle",
+      "file": "S005.json",
+      "prop": "sword"
+    }
+  ]
+}

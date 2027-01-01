@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "pace": "source",
+  "shots": [{
+    "seconds": 3,
+    "motion": {"type": "idle"},
+    "camera": {"target": "chest", "yaw": 153, "pitch": 4, "distance": 3.2, "lens": 45}
+  }],
+  "edits": [
+    {"part": "UpperArm.L", "method": "joint", "frame": 27, "range": [2, 54], "hold": [24, 30], "space": "parent", "turn": [0, -98, 0]},
+    {"part": "UpperArm.R", "method": "joint", "frame": 43, "range": [16, 70], "hold": [40, 46], "space": "parent", "turn": [0, -72, 0]}
+  ],
+  "tools": ["gait"],
+  "view_frame": 23,
+  "settle": false
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {"id": "plate", "op": "cylinder", "radius": 46, "height": 10},
+    {"id": "bore", "op": "hole", "source": "plate",
+     "center": [0,0], "radius": 20, "color": "#365973"},
+    {"id": "bolts", "op": "hole_pattern", "source": "bore",
+     "center": [0,0], "radius": 4.5, "pitch_radius": 34, "count": 8,
+     "angle": 22.5, "color": "#dc9143"}
+  ],
+  "outputs": [{"id": "bolts", "color": "#477b93"}]
+}

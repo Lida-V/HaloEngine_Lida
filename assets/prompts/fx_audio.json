@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "fx_audio",
+  "title": "VFX・音響演出設計プロンプト",
+  "category": "VFX・音響演出",
+  "why_not_full_auto": "効果の強弱・様式化度・残響や環境音の密度は作品の雰囲気と予算帯（下見／本番）で変わり、物理量をそのまま最大化すると絵や音が過密になり処理負荷も跳ねるため。",
+  "cost_tradeoff": {
+    "enables": "VFX強度と空間音響を予算帯（preview/standard/hero）に応じて切り替える設計指示を生成",
+    "reduces": "過剰な粒子・残響・透過シート再生成による描画/合成時間と手戻りコスト",
+    "increases": "48kHz音響合成・連番α検査・実再生での馴染み確認コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.vfx",
+    "cli": "python -m halo prompt render fx_audio --preset vfx_stylized --vars '{\"scene_event\":\"水面の砕波としぶき\"}'",
+    "next_check": "python -m halo vfx / python -m halo audio"
+  },
+  "variables": {
+    "scene_event": {
+      "type": "str",
+      "required": true,
+      "description": "演出したい出来事・現象"
+    },
+    "intensity": {
+      "type": "str",
+      "required": false,
+      "default": "standard",
+      "choices": ["subtle", "standard", "strong"],
+      "description": "強弱"
+    },
+    "space_type": {
+      "type": "str",
+      "required": false,
+      "default": "open",
+      "choices": ["open", "corridor", "room", "hall", "riverside"],
+      "description": "空間タイプ"
+    },
+    "budget_tier": {
+      "type": "str",
+      "required": false,
+      "default": "preview",
+      "choices": ["preview", "standard", "hero"],
+      "description": "品質・負荷の予算帯"
+    },
+    "sync_note": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "同期・トリガ条件のメモ（任意）"
+    }
+  },
+  "presets": {
+    "vfx_stylized": {
+      "label": "VFX・様式化（アニメ調）",
+      "defaults": {
+        "intensity": "strong",
+        "budget_tier": "standard"
+      },
+      "overrides": {}
+    },
+    "vfx_subtle": {
+      "label": "VFX・控えめ（背景馴染み）",
+      "defaults": {
+        "intensity": "subtle",
+        "budget_tier": "preview"
+      },
+      "overrides": {}
+    },
+    "audio_riverside": {
+      "label": "音響・屋外水辺",
+      "defaults": {
+        "intensity": "standard",
+        "space_type": "riverside",
+        "budget_tier": "standard"
+      },
+      "overrides": {}
+    },
+    "audio_interior": {
+      "label": "音響・屋内反響",
+      "defaults": {
+        "intensity": "subtle",
+        "space_type": "room",
+        "budget_tier": "standard"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "fx_audio_prompt": "【VFX・音響設計】\n現象: {scene_event}\n強弱: {intensity} / 空間: {space_type} / 予算帯: {budget_tier}{sync_note_lead}\n\n物理や時刻と同期させつつ、主被写体の可読性を損なわない範囲で粒数・透明度・音量バランスを決める。",
+    "budget_guard": "1. 透過シートは全コマ四辺のα欠け（見切れ）を検査する\n2. 音響は材質・距離減衰・左右定位・動画同期ずれ（1コマ以内）を確認する\n3. 予算帯 {budget_tier} を超える追加計算は明示指定時のみ有効にする"
+  }
+}

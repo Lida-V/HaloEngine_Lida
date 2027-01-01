@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "material_look",
+  "title": "材質・ルック設計プロンプト",
+  "category": "材質・陰影",
+  "why_not_full_auto": "トゥーンの単純明快な色面と写実の経年劣化・濡れ表現は美学的な選択であり、画像の色読み取りだけではラフネス・織り目・汚れの意図まで一意に決められないため。",
+  "cost_tradeoff": {
+    "enables": "トゥーン／半写実／風化写実／濡れ自然物のルック方針とグラフ制約を即時切替",
+    "reduces": "材質ノードの試行錯誤回数とトゥーン/写実層の混線（DEC-03違反）コスト",
+    "increases": "高解像度PBRベイク時間・テクスチャ容量と照明条件ごとの再確認コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.shade.graph",
+    "cli": "python -m halo prompt render material_look --preset photoreal_weathered --vars '{\"material_name\":\"bridge_stone\",\"family\":\"rock\"}'",
+    "next_check": "python -m halo estimate / python -m halo bake"
+  },
+  "variables": {
+    "material_name": {
+      "type": "str",
+      "required": true,
+      "description": "材質名"
+    },
+    "family": {
+      "type": "str",
+      "required": false,
+      "default": "cloth",
+      "choices": ["cloth", "leather", "velvet", "metal", "wood", "rock", "bark", "soil", "terrain", "snow", "ice"],
+      "description": "素材分類"
+    },
+    "base_color": {
+      "type": "str",
+      "required": false,
+      "default": "#cccccc",
+      "description": "基調色（#RRGGBB）"
+    },
+    "weathering": {
+      "type": "str",
+      "required": false,
+      "default": "clean",
+      "description": "劣化・汚れ・濡れ等の状態"
+    },
+    "reference_note": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "参照画像・要件メモ（任意）"
+    }
+  },
+  "presets": {
+    "toon_clean": {
+      "label": "トゥーン・清潔",
+      "defaults": {
+        "weathering": "clean crisp cel shading"
+      },
+      "overrides": {}
+    },
+    "semi_real": {
+      "label": "半写実・柔らか",
+      "defaults": {
+        "weathering": "subtle micro-grain and soft sheen"
+      },
+      "overrides": {}
+    },
+    "photoreal_weathered": {
+      "label": "写実・経年風化",
+      "defaults": {
+        "weathering": "edge wear, cavity dust, and subtle color variation"
+      },
+      "overrides": {}
+    },
+    "nature_wet": {
+      "label": "自然物・濡れ",
+      "defaults": {
+        "weathering": "damp darkening, moss seams, and crisp wet roughness"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "material_prompt": "【材質設計】\n材質名: {material_name}（分類: {family} / 基調色: {base_color}）\n状態・風化: {weathering}{reference_note_lead}\n\n同一seedで再現可能なプロシージャル設計（halo/shade/graph.py）を優先し、色・法線・ORM（AO/Roughness/Metallic）を役割別に分ける。",
+    "graph_constraints": "1. 法線はエンジン規約（OpenGL Y+ / tangent整合）を守る\n2. 写実モードでは angle_fix=0.0 を維持しトゥーン補正を混ぜない（DEC-03）\n3. ベイク前にまず 256〜512px で陰影・継ぎ目を確認し、確定後のみ高解像度化する"
+  }
+}

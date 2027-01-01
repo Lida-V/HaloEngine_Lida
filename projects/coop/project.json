@@ -1,0 +1,23 @@
+{
+  "halo": 1,
+  "name": "coop",
+  "character": {
+    "base": "elyse_body63",
+    "hair": {"style": "none"},
+    "outfit": {"type": "none"}
+  },
+  "world": {"ground": {"type": "stone", "size": 24, "flat": 12, "hills": 0}},
+  "game": {
+    "title": "星をあつめて",
+    "time": 120,
+    "life": 3,
+    "start": [0, 0],
+    "seed": 4,
+    "goal": {"collect": 6},
+    "items": [
+      {"kind": "star", "at": [[-1.8, 1.5], [1.8, 1.5], [0, 3.8]]},
+      {"kind": "star", "color": "#56ccff", "at": [[-3.2, -2], [3.2, -2], [0, -4]]}
+    ],
+    "foes": []
+  }
+}

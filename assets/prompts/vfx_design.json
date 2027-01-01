@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "id": "vfx_design",
+  "title": "3D立体VFX（VX01〜13）・グラフJSON生成",
+  "category": "3D立体VFX",
+  "why_not_full_auto": "3D立体VFX（結界・打撃・精霊・斬撃）の配色・層構成・時間差・粒子数・CPU/GPU切替は、主役視認性・端切れ回避・処理予算のバランス判断が不可欠なため。",
+  "cost_tradeoff": {
+    "enables": "配色・調整句・シート予算をまとめたVFXブリーフと halo.vfx.compose.assemble() 互換グラフJSONの即時生成",
+    "reduces": "層名/調整句ミス・シート画素上限超過・SA01との二重適用による手戻りコスト",
+    "increases": "全コマ端切れ検査・深度遮蔽確認・CUDA/CPU負荷比較の検証コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.vfx.compose",
+    "cli": "python -m halo prompt from-project projects/sample vfx_design --preset seal_magic --emit-json vfx_graph_json --check --out work/vfx_graph.json",
+    "next_check": "halo.vfx.compose.assemble() + 全コマ端切れ・深度遮蔽・bloom非重複確認"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象作品名またはカット名"
+    },
+    "source": {
+      "type": "str",
+      "required": false,
+      "default": "seal",
+      "choices": ["crescent", "pyre", "tide", "seal", "impact", "wisp"],
+      "description": "ベースとなるVFXプリセット"
+    },
+    "palette": {
+      "type": "list",
+      "required": false,
+      "default": ["#2416A8", "#135CFF", "#29DBFF", "#BDFFFF", "#FFFFFF"],
+      "description": "グラデーション配色（#RRGGBB の配列）"
+    },
+    "adjust": {
+      "type": "list",
+      "required": false,
+      "default": ["外周の半径=1.15倍"],
+      "description": "catalog.py 形式の部分変更指示配列"
+    },
+    "frames": {
+      "type": "int",
+      "required": false,
+      "default": 24,
+      "min": 1,
+      "max": 512,
+      "description": "連番フレーム数（columns で割り切れる数）"
+    },
+    "columns": {
+      "type": "int",
+      "required": false,
+      "default": 6,
+      "min": 1,
+      "max": 64,
+      "description": "シート列数（frames % columns == 0）"
+    },
+    "size": {
+      "type": "int",
+      "required": false,
+      "default": 256,
+      "min": 32,
+      "max": 2048,
+      "description": "1コマの解像度（px、各辺8192px以下・全体32M画素以下）"
+    },
+    "fps": {
+      "type": "int",
+      "required": false,
+      "default": 24,
+      "min": 1,
+      "max": 120,
+      "description": "再生フレームレート（fps）"
+    },
+    "height": {
+      "type": "float",
+      "required": false,
+      "default": 3.4,
+      "min": 0.01,
+      "max": 100.0,
+      "description": "カメラ撮影範囲の高さ（m）"
+    },
+    "seed": {
+      "type": "int",
+      "required": false,
+      "default": 7,
+      "min": 0,
+      "max": 1000000,
+      "description": "乱数シード（決定論再現用）"
+    },
+    "particle_backend": {
+      "type": "str",
+      "required": false,
+      "default": "cpu",
+      "choices": ["cpu", "cuda"],
+      "description": "粒子計算バックエンド（cpu / cuda）"
+    },
+    "fluid_backend": {
+      "type": "str",
+      "required": false,
+      "default": "cpu",
+      "choices": ["cpu", "cuda"],
+      "description": "気体・流体計算バックエンド（cpu / cuda）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "seal_magic": {
+      "label": "星門結界（青白・魔法陣）",
+      "defaults": {
+        "source": "seal",
+        "palette": ["#2416A8", "#135CFF", "#29DBFF", "#BDFFFF", "#FFFFFF"],
+        "adjust": ["外周の半径=1.15倍"],
+        "height": 3.4
+      },
+      "overrides": {}
+    },
+    "impact_burst": {
+      "label": "轟閃・打撃火花（金）",
+      "defaults": {
+        "source": "impact",
+        "palette": ["#AA3405", "#FF9B23", "#FFE661", "#FFFFE0"],
+        "adjust": ["火花の数=80"],
+        "height": 2.8
+      },
+      "overrides": {}
+    },
+    "wisp_spirit": {
+      "label": "宵蛍・精霊残光（緑）",
+      "defaults": {
+        "source": "wisp",
+        "palette": ["#004E75", "#05CF98", "#AAFF83", "#F1FFFF"],
+        "adjust": ["残光の寿命=1.2倍"],
+        "height": 2.6
+      },
+      "overrides": {}
+    },
+    "slash_crescent": {
+      "label": "月刃・斬撃軌跡（紫）",
+      "defaults": {
+        "source": "crescent",
+        "palette": ["#4C0F88", "#9B27FD", "#FD6EFF", "#FFEDF9"],
+        "adjust": ["刃の幅=1.15倍"],
+        "height": 3.0
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "vfx_brief": "【3D立体VFXブリーフ（VX01〜13）】\n- 対象: {target_name}\n- ベース: source={source} / seed={seed} / fps={fps} / frames={frames}（列={columns}, 解像度={size}px, height={height}m）\n- 配色: {palette_csv}\n- 調整指示:\n{adjust_bullets}\n- 計算バックエンド: particle={particle_backend} / fluid={fluid_backend}\n- 役割境界: 粒子・気体・立体斬撃はここ（halo/vfx）で扱い、漫画記号・残像・筆の軌跡などの2D平面演出は SA01（halo/film/sakuga）に分離する。{extra_notes_lead}",
+    "vfx_graph_json": "{{\n  \"format\": \"halo.vfx/1\",\n  \"seed\": {seed},\n  \"fps\": {fps},\n  \"frames\": {frames},\n  \"columns\": {columns},\n  \"size\": {size},\n  \"target\": [0, 0, 1.0],\n  \"height\": {height},\n  \"yaw\": 0,\n  \"pitch\": 12,\n  \"particle_backend\": {particle_backend_json},\n  \"fluid_backend\": {fluid_backend_json},\n  \"nodes\": [\n    {{\n      \"id\": \"main\",\n      \"source\": {source_json},\n      \"delay\": 0.0,\n      \"palette\": {palette_json},\n      \"adjust\": {adjust_json}\n    }}\n  ]\n}}",
+    "sheet_budget_check": "【VFXシート・負荷・境界チェックリスト】\n- 対象: {target_name}（source={source}, frames={frames}, columns={columns}, size={size}px）\n- [ ] frames が columns で割り切れ、空き枠が 0 であること\n- [ ] 各辺 8192px 以下、総画素数が 32Mpx 以下であること\n- [ ] 外周変更後に全コマで端の切れ（画面端クリップ）が 0 であること\n- [ ] 人物の前後で深度遮蔽が正しく、半透明の二重発光（LT03 bloom）が出ていないこと\n- [ ] SA01（2D作画）と同じ効果を重ねていないこと"
+  }
+}

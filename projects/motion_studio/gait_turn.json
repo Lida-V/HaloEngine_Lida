@@ -1,0 +1,9 @@
+{
+  "version": 1, "pace": "source",
+  "shots": [
+    {"name":"curve","seconds":3,"motion":{"type":"walk","speed":1.1,"curve":60},"camera":{"target":"body","yaw":32,"pitch":4,"size":0.82,"lens":45,"follow":true}},
+    {"name":"run","seconds":2,"motion":{"type":"run","speed":2.8},"camera":{"target":"body","yaw":65,"pitch":4,"size":0.8,"lens":45,"follow":true}},
+    {"name":"turn","seconds":3,"motion":{"type":"turn","angle":90},"camera":{"target":"body","yaw":15,"pitch":5,"size":0.8,"lens":45,"follow":true}}
+  ],
+  "tools":["gait"]
+}

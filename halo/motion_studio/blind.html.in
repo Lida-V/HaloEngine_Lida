@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会話の印象評価 ｜ LidaHaloEngine</title>
+<style>
+:root{--void:#090A0D;--bg:#0F1115;--surface:#161920;--raised:#1E222C;--border:#2A2F3B;--border-hi:#3D4454;--gold:#E2B86B;--gold-hi:#F2CE88;--gold-deep:#8F7035;--crystal:#8FB8F8;--crystal-hi:#C6DCFF;--ink:#EDF0F5;--dim:#969EAD;--on-gold:#0D0E12;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1250px;padding:2vw;background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,rgba(143,184,248,.08) 1px,transparent 0),linear-gradient(180deg,#13161F 0%,var(--bg) 220px);background-size:22px 22px,100% 100%;color:var(--ink);font:15px/1.65 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif}
+.halo-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:14px;background:linear-gradient(180deg,#1B1F29 0%,var(--surface) 100%);border:1px solid var(--border);border-top-color:var(--border-hi);position:relative}
+.halo-top::after{content:"";position:absolute;left:0;bottom:-1px;width:112px;height:1px;background:linear-gradient(90deg,var(--gold),var(--crystal),transparent)}
+.halo-top .brand{display:inline-flex;align-items:center;gap:9px}
+.halo-top .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--gold)}
+h1{font-size:19px;margin:0;color:var(--ink)}
+header,form,section{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+header{justify-content:space-around;background:var(--surface);border:1px solid var(--border);border-bottom:none;padding:7px 0;font-family:var(--mono);font-weight:700;letter-spacing:.18em;color:var(--gold-hi)}
+header span+span{color:var(--crystal-hi)}
+video{display:block;background:var(--void);border:1px solid var(--border);width:100%;max-height:55vh}
+input[type=range]{flex:1;accent-color:var(--gold);cursor:pointer}
+section{margin:12px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--border)}
+output{font-family:var(--mono);color:var(--crystal-hi);font-variant-numeric:tabular-nums}
+#at{font-family:var(--mono);font-size:13px;color:var(--gold-hi)}
+form{border:1px solid var(--border);background:var(--surface);padding:16px;align-items:end}
+label{display:grid;gap:.45em;color:var(--dim);font-size:14px}
+button,select,textarea{font:inherit;background:var(--void);color:var(--ink);border:1px solid var(--border-hi);border-radius:3px;padding:6px 12px}
+button{background:linear-gradient(180deg,#242937 0%,#191D26 100%);clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);box-shadow:inset 0 1px 0 rgba(198,220,255,.14);cursor:pointer}
+button:hover{border-color:var(--crystal);color:#fff}
+button[type=submit]{background:linear-gradient(180deg,#EBC67D 0%,#C89B4D 100%);border-color:var(--gold-hi);color:var(--on-gold);font-weight:700}
+button[type=submit]:hover{background:linear-gradient(180deg,#F6D89B 0%,#D9AC5B 100%);color:#090A0D}
+p{color:var(--dim);font-size:13px}
+</style>
+<div class="halo-top"><div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E2B86B" stroke-width="1.35"/><circle cx="12" cy="12" r="6.2" stroke="#8F7035" stroke-width="0.9" stroke-dasharray="2.2 1.8"/><path d="M12 7.2L13.1 10.9L16.8 12L13.1 13.1L12 16.8L10.9 13.1L7.2 12L10.9 10.9Z" fill="#B8D0F5"/><circle cx="12" cy="12" r="1.25" fill="#EDF0F5"/></svg><h1>会話の印象評価</h1></div><span class="tag">LIDA HALO / BLIND REVIEW</span></div>
+<header><span>A</span><span>B</span></header>
+<video src="pair.mp4" muted playsinline preload="auto"></video>
+<section><button id="play">再生</button><button id="prev">−1</button><input aria-label="コマ移動" type="range" value="0"><button id="next">＋1</button><output></output><button id="mark">判断したコマを記録</button><span id="at">未指定</span></section>
+<form>
+<label>相手への反応が伝わりやすいのは<select required id="reaction"></select></label>
+<label>会話の間が自然に感じられるのは<select required id="timing"></select></label>
+<label>気づいた点<textarea id="memo"></textarea></label>
+<button type="submit">回答を保存</button></form>
+<p>コマ番号は0から。回答はこの端末にJSONで保存されます。通信は行いません。</p>
+<script>
+const info=__DATA__,el=id=>document.getElementById(id),v=document.querySelector("video"),s=document.querySelector("input");
+let at=null;
+s.max=info.frames-1;
+function show(i){s.value=i;document.querySelector("output").value=s.value+" / "+s.max}
+function seek(i){v.pause();show(i);v.currentTime=(+s.value+.1)/info.fps}
+function tick(){if(!v.paused){show(Math.floor(v.currentTime*info.fps));requestAnimationFrame(tick)}}
+show(0);
+el("prev").onclick=()=>seek(+s.value-1);el("next").onclick=()=>seek(+s.value+1);
+s.oninput=()=>seek(+s.value);el("play").onclick=()=>v.paused?v.play():v.pause();
+v.onplay=()=>{el("play").textContent="停止";tick()};
+v.onpause=()=>{el("play").textContent="再生";show(Math.floor(v.currentTime*info.fps))};
+el("mark").onclick=()=>{v.pause();show(Math.floor(v.currentTime*info.fps));at=+s.value;el("at").textContent=at+"コマ"};
+for(const id of ["reaction","timing"])for(const x of ["","A","B","差が分からない"])el(id).add(new Option(x||"選択してください",x));
+document.querySelector("form").onsubmit=e=>{
+ e.preventDefault();
+ const data={id:info.id,反応:el("reaction").value,間:el("timing").value,コマ:at,メモ:el("memo").value};
+ const a=document.createElement("a");a.download="回答_"+info.id+".json";
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>道具の動作指示｜LidaHaloEngine</title>
+<style>
+:root{--void:#090A0D;--bg:#0F1115;--surface:#161920;--raised:#1E222C;--border:#2A2F3B;--border-hi:#3D4454;--gold:#E2B86B;--gold-hi:#F2CE88;--gold-deep:#8F7035;--crystal:#8FB8F8;--crystal-hi:#C6DCFF;--ink:#EDF0F5;--dim:#969EAD;--muted:#626A7A;--on-gold:#0D0E12;--err:#E06464;--warn:#E59A54;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 3vw 40px;max-width:1140px;background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,rgba(143,184,248,.08) 1px,transparent 0),linear-gradient(180deg,#13161F 0%,var(--bg) 240px);background-size:22px 22px,100% 100%;color:var(--ink);font:14px/1.65 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:22px;color:var(--ink);letter-spacing:.02em}
+h2{font-size:15px;color:var(--gold-hi);margin:18px 0 8px;display:flex;align-items:center;gap:7px;border-top:1px solid var(--border);padding-top:12px}
+h2:first-child{margin-top:0;border-top:none;padding-top:0}
+h2::before{content:"◆";color:var(--crystal);font-size:10px}
+p{color:var(--dim)}
+header{margin-bottom:20px;padding:14px 18px;background:linear-gradient(180deg,#1B1F29 0%,var(--surface) 100%);border:1px solid var(--border);border-top-color:var(--border-hi);box-shadow:inset 0 1px 0 rgba(198,220,255,.14);position:relative}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:140px;height:1px;background:linear-gradient(90deg,var(--gold),var(--crystal),transparent)}
+.brand-row{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+small{font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;color:var(--gold)}
+main{display:grid;grid-template-columns:1.18fr 1fr;gap:18px}
+section,aside{padding:20px;background:var(--surface);border:1px solid var(--border);border-top-color:var(--border-hi);box-shadow:inset 0 1px 0 rgba(198,220,255,.1);align-self:start}
+aside{position:sticky;top:18px}
+label{display:block;font-weight:600;color:var(--dim);font-size:13px;margin-bottom:10px}
+input,select,button,textarea{font:inherit;color:var(--ink);border:1px solid var(--border-hi);border-radius:3px;padding:7px 10px;max-width:100%}
+input,select,textarea{display:block;width:100%;margin-top:4px;background:var(--void);border-color:var(--border)}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--crystal);border-color:var(--crystal)}
+input:invalid{border-color:var(--err)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button{cursor:pointer;background:linear-gradient(180deg,#242937 0%,#191D26 100%);color:var(--ink);margin:8px 4px 4px 0;padding:7px 14px;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);box-shadow:inset 0 1px 0 rgba(198,220,255,.14)}
+button:hover{border-color:var(--crystal);color:#fff}
+button#download{background:linear-gradient(180deg,#EBC67D 0%,#C89B4D 100%);border-color:var(--gold-hi);color:var(--on-gold);font-weight:700}
+button#download:hover{background:linear-gradient(180deg,#F6D89B 0%,#D9AC5B 100%);color:#090A0D}
+button#copy{border-color:#3E5D8E;color:var(--crystal-hi)}
+button:disabled{opacity:.4;cursor:default}
+textarea{font-family:var(--mono);font-size:12.5px;line-height:1.55;resize:vertical}
+#status{display:block;margin:.65em 0;font-family:var(--mono);font-size:12.5px;color:var(--gold-hi)}
+@media(max-width:790px){main{grid-template-columns:1fr}aside{position:static}section,aside{padding:15px}}
+</style>
+<header><div class="brand-row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E2B86B" stroke-width="1.35"/><circle cx="12" cy="12" r="6.2" stroke="#8F7035" stroke-width="0.9" stroke-dasharray="2.2 1.8"/><path d="M12 7.2L13.1 10.9L16.8 12L13.1 13.1L12 16.8L10.9 13.1L7.2 12L10.9 10.9Z" fill="#B8D0F5"/><circle cx="12" cy="12" r="1.25" fill="#EDF0F5"/></svg><small>LIDA HALO ENGINE　/　MP04</small></div><h1>道具の動作指示</h1>
+<p>片手で直立した道具を持ちます。握り位置と動作の時刻を決めて、指示書を保存してください。</p></header>
+<main><section><form id="edit">
+<div class="row"><label>動作<select id="pattern"><option>移す</option><option>戻す</option></select></label>
+<label>使う手<select id="hand"><option>右</option><option>左</option></select></label>
+<label>道具<select id="target"></select></label></div>
+<div id="params" class="row"></div>
+<h2>握り中心　m</h2><p>道具の底面中央を原点とした、拡縮前の位置です。</p><div class="row" id="grip"></div>
+<div id="dest"><h2>置き先　m</h2><p>世界座標で道具の底面中央を指定します。Zが高さです。</p><div class="row" id="place"></div></div>
+<h2>動作の時刻　秒</h2><p id="cuts"></p><div class="row" id="times"></div>
+<button type="reset">初期値に戻す</button></form></section>
+<aside><h2>AIへの指示文</h2><textarea id="prompt" readonly rows="6"></textarea>
+<button id="copy">指示文をコピー</button>
+<h2>エンジンに渡す指示書</h2>
+<textarea id="json" readonly rows="13"></textarea>
+<output id="status" aria-live="polite"></output><button id="download">grasp.json を保存</button>
+<p>質量は持ち上げの緩急に使います。実際の接触は確認図で判断してください。</p></aside></main>
+<script>
+"use strict";
+const data=__MP04__, q=data.base, get=id=>document.getElementById(id);
+for(const id of data.objects)get("target").add(new Option(id,id));
+function field(group,title,value,min=-600,max=600){
+ const label=document.createElement("label"),el=document.createElement("input");
+ label.textContent=title;el.type="number";el.step="any";el.required=true;el.min=min;el.max=max;el.defaultValue=value;
+ label.append(el);get(group).append(label);return el;
+}
+const mass=field("params","質量 kg",q.質量kg,.01,3),radius=field("params","半径 m",q.握り半径m,.008,.06),lift=field("params","持上げ m",q.持ち上げm,.01,.6);
+const vector=(id,v)=>v.map((x,i)=>field(id,"XYZ"[i],x)),grip=vector("grip",q.握り中心m),place=vector("place",q.置き先m);
+const times=Object.entries(q.時刻秒).map(([k,v])=>field("times",k,v,0,86400));
+const values=els=>els.map(e=>e.valueAsNumber);
+get("cuts").textContent=data.fps+" fps。1カット内で指定してください。カット区間（秒） "+data.cuts.map(([a,n])=>(a/data.fps).toFixed(2)+"〜"+((a+n-1)/data.fps).toFixed(2)).join(" / ");
+function update(){
+ const back=get("pattern").value==="戻す";
+ get("dest").hidden=back;place.forEach(el=>el.disabled=back);
+ const t=values(times),f=t.map(x=>Math.round(data.fps*x));
+ const ok=get("edit").checkValidity()&&f.every((x,i)=>!i||x>f[i-1])&&data.cuts.some(([a,n])=>a<=f[0]&&f.at(-1)<a+n);
+ get("download").disabled=get("copy").disabled=!ok;
+ get("status").textContent=ok?"握り "+f[3]+" コマ → 設置 "+f[6]+" コマ":"数値の範囲、時刻の順序とカット境界を確認してください。";
+ get("json").value=get("prompt").value="";
+ if(!ok)return;
+ const job={動作:get("pattern").value,道具:get("target").value,手:get("hand").value,質量kg:mass.valueAsNumber,握り中心m:values(grip),握り半径m:radius.valueAsNumber,持ち上げm:lift.valueAsNumber,置き先m:back?null:values(place),時刻秒:Object.fromEntries(Object.keys(q.時刻秒).map((k,i)=>[k,t[i]]))};
+ get("json").value=JSON.stringify(job,null,2);
+ get("prompt").value=job.手+"手で "+job.道具+" を見ながら取り、"+job.持ち上げm+"m 持ち上げて"+(back?"元の場所":"世界座標 ["+job.置き先m+"] m")+" に置き、手を離してください。道具は直立を維持。腕が届かなければ位置を変えず、該当コマと差を報告してください。以下の指示書を使い、動画と場面GLBで握り位置を確認してください。\n"+get("json").value;
+}
+get("edit").oninput=update;get("edit").onreset=()=>setTimeout(update,0);
+get("copy").onclick=async()=>{try{await navigator.clipboard.writeText(get("prompt").value);get("status").textContent="指示文をコピーしました。"}catch{get("prompt").select();get("status").textContent="選択した指示文をコピーしてください。"}};
+get("download").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([get("json").value],{type:"application/json"}));a.download="grasp.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+update();
+</script></html>

@@ -1,0 +1,181 @@
+LidaHaloEngine License / ライセンス
+Copyright (c) 2026-2027 Lida. All Rights Reserved.
+
+Free Edition / Source (無料版・ソースコード / GitHub):
+  https://github.com/Lida-V/HaloEngine_Lida
+
+Official FANBOX (Commercial Licenses / 商用ライセンス窓口):
+  https://lida-vt.fanbox.cc/plans
+
+======================================================================
+English Terms
+======================================================================
+
+1. Non-Commercial Use
+   This software (LidaHaloEngine executables, Python modules, shaders,
+   bundled assets, and accompanying documentation) may be used free of
+   charge for non-commercial purposes. The free edition is distributed
+   via GitHub (https://github.com/Lida-V/HaloEngine_Lida).
+
+2. Commercial License (FANBOX Supporter Benefit)
+   Commercial use requires a Commercial License obtained through
+   the official FANBOX (https://lida-vt.fanbox.cc/plans):
+   - Personal Commercial License (個人商用ライセンス)
+   - Corporate Commercial License (法人商用ライセンス)
+
+   A single contribution covers v1.x. Commercial use is limited to creating
+   and using works made with the engine, including 3D models, images, videos,
+   audio, and games.
+
+   Version & update policy:
+   - A v1 Commercial License includes all v1.x.y.z updates.
+   - Commercial use of v2.0.0.0 or later requires a renewal/upgrade license.
+
+3. Bundled Completed Models (Lida and Elyse) & Procedural Characters
+   - The bundled completed character model **Lida** (canonical
+     `projects/lida`, plus internal `lida_face` assembly input) may be
+     used **as Lida herself** and as the sole 3D topology / multi-angle
+     structural reference guide.
+   - **When using a bundled completed model (Lida, or Elyse as herself)
+     in any work (videos, images, games, livestreams, etc., whether
+     non-commercial or commercial), you MUST clearly credit BOTH the
+     character name (`"Lida"` / 「リダ」, or `"Elyse"` / 「エリース」)
+     AND the source (`LidaHaloEngine`).**
+   - The bundled completed character model **Elyse** (`elyse` /
+     `elyse_body63` and related assets) may be used **as Elyse herself**
+     and for functional / regression testing where needed. **Due to
+     modeling quality issues, do NOT use Elyse as a modeling, topology,
+     or structural reference.** Only canonical Lida (`projects/lida`)
+     may be used as a 3D topology / missing-angle reference.
+   - **Modifying and selling or redistributing the completed Lida or
+     Elyse models is strictly prohibited.**
+   - Original characters generated via `halo charagen` from the
+     **`lida_base` base** (completed Lida's sculpted body/face base only —
+     strictly without Lida's dress, heels, nails, wings, tiara, or hair) may be used in your own
+     works (games, videos, animations, etc., subject to Section 2 for
+     commercial use). However, standalone 3D asset resale/redistribution
+     of generated characters and redistribution or resale of the engine
+     itself remain prohibited.
+   - Lida's outfit (`gown`), wings, head-wings, tiara, and hair are NOT
+     permitted for use in procedural character generation.
+
+4. Attribution and Prohibitions
+   - When using a bundled completed model (**Lida**, or **Elyse** as
+     herself) in any work (videos, images, games, livestreams, etc.,
+     non-commercial or commercial), you must clearly credit both the
+     character name (`"Lida"` / `"Elyse"`) and the source
+     (`LidaHaloEngine`).
+   - Applications and tools incorporating engine tools or modules must
+     credit LidaHaloEngine. Selling tools, applications, or services that
+     incorporate the engine or its internal tools or modules is prohibited,
+     even with a Commercial License.
+   - Redistributing, reselling, lending, or sublicensing all or part of
+     the engine itself (code, DLLs, shaders, bundled assets, samples,
+     or license patch files).
+   - Modifying completed Lida or Elyse models for resale or redistribution.
+   - Using Elyse (`elyse` / `elyse_body63`) as a modeling, topology, or
+     structural reference (due to modeling quality issues; use canonical
+     `projects/lida` only).
+   - Reselling generated characters as standalone 3D assets.
+   - Removing or altering this file, copyright notices, or third-party
+     license notices (THIRD_PARTY_LICENSES.txt, LICENSES/, NOTICE.txt).
+   - Any other acts or uses deemed prohibited by the developer.
+
+5. Third-Party and Optional External Components
+   - Third-party software and assets bundled with this software remain
+     governed by their own licenses listed in THIRD_PARTY_LICENSES.txt,
+     LICENSES/, and NOTICE.txt (e.g., MIT KEMAR 1994, AMD FidelityFX
+     FSR 1, SDL3, Booca All Sports CC BY 4.0 where applicable).
+   - Optional external components (AI models, OCCT/CAD, FFmpeg, etc.)
+     are not bundled. Users are responsible for obtaining them from
+     their official sources and complying with their licenses.
+
+6. Disclaimer & Governing Law
+   THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED. This License is governed by the laws of Japan.
+
+======================================================================
+日本語本文（正本）
+======================================================================
+
+1. 非商用利用
+   本ソフトウェア（LidaHaloEngine の実行ファイル、Python モジュール、
+   シェーダー、同梱アセットおよび付属ドキュメント）は、非商用目的
+   であれば無償で利用できます。無料版は GitHub（https://github.com/Lida-V/HaloEngine_Lida）
+   より提供されます。
+
+2. 商用ライセンス（公式 FANBOX にて別途提供）
+   商用利用には、公式 FANBOX（https://lida-vt.fanbox.cc/plans）にて
+   提供される以下のいずれかの商用ライセンスが必要です。
+   - 個人商用ライセンス（Personal Commercial License）
+   - 法人商用ライセンス（法人・団体向け商用ライセンス）
+
+   FANBOXの1回の支援で v1.x を継続利用できます。
+   商用利用は、本ソフトウェアを用いて行う作品制作（3Dモデル・画像・
+   動画・音声・ゲーム等の生成成果物の制作・利用）に限ります。
+
+   バージョン・アップデート方針:
+   - v1 商用ライセンスには、v1.x.y.z の全アップデートが含まれます。
+   - v2.0.0.0 以降の商用利用には、別途更新ライセンスが必要です。
+
+3. 同梱完成モデル（リダ / エリース）および自動生成キャラクターの扱い
+   - 同梱の完成モデル **リダ（Lida）**（正本 `projects/lida` および
+     内部入力 `lida_face`）は、**リダ本人としての利用**、ならびに
+     トポロジー・多角度構造のリファレンス（3D 参考）としての利用が
+     許可されています。
+   - **同梱の完成モデル リダ（Lida）またはエリース（Elyse 本人）を
+     作品（動画・画像・ゲーム・配信等、非商用・商用を問わない）で
+     使用する場合は、必ず使用キャラクター名（「リダ」／英語表記：
+     `Lida`、または「エリース」／英語表記：`Elyse`）と出典
+     （`LidaHaloEngine`）の両方を明記してください。**
+   - 同梱の完成モデル **エリース（Elyse）**（`elyse` / `elyse_body63`
+     関連データを含む）は、**エリース本人としての利用**および必要時の
+     機能・回帰テスト用途に限定されます。**エリースは造形クオリティに
+     課題があるため、モデリング・トポロジー・構造の参考には使用しないで
+     ください。** トポロジーや不足角度の 3D 参考は正本リダ
+     （`projects/lida`）のみを使用してください。
+   - **リダまたはエリースの完成モデルを改変して販売・再配布することは
+     禁止です。**
+   - `halo charagen` を用いて **`lida_base` ベース**（完成リダの造形済み素体・顔ベースのみ。
+     専用ドレス・ヒール傾斜・ネイル・翼・ティアラ・髪を除く）から
+     自動生成されたオリジナルキャラクターは、利用者ご自身の作品
+     （ゲーム、動画、映像等。商用利用は第 2 項に従う）に使用できます。
+     ただし、生成キャラクターの単体 3D アセット販売・再配布、および
+     エンジン本体の再配布・転売は引き続き禁止されます。
+   - リダの衣装（`gown`）・翼・頭羽・ティアラ・髪は、キャラクター自動
+     生成には使用できません。
+
+4. 出典の記載および禁止事項
+   - 同梱の完成モデル **リダ（Lida）** または **エリース（Elyse 本人）**
+     を作品（動画・画像・ゲーム・配信等、非商用・商用を問わない）で
+     使用する場合は、必ず使用キャラクター名（「リダ」／`Lida`、または
+     「エリース」／`Elyse`）と出典（`LidaHaloEngine`）の両方を明記して
+     ください。
+   - 本ソフトウェア内のツールやモジュール等を組み込んだアプリ・ツール
+     開発を行う場合は、必ず出典（LidaHaloEngine）を記載してください。
+   - 本ソフトウェア自体、または内部ツール・モジュール自体を組み込んだ
+     別のツール・アプリケーション・サービスとして販売することは禁止します
+     （商用ライセンス保有の有無を問いません）。
+   - 本ソフトウェア本体（コード、DLL、シェーダー、同梱素材、サンプル、
+     ライセンスパッチファイル）の全部または一部の再配布・転売・貸与・
+     サブライセンス
+   - リダまたはエリースの完成モデルの改変物の販売・再配布
+   - 造形クオリティ上の課題があるエリース（`elyse` / `elyse_body63`）を
+     モデリング・トポロジー・構造の参考として使用すること
+   - 自動生成キャラクターの単体 3D アセットとしての販売・再配布
+   - 本ファイルおよび第三者ライセンス表示・著作権表示
+     （THIRD_PARTY_LICENSES.txt、LICENSES/、NOTICE.txt 等）の削除・改変
+   - その他、開発者が禁止と認めたもの
+
+5. 第三者コンポーネントおよび任意外部コンポーネント
+   - 本ソフトウェアに含まれる第三者ソフトウェア・素材は、
+     THIRD_PARTY_LICENSES.txt、LICENSES/、NOTICE.txt に記載された
+     それぞれの原ライセンスに従います（例：MIT KEMAR 1994 の著者表記、
+     AMD FidelityFX FSR 1、SDL3、該当するモーション素材の CC BY 4.0 等）。
+   - AI モデル、OCCT/CAD、FFmpeg 等の任意外部コンポーネントは
+     本ソフトウェアには同梱されません。利用する場合は利用者自身の責任で
+     各公式配布元から取得し、原ライセンスに従ってください。
+
+6. 保証の否認および準拠法
+   本ソフトウェアは「現状有姿（AS IS）」で提供され、明示または黙示を
+   問わず一切の保証を行いません。本ライセンスは日本法に準拠します。

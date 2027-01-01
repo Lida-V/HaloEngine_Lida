@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "base",
+      "op": "surface",
+      "points": [
+        [
+          [
+            -30,
+            -10,
+            0
+          ],
+          [
+            -30,
+            10,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            -10,
+            0
+          ],
+          [
+            0,
+            10,
+            0
+          ]
+        ]
+      ],
+      "degree_u": 1,
+      "degree_v": 1,
+      "knots_u": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "knots_v": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "lip",
+      "op": "surface",
+      "points": [
+        [
+          [
+            0,
+            -10,
+            0
+          ],
+          [
+            0,
+            10,
+            0
+          ]
+        ],
+        [
+          [
+            0,
+            -10,
+            18
+          ],
+          [
+            0,
+            10,
+            18
+          ]
+        ]
+      ],
+      "degree_u": 1,
+      "degree_v": 1,
+      "knots_u": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "knots_v": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "plate",
+      "op": "sew",
+      "sources": [
+        "base",
+        "lip"
+      ]
+    },
+    {
+      "id": "bend",
+      "op": "thicken",
+      "source": "plate",
+      "thickness": 2,
+      "side": "positive",
+      "join": "intersection"
+    },
+    {
+      "id": "angle",
+      "op": "wall_check",
+      "source": "bend",
+      "minimum": 1.95,
+      "samples": 5
+    }
+  ],
+  "outputs": [
+    {
+      "id": "angle",
+      "color": "#448b94"
+    }
+  ]
+}

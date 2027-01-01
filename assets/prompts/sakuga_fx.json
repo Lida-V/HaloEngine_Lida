@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "id": "sakuga_fx",
+  "title": "作画演出（SA01）・カットfx指定JSON生成",
+  "category": "作画演出",
+  "why_not_full_auto": "漫画記号・残像・筆の軌跡・描き分けの入れ方はカットの感情と緩急に依存し、機械適用は過剰装飾や3D立体効果（VX）との役割混線を招くため。",
+  "cost_tradeoff": {
+    "enables": "カット意図別の作画演出ブリーフと halo.film.sakuga.check() 互換 fx JSON の即時生成",
+    "reduces": "未定義項目・範囲外数値・記号の取付先エラー・VXとの二重適用リスク",
+    "increases": "人物マスク再描画（Cutout）コストとカットごとの演出採否確認コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.film.sakuga",
+    "cli": "python -m halo prompt render sakuga_fx --preset manga_marks --vars '{\"target_name\":\"sample\"}' --emit-json fx_draft_json --out work/fx_draft.json",
+    "next_check": "halo.film.sakuga.check() + 人物/背景マスク境界とVFX非重複の目視確認"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象作品名またはカット名"
+    },
+    "fx_type": {
+      "type": "str",
+      "required": false,
+      "default": "surprise",
+      "choices": [
+        "sweat", "anger", "surprise", "question", "exclaim", "heart",
+        "sleep", "sigh", "sparkle", "note", "dizzy", "idea",
+        "blush", "tears", "gloom",
+        "afterimage", "brush", "speed", "puff",
+        "focus", "burst", "ring", "crack", "cross", "bolt",
+        "backdrop", "silhouette", "rim", "duotone", "halftone", "hatch"
+      ],
+      "description": "作画演出の種別（halo.film.sakuga.KINDS 全31種）"
+    },
+    "t_sec": {
+      "type": "float",
+      "required": false,
+      "default": 0.4,
+      "min": 0.0,
+      "max": 120.0,
+      "description": "開始時刻（秒、0〜120）"
+    },
+    "seconds": {
+      "type": "float",
+      "required": false,
+      "default": 0.7,
+      "min": 0.01,
+      "max": 120.0,
+      "description": "表示長さ（秒、0.01〜120）"
+    },
+    "strength": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.0,
+      "max": 2.0,
+      "description": "演出の強さ（0〜2）"
+    },
+    "at": {
+      "type": "str",
+      "required": false,
+      "default": "head",
+      "choices": ["head", "face", "body", "hand_r", "hand_l", "feet"],
+      "description": "追従箇所（記号・顔種別は head または face 固定）"
+    },
+    "scope": {
+      "type": "str",
+      "required": false,
+      "default": "all",
+      "choices": ["all", "person", "background"],
+      "description": "描き分け対象（all / person / background）"
+    },
+    "color": {
+      "type": "str",
+      "required": false,
+      "hex_color": true,
+      "default": "#ffe9b0",
+      "description": "演出色（#RRGGBB）"
+    },
+    "side": {
+      "type": "str",
+      "required": false,
+      "default": "right",
+      "choices": ["left", "right"],
+      "description": "画面上の配置側（left / right）"
+    },
+    "size": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.05,
+      "max": 10.0,
+      "description": "倍率（0.05〜10.0）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "manga_marks": {
+      "label": "漫画記号（驚線・感情記号）",
+      "defaults": {
+        "fx_type": "surprise",
+        "t_sec": 0.4,
+        "seconds": 0.7,
+        "strength": 1.0,
+        "at": "head",
+        "scope": "all",
+        "color": "#ffe9b0",
+        "side": "right",
+        "size": 1.0
+      },
+      "overrides": {}
+    },
+    "afterimage_speed": {
+      "label": "残像・スピード感（人物限定）",
+      "defaults": {
+        "fx_type": "afterimage",
+        "t_sec": 0.6,
+        "seconds": 0.5,
+        "strength": 0.9,
+        "at": "body",
+        "scope": "person",
+        "color": "#9fdcff",
+        "side": "left",
+        "size": 1.0
+      },
+      "overrides": {}
+    },
+    "brush_impact": {
+      "label": "筆の軌跡（手先アクション）",
+      "defaults": {
+        "fx_type": "brush",
+        "t_sec": 0.8,
+        "seconds": 0.6,
+        "strength": 1.1,
+        "at": "hand_r",
+        "scope": "all",
+        "color": "#20222a",
+        "side": "right",
+        "size": 1.2
+      },
+      "overrides": {}
+    },
+    "bg_separation": {
+      "label": "人物/背景描き分け（網点）",
+      "defaults": {
+        "fx_type": "halftone",
+        "t_sec": 0.0,
+        "seconds": 1.2,
+        "strength": 0.8,
+        "at": "body",
+        "scope": "background",
+        "color": "#2c3040",
+        "side": "right",
+        "size": 1.0
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "sakuga_brief": "【作画演出ブリーフ（SA01）】\n- 対象: {target_name}\n- 指定: type={fx_type} / 開始={t_sec}s / 長さ={seconds}s / 強さ={strength}\n- 配置: at={at} / scope={scope} / side={side} / size={size} / color={color}\n- 役割境界: 描き終わった絵への2D平面作画のみをここ（halo/film/sakuga）で指定し、粒子・気体・立体斬撃は VX（halo/vfx）に分離する。\n- 確認点: 記号・顔種別は head/face 追従のみ。人物マスク（Cutout）境界のにじみや字幕との干渉を目視確認する。{extra_notes_lead}",
+    "fx_draft_json": "{{\n  \"t\": {t_sec},\n  \"type\": {fx_type_json},\n  \"seconds\": {seconds},\n  \"strength\": {strength},\n  \"at\": {at_json},\n  \"scope\": {scope_json},\n  \"color\": {color_json},\n  \"side\": {side_json},\n  \"size\": {size}\n}}",
+    "vx_boundary_check": "【2D作画演出(SA01) × 3D立体VFX(VX) 境界チェック】\n- 対象: {target_name} / 種別: {fx_type}（scope={scope}）\n- [ ] 3D粒子・煙・立体斬撃で表現すべき要素を SA01 側に二重配置していないか\n- [ ] 発光・ブルーム（LT03）を 2D 作画効果の上から過剰に乗せていないか\n- [ ] Cutout マスク追加描画によるフレーム処理時間増（人物再描画1回分）が予算内か\n- [ ] 記号や集中線が顔・目・字幕の可読域を潰していないか"
+  }
+}

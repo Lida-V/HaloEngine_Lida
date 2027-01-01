@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "guide",
+      "op": "curve",
+      "degree": 3,
+      "knots": [0, 0, 0, 0, 1, 1, 1, 1],
+      "points": [
+        [0, 0, 0],
+        [0, 0, 34],
+        [18, 24, 56],
+        [28, 58, 58]
+      ]
+    },
+    {
+      "id": "grip",
+      "op": "sweep",
+      "source": "guide",
+      "x_axis": [1, 0, 0],
+      "roll": 20,
+      "section": {
+        "outer": {
+          "points": [
+            [12, 0],
+            [8, 6],
+            [-2, 8],
+            [-9, 5],
+            [-12, 0],
+            [-8, -5],
+            [1, -5],
+            [8, -4]
+          ],
+          "periodic": true,
+          "degree": 3,
+          "knots": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        },
+        "bores": [
+          {
+            "center": [-4, 0],
+            "radius": 2
+          },
+          {
+            "center": [4, 0],
+            "radius": 2
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "grip",
+      "color": "#e2a754"
+    }
+  ]
+}

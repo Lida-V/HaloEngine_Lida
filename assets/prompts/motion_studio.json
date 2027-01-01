@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "id": "motion_studio",
+  "title": "モーション制作机（MP14〜22）・plan.json生成",
+  "category": "モーション制作机",
+  "why_not_full_auto": "破綻監査のみか・接地補正まで行うか・筋負荷評価や可視率検査・GLB書き出しを含めるかは、作業段階と計算時間のトレードオフ判断が不可欠なため。",
+  "cost_tradeoff": {
+    "enables": "Motion Studio の検査方針ブリーフと halo.motion_studio.design.check() 互換 plan.json の即時生成",
+    "reduces": "許可キー誤り・task未指定時のstyle/settings違反・settle前提tools漏れによる手戻りコスト",
+    "increases": "接地補正・可視率検査・GLB出力有効時の処理時間および再照合コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.motion_studio.design",
+    "cli": "python -m halo prompt from-project projects/sample motion_studio --preset audit_fast --emit-json studio_plan_json --out work/studio_plan.json",
+    "next_check": "halo.motion_studio.design.check(project, payload) + Motion Studio 実行後の result.json / timeline[].sole 照合"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象作品名または検証カット名"
+    },
+    "pace": {
+      "type": "str",
+      "required": false,
+      "default": "standard",
+      "choices": ["standard", "source"],
+      "description": "日常動作の速度基準（standard: 歩行・会話・運搬を80%速度化・返答/反応秒維持 / source: 原速）"
+    },
+    "seconds": {
+      "type": "float",
+      "required": false,
+      "default": 2.4,
+      "min": 0.5,
+      "max": 30.0,
+      "description": "カット長（秒、0.5〜30.0）"
+    },
+    "motion_type": {
+      "type": "str",
+      "required": false,
+      "default": "idle",
+      "choices": ["idle", "walk", "run", "jump"],
+      "description": "基本動作種別（idle / walk / run / jump）"
+    },
+    "tools": {
+      "type": "list",
+      "required": false,
+      "default": ["body", "contact", "audit"],
+      "description": "実行する計測項目（body / contact / muscle / audit / visibility の部分集合）"
+    },
+    "repair": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "手首・破綻の自動修正を試すか（audit必須・通常カットのみ）"
+    },
+    "settle": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "接地補正を適用するか（contact と audit 必須・通常カットのみ）"
+    },
+    "views": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "確認用の多視点静止画を書き出すか"
+    },
+    "glb": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "人物の動き付きGLBを書き出すか"
+    },
+    "mass_kg": {
+      "type": "float",
+      "required": false,
+      "default": 55.0,
+      "min": 10.0,
+      "max": 300.0,
+      "description": "筋推定・荷重計算に使う体重（kg、10〜300）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "audit_fast": {
+      "label": "高速監査（体・接触・破綻のみ）",
+      "defaults": {
+        "tools": ["body", "contact", "audit"],
+        "repair": false,
+        "settle": false,
+        "views": false,
+        "glb": false,
+        "mass_kg": 55.0
+      },
+      "overrides": {}
+    },
+    "settle_precision": {
+      "label": "精密接地補正＋GLB出力",
+      "defaults": {
+        "tools": ["body", "contact", "audit"],
+        "repair": false,
+        "settle": true,
+        "views": false,
+        "glb": true,
+        "mass_kg": 55.0
+      },
+      "overrides": {}
+    },
+    "muscle_check": {
+      "label": "筋推定・床反力評価",
+      "defaults": {
+        "tools": ["body", "contact", "muscle", "audit"],
+        "repair": false,
+        "settle": false,
+        "views": false,
+        "glb": false,
+        "mass_kg": 55.0
+      },
+      "overrides": {}
+    },
+    "full_visibility_glb": {
+      "label": "全検査（可視率・多視点・接地補正・GLB）",
+      "defaults": {
+        "tools": ["body", "contact", "muscle", "audit", "visibility"],
+        "repair": false,
+        "settle": true,
+        "views": true,
+        "glb": true,
+        "mass_kg": 55.0
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "studio_brief": "【モーション制作机ブリーフ（MP14〜22）】\n- 対象: {target_name}\n- 速度基準: pace={pace}\n- カット設定: {motion_type} / {seconds}秒（体重基準: {mass_kg}kg）\n- 計測項目: {tools_csv}\n- 処理フラグ: repair={repair} / settle={settle} / views={views} / glb={glb}\n- 制約・確認観点:\n  - 新規設計は pace=\"standard\"（歩行・会話・運搬を80%速度、返答秒・反応秒は維持）。原速・調整済み案は pace=\"source\"。\n  - 通常カット（task=null）では style=\"自然\"・settings={{}}・intent=null に固定する。\n  - settle 有効時は支持中の水平移動（slide_mm）と世界接地（world_step_mm / step_mm）を分けて確認する。\n  - 表面補正や重み修正時は静止区間外を保護し、対象面の復旧を各コマで照合する。\n  - 既存作品を直接上書きせず、別フォルダの plan.json / result.json へ出力する。{extra_notes_lead}",
+    "studio_plan_json": "{{\n  \"version\": 1,\n  \"pace\": {pace_json},\n  \"shots\": [\n    {{\n      \"seconds\": {seconds},\n      \"motion\": {{\n        \"type\": {motion_type_json}\n      }}\n    }}\n  ],\n  \"tools\": {tools_json},\n  \"style\": \"自然\",\n  \"settings\": {{}},\n  \"task\": null,\n  \"intent\": null,\n  \"dialogue\": null,\n  \"protect\": [],\n  \"repair\": {repair_json},\n  \"settle\": {settle_json},\n  \"weights\": null,\n  \"surface\": null,\n  \"mass_kg\": {mass_kg},\n  \"ipc_gap_mm\": null,\n  \"video\": false,\n  \"views\": {views_json},\n  \"view_frame\": null,\n  \"glb\": {glb_json}\n}}"
+  }
+}

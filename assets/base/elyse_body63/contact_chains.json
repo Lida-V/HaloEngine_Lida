@@ -1,0 +1,18 @@
+{
+ "waist_layers": ["Body_Top_Kimono"],
+ "waist_clearance_mm": 10,
+ "sleeve_layers": ["Body_Sleeves"],
+ "match_lining": true,
+ "cloth_layers": ["Body_Skirt_Tail","Body_Skirt_Tail_Inner"],
+ "chains": [
+  {"kind":"hair","bones":["Hair_Ponytail_1","Hair_Ponytail_2","Hair_Ponytail_3","Hair_Ponytail_4","Hair_Ponytail_5","Hair_Ponytail_6"]},
+  {"kind":"hair","bones":["Side.L.Base","Side.L.Mid","Side.L.Tip"]},
+  {"kind":"hair","bones":["Side.R.Base","Side.R.Mid","Side.R.Tip"]},
+  {"kind":"skirt","follow":"Skirt_5_1","bones":["Skirt_0_1","Skirt_0_2","Skirt_0_3","Skirt_0_4"]},
+  {"kind":"skirt","bones":["Skirt_1_1","Skirt_1_2","Skirt_1_3","Skirt_1_4"]},
+  {"kind":"skirt","bones":["Skirt_2_1","Skirt_2_2","Skirt_2_3","Skirt_2_4"]},
+  {"kind":"skirt","bones":["Skirt_3_1","Skirt_3_2","Skirt_3_3","Skirt_3_4"]},
+  {"kind":"skirt","bones":["Skirt_4_1","Skirt_4_2","Skirt_4_3","Skirt_4_4"]},
+  {"kind":"skirt","bones":["Skirt_5_1","Skirt_5_2","Skirt_5_3","Skirt_5_4"]}
+ ]
+}

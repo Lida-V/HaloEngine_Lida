@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "stock",
+      "op": "box",
+      "size": [
+        24,
+        20,
+        4
+      ]
+    },
+    {
+      "id": "pin",
+      "op": "hole",
+      "source": "stock",
+      "center": [
+        7,
+        8
+      ],
+      "radius": 3
+    },
+    {
+      "id": "vent",
+      "op": "hole",
+      "source": "pin",
+      "center": [
+        11.824,
+        11.618
+      ],
+      "radius": 3
+    },
+    {
+      "id": "web",
+      "op": "wall_check",
+      "source": "vent",
+      "minimum": 0.02,
+      "samples": 3
+    }
+  ],
+  "outputs": [
+    {
+      "id": "web",
+      "color": "#408689"
+    }
+  ]
+}

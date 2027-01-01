@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {"id": "plate", "op": "box", "size": [108, 70, 5], "at": [-54, -35, 0]},
+    {"id": "mounts", "op": "hole_grid", "source": "plate", "center": [0, 0],
+     "columns": 2, "rows": 2, "pitch_x": 96, "pitch_y": 58, "radius": 2.5, "color": "#345069"},
+    {"id": "vent", "op": "hole_grid", "source": "mounts", "center": [0, 0],
+     "columns": 6, "rows": 4, "pitch_x": 13, "pitch_y": 12, "radius": 4, "angle": 10, "color": "#e6a552"}
+  ],
+  "outputs": [{"id": "vent", "color": "#367684"}]
+}

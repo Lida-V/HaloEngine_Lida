@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "target": "linux-amd64",
+ "sha256": "27a281404b56b70d108103fefb549994026f5c11145d4eec719a8cef20d0e7af",
+ "source_sha256": "099cac00eae629564049093fe2e0944312c050d4883b706c768dcc1f11b6810a",
+ "bytes": 309872
+}

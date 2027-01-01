@@ -1,0 +1,30 @@
+{
+  "halo": 1,
+  "name": "Sound Studio",
+  "world": {
+    "ground": {
+      "type": "stone",
+      "size": 40,
+      "flat": 8
+    }
+  },
+  "movie": {
+    "fps": 24,
+    "size": [
+      640,
+      360
+    ],
+    "shots": [
+      {
+        "seconds": 6,
+        "camera": {
+          "target": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    ]
+  }
+}

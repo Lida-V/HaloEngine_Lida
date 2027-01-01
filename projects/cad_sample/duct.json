@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "rail",
+      "op": "curve",
+      "degree": 2,
+      "points": [
+        [0, 0, 0],
+        [0, 0, 40],
+        [0, 40, 40]
+      ],
+      "weights": [1, 0.7071067811865476, 1],
+      "knots": [0, 0, 0, 1, 1, 1]
+    },
+    {
+      "id": "bend",
+      "op": "sweep",
+      "source": "rail",
+      "x_axis": [1, 0, 0],
+      "section": {
+        "outer": [
+          [-12, -8],
+          [12, -8],
+          [12, 8],
+          [-12, 8],
+          [-12, -8]
+        ],
+        "holes": [
+          [
+            [-11, -7],
+            [11, -7],
+            [11, 7],
+            [-11, 7],
+            [-11, -7]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duct",
+      "op": "wall_check",
+      "source": "bend",
+      "minimum": 0.98,
+      "samples": 7
+    }
+  ],
+  "outputs": [
+    {
+      "id": "duct",
+      "color": "#478a99"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "op": "loft",
+      "id": "vessel",
+      "sections": [
+        {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "radius": 26
+        },
+        {
+          "at": [
+            0,
+            0,
+            7
+          ],
+          "radius": 29
+        },
+        {
+          "at": [
+            0,
+            0,
+            24
+          ],
+          "radius": 26
+        },
+        {
+          "at": [
+            0,
+            0,
+            44
+          ],
+          "radius": 15
+        },
+        {
+          "at": [
+            0,
+            0,
+            55
+          ],
+          "radius": 12
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "op": "cylinder",
+      "radius": 14,
+      "height": 6,
+      "at": [
+        0,
+        0,
+        55
+      ]
+    },
+    {
+      "id": "route",
+      "op": "curve",
+      "degree": 2,
+      "points": [
+        [
+          0,
+          0,
+          61
+        ],
+        [
+          0,
+          0,
+          93
+        ],
+        [
+          0,
+          32,
+          93
+        ]
+      ],
+      "weights": [
+        1,
+        0.7071067811865476,
+        1
+      ],
+      "knots": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "pipe",
+      "op": "sweep",
+      "source": "route",
+      "radius": 8,
+      "inner": 5
+    }
+  ],
+  "outputs": [
+    {
+      "id": "vessel",
+      "color": "#296c77"
+    },
+    {
+      "id": "neck",
+      "group": "spout",
+      "color": "#edb653"
+    },
+    {
+      "id": "pipe",
+      "group": "spout",
+      "color": "#afc7d3"
+    }
+  ]
+}

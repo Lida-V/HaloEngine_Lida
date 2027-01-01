@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "target": "darwin-arm64",
+ "sha256": "4c5637c3e1f54ff9ca312eee4b62995d3e5402172fc771f436daac25425082aa",
+ "source_sha256": "f6261ef2249ed133199a6430c472b5a12a9a961bbbf52f949afaff0fd4937391",
+ "bytes": 282112,
+ "note": "クロスビルド。macOS実機での確認は別途必要"
+}

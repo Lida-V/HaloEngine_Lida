@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "pace": "source",
+  "shots": [
+    {
+      "seconds": 3,
+      "motion": {
+        "type": "walk", "speed": 0.56,
+        "pelvis": {"strength": 0.5, "shoulder_up_deg": 3, "shoulder_back_deg": 2, "head_follow": 0.25, "neck_share": 0.7}
+      },
+      "camera": {"target": "hips", "yaw": 62, "pitch": 5, "distance": 4.455696, "lens": 45}
+    }
+  ],
+  "tools": ["gait"]
+}

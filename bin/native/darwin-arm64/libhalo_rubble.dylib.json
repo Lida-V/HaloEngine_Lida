@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "target": "darwin-arm64",
+ "sha256": "def27e16ab4459780c09e7cb0eb9ddd4ecd97a8e7aa0af8a3bc8183c09cb6bc1",
+ "source_sha256": "54391c2628544628e9547be7c211c143b97106e94d7250f1c3cd6126b3110daa",
+ "bytes": 259720,
+ "note": "仮実装。macOSの実機では動かしていない"
+}

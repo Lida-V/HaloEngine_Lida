@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "arch", "op": "surface", "degree_u": 3, "degree_v": 2,
+      "knots_u": [0,0,0,0,1,1,1,1], "knots_v": [2,2,2,6,6,6],
+      "points": [
+        [[-36,-18,0],[-36,0,6],[-36,18,3]],
+        [[-24,-18,7],[-24,0,16],[-24,18,8]],
+        [[-12,-18,10],[-12,0,20],[-12,18,11]],
+        [[0,-18,10],[0,0,20],[0,18,11]]
+      ]
+    },
+    {
+      "id": "wing", "op": "surface", "degree_u": 1, "degree_v": 3,
+      "knots_u": [0,0,1,1], "knots_v": [0,0,0,0,1,1,1,1],
+      "points": [
+        [[0,18,8],[12,18,3],[24,18,1],[36,18,2]],
+        [[0,-18,8],[12,-18,3],[24,-18,1],[36,-18,0]]
+      ]
+    },
+    {"id":"joined", "op":"join_surface", "left":"arch", "right":"wing",
+     "left_edge":"u1", "right_edge":"v0", "align":true, "order":2},
+    {"id":"canopy", "op":"sew", "sources":["arch","joined"]}
+  ],
+  "outputs": [{"id":"canopy", "color":"#397f91"}]
+}

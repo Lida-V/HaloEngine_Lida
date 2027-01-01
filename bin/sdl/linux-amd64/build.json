@@ -1,0 +1,10 @@
+{
+ "release": "3.4.22",
+ "source": "SDL3-3.4.22.tar.gz",
+ "source_sha256": "60311d7eb782ba4db8dcf29c01c25e04071973a464a31dd96016dcdbe3ec9427",
+ "compiler": "zig 0.14.1 c++ -target x86_64-linux-gnu.2.28",
+ "options": "X11・PulseAudio・ALSA（どれも実行時に読み込む）、Vulkan・OpenGL ES 2。Wayland・PipeWire・JACK・カメラ・XScrnSaver・XTest は含まない",
+ "changes": "SDLの本文は無変更。xcb/xcb.h は型名3つだけの宣言で代用。手順は work/OS07/build_sdl.sh",
+ "library_sha256": "5b62dec136fdd14b4e43ade20f5d8e931071be6413e038aca9b453d459c8011f",
+ "bytes": 2741072
+}

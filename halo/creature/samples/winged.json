@@ -1,0 +1,35 @@
+{"schema": 1, "name": "翼の見本",
+ "basis": "制作上の推定値。翼の手首でも床を突く架空の生き物で、実在の動物の計測値ではない。空気の力は計算しない",
+ "root": {"segment": "胴", "at": [0, 0, 0.36]},
+ "segments": [
+  {"id": "胴", "length": 0.36, "dir": [1, 0, 0.3], "mass": 6, "com": 0.55, "radius": 0.085},
+  {"id": "首", "length": 0.26, "dir": [0.7, 0, 0.7], "mass": 0.9, "com": 0.5, "radius": 0.035},
+  {"id": "頭", "length": 0.18, "dir": [1, 0, -0.2], "mass": 0.6, "com": 0.4, "radius": 0.035},
+  {"id": "尾", "length": 0.4, "dir": [-1, 0, 0.1], "mass": 0.6, "com": 0.35, "radius": 0.025},
+  {"id": "もも.L", "length": 0.16, "dir": [0.5, 0.05, -1], "mass": 0.55, "com": 0.43, "radius": 0.04, "mirror": true},
+  {"id": "すね.L", "length": 0.18, "dir": [-0.6, 0, -1], "mass": 0.25, "com": 0.43, "radius": 0.022, "mirror": true},
+  {"id": "足.L", "length": 0.12, "dir": [1, 0, 0], "mass": 0.1, "com": 0.4, "radius": 0.015, "mirror": true},
+  {"id": "翼の上腕.L", "length": 0.24, "dir": [-0.35, 0.45, -0.6], "mass": 0.45, "com": 0.45, "radius": 0.03, "mirror": true},
+  {"id": "翼の前腕.L", "length": 0.34, "dir": [0.3, 0.1, -1], "mass": 0.3, "com": 0.45, "radius": 0.02, "mirror": true},
+  {"id": "翼の指.L", "length": 0.6, "dir": [-0.75, 0.1, 0.75], "mass": 0.2, "com": 0.4, "radius": 0.012, "mirror": true}],
+ "joints": [
+  {"id": "首", "parent": "胴", "child": "首", "at": 1, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-50, 60]}]},
+  {"id": "頭", "parent": "首", "child": "頭", "at": 1, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-45, 45]}]},
+  {"id": "尾", "parent": "胴", "child": "尾", "at": 0, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-50, 50]}]},
+  {"id": "股.L", "parent": "胴", "child": "もも.L", "at": [0.05, 0.075, 0], "mirror": true, "dof": [{"id": "ひねる", "axis": [0, 0, 1], "range": [-40, 40]}, {"id": "開く", "axis": [1, 0, 0], "range": [-30, 50]}, {"id": "振る", "axis": [0, 1, 0], "range": [-70, 70]}]},
+  {"id": "ひざ.L", "parent": "もも.L", "child": "すね.L", "at": 1, "mirror": true, "dof": [{"id": "曲げ", "axis": [0, 1, 0], "range": [-55, 70]}]},
+  {"id": "足首.L", "parent": "すね.L", "child": "足.L", "at": 1, "mirror": true, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-60, 60]}, {"id": "傾き", "axis": [1, 0, 0], "range": [-40, 40]}]},
+  {"id": "肩.L", "parent": "胴", "child": "翼の上腕.L", "at": [0.3, 0.08, 0.1], "mirror": true, "dof": [{"id": "上げる", "axis": [1, 0, 0], "range": [-40, 110]}, {"id": "振る", "axis": [0, 1, 0], "range": [-70, 70]}, {"id": "ひねる", "axis": [0, 0, 1], "range": [-90, 60]}]},
+  {"id": "ひじ.L", "parent": "翼の上腕.L", "child": "翼の前腕.L", "at": 1, "mirror": true, "dof": [{"id": "曲げ", "axis": [0, 1, 0], "range": [-60, 70]}]},
+  {"id": "手首.L", "parent": "翼の前腕.L", "child": "翼の指.L", "at": 1, "mirror": true, "dof": [{"id": "開く", "axis": [0.1, 1, 0], "range": [-90, 30]}]}],
+ "supports": [
+  {"id": "足.L", "segment": "足.L", "kind": "foot", "points": [[0.12, 0.035, -0.02], [0.12, -0.035, -0.02], [-0.03, 0.02, -0.02], [-0.03, -0.02, -0.02]], "friction": 0.6, "mirror": true},
+  {"id": "翼の手首.L", "segment": "翼の前腕.L", "kind": "hand", "points": [1], "friction": 0.6, "mirror": true}],
+ "muscles": [
+  {"id": "翼を下ろす筋.L", "mirror": true, "rest_length": 0.2, "max_force": 1200, "path": [{"segment": "胴", "at": [0.2, 0.01, -0.06]}, {"segment": "翼の上腕.L", "at": 0.4}]},
+  {"id": "翼を上げる筋.L", "mirror": true, "rest_length": 0.18, "max_force": 500, "path": [{"segment": "胴", "at": [0.24, 0.01, 0.13]}, {"segment": "胴", "at": [0.3, 0.075, 0.15]}, {"segment": "翼の上腕.L", "at": [-0.02, 0.08, -0.04]}]},
+  {"id": "ひざを伸ばす腱.L", "mirror": true, "rest_length": 0.17, "max_force": 900, "path": [{"segment": "もも.L", "at": [0.045, 0, -0.03]}, {"segment": "もも.L", "at": [0.1, 0, -0.13]}, {"segment": "すね.L", "at": [0.01, 0, -0.04]}]}],
+ "poses": {
+  "四点で立つ": {"root": [0, 0, 0.31], "feet": {"足.L": [0.03, 0.11], "足.R": [0.03, -0.11], "翼の手首.L": [0.38, 0.23], "翼の手首.R": [0.38, -0.23]}},
+  "翼を広げて二足で立つ": {"root": [0, 0, 0.29], "pitch": -45, "joints": {"肩.L": {"上げる": 60, "ひねる": -30}, "肩.R": {"上げる": 60, "ひねる": -30}, "ひじ.L": {"曲げ": -30}, "ひじ.R": {"曲げ": -30}, "手首.L": {"開く": -70}, "手首.R": {"開く": -70}, "首": {"上下": 45}}, "feet": {"足.L": [0.1, 0.11], "足.R": [0.1, -0.11]}, "balance": true}},
+ "gait": {"pose": "四点で立つ", "period": 1.2, "stride": 0.22, "duty": 0.78, "lift": 0.04, "phase": {"足.L": 0, "翼の手首.L": 0.25, "足.R": 0.5, "翼の手首.R": 0.75}}}

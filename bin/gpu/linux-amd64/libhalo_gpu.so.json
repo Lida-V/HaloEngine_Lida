@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "target": "linux-amd64",
+ "source_sha256": "7a16c09dbce8b589a6264857d89c870782bc1a61052f2b52256d6cbb3657366d",
+ "compiler": "zig 0.14.1 c++",
+ "sha256": "6bc4f44e4f1190538e70bbf91a2d00680f26cfd51b4f16fc7d9fb68d936b455d",
+ "bytes": 427912
+}

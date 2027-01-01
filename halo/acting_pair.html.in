@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>演技の比較 ｜ LidaHaloEngine</title>
+<style>
+:root{--void:#090A0D;--bg:#0F1115;--surface:#161920;--raised:#1E222C;--border:#2A2F3B;--border-hi:#3D4454;--gold:#E2B86B;--gold-hi:#F2CE88;--gold-deep:#8F7035;--crystal:#8FB8F8;--crystal-hi:#C6DCFF;--ink:#EDF0F5;--dim:#969EAD;--on-gold:#0D0E12;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px 24px 36px;max-width:1100px;background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,rgba(143,184,248,.08) 1px,transparent 0),linear-gradient(180deg,#13161F 0%,var(--bg) 220px);background-size:22px 22px,100% 100%;color:var(--ink);font:15px/1.65 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:14px;background:linear-gradient(180deg,#1B1F29 0%,var(--surface) 100%);border:1px solid var(--border);border-top-color:var(--border-hi);box-shadow:inset 0 1px 0 rgba(198,220,255,.14);position:relative}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:120px;height:1px;background:linear-gradient(90deg,var(--gold),var(--crystal),transparent)}
+.title-wrap{display:flex;align-items:center;gap:10px}
+.halo-mark{flex:0 0 auto;display:block}
+h1{font-size:19px;margin:0;letter-spacing:.02em;color:var(--ink)}
+p{margin:8px 0 14px;color:var(--dim)}
+.controls,form{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+strong,output{color:var(--crystal-hi)}
+header strong{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--gold);padding:3px 9px;background:var(--void);border:1px solid var(--gold-deep)}
+output{font-family:var(--mono);font-variant-numeric:tabular-nums;min-width:68px;text-align:center}
+.labels{display:grid;grid-template-columns:1fr 1fr;text-align:center;background:var(--surface);border:1px solid var(--border);border-bottom:none;font-family:var(--mono);letter-spacing:.18em}
+.labels strong{padding:7px 0;color:var(--gold-hi)}
+.labels strong+strong{border-left:1px solid var(--border);color:var(--crystal-hi)}
+video{display:block;width:100%;max-height:56vh;background:var(--void);border:1px solid var(--border)}
+.controls{margin:12px 0;padding:10px 12px;background:var(--surface);border:1px solid var(--border)}
+input{flex:1;min-width:80px;accent-color:var(--gold);cursor:pointer}
+button,select,a{padding:7px 13px;border:1px solid var(--border-hi);border-radius:3px;background:linear-gradient(180deg,#242937 0%,#191D26 100%);color:var(--ink);font:inherit;cursor:pointer;text-decoration:none}
+button,a{clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);box-shadow:inset 0 1px 0 rgba(198,220,255,.14)}
+button:hover,a:hover{background:linear-gradient(180deg,#2C3344 0%,#202633 100%);border-color:var(--crystal);color:#fff}
+button[type=submit]{background:linear-gradient(180deg,#EBC67D 0%,#C89B4D 100%);border-color:var(--gold-hi);color:var(--on-gold);font-weight:700}
+button[type=submit]:hover{background:linear-gradient(180deg,#F6D89B 0%,#D9AC5B 100%);color:#090A0D}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+select{background:var(--void);border-color:var(--border)}
+label{display:grid;gap:5px;color:var(--dim);font-size:14px}
+form{border-top:1px solid var(--border);margin-top:10px;padding:16px;background:var(--surface);border:1px solid var(--border);align-items:end}
+#moment{font-family:var(--mono);font-size:13px;color:var(--crystal-hi)}
+#result{padding:12px 14px;margin-top:12px;color:var(--gold-hi);font-weight:600}
+#result:not(:empty){background:var(--surface);border:1px solid var(--gold-deep);border-left:3px solid var(--gold)}
+a{display:inline-block;margin-top:10px}a[hidden]{display:none}
+</style>
+<header><div class="title-wrap"><svg class="halo-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E2B86B" stroke-width="1.35"/><circle cx="12" cy="12" r="6.2" stroke="#8F7035" stroke-width="0.9" stroke-dasharray="2.2 1.8"/><path d="M12 7.2L13.1 10.9L16.8 12L13.1 13.1L12 16.8L10.9 13.1L7.2 12L10.9 10.9Z" fill="#B8D0F5"/><circle cx="12" cy="12" r="1.25" fill="#EDF0F5"/></svg><h1>コップを移す動きの比較</h1></div><strong>演技の確認　01</strong></header>
+<p>同じ時刻の左右を見比べてください。気づいたところで止めて、判断のきっかけになったコマを記録できます。</p>
+<div class="labels"><strong>A</strong><strong>B</strong></div>
+<video id="clip" src="pair.mp4" playsinline muted preload="auto"></video>
+<div class="controls"><button id="play">再生</button><button id="prev">−1</button>
+<input id="time" type="range" min="0" value="0" aria-label="コマ移動"><button id="next">＋1</button>
+<output id="frame"></output><button id="mark">このコマを記録</button><button id="clear">解除</button></div>
+<p id="moment">時点の指定なし</p>
+<form id="vote">
+<label>先に置き場所を意識したように見えるのは<select id="ahead" required></select></label>
+<label>ためらいが強く見えるのは<select id="pause" required></select></label>
+<button type="submit" id="submit">回答を確定して設定を見る</button></form>
+<div id="result" aria-live="polite"></div><a hidden id="save" download="演技の回答.json">回答を保存</a>
+<p>通信はありません。コマ番号は0から始まります。回答は保存ボタンでこの端末に書き出せます。</p>
+<script>
+const key=__KEY__, el=id=>document.getElementById(id), v=el("clip"), slider=el("time");
+let chosen=null;
+slider.max=key.frames-1;
+function show(n){slider.value=Math.max(0,Math.min(+slider.max,n));el("frame").value=slider.value+" / "+slider.max}
+function seek(n){v.pause();show(n);v.currentTime=(+slider.value+.1)/key.fps}
+function tick(){if(!v.paused){show(Math.floor(v.currentTime*key.fps));requestAnimationFrame(tick)}}
+show(0);
+v.onplay=()=>{el("play").textContent="停止";tick()};
+v.onpause=()=>{el("play").textContent="再生";show(Math.floor(v.currentTime*key.fps))};
+v.onerror=()=>el("result").textContent="同じフォルダの pair.mp4 を読み込めません。";
+el("play").onclick=()=>v.paused?v.play():v.pause();
+slider.oninput=()=>seek(+slider.value);
+el("prev").onclick=()=>seek(+slider.value-1);
+el("next").onclick=()=>seek(+slider.value+1);
+el("mark").onclick=()=>{v.pause();chosen=+slider.value;el("moment").textContent="判断した時点　"+chosen+"コマ目"};
+el("clear").onclick=()=>{chosen=null;el("moment").textContent="時点の指定なし"};
+for(const id of ["ahead","pause"]){
+ for(const x of ["","A","B","差が分からない"])el(id).add(new Option(x||"選択してください",x))
+}
+el("vote").onsubmit=e=>{
+ e.preventDefault();
+ const answer={先読み:el("ahead").value,ためらい:el("pause").value,判断したコマ:chosen,設定:key};
+ for(const id of ["mark","clear","ahead","pause","submit"])el(id).disabled=true;
+ el("result").textContent=["A","B"].map(k=>k+"　"+key[k].狙い+"（"+key[k].注目先+"・決め "+key[k].決め+"コマ）").join("　／　");
+ el("save").href=URL.createObjectURL(new Blob([JSON.stringify(answer,null,2)],{type:"application/json"}));
+ el("save").hidden=false
+};
+</script></html>

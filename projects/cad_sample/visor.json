@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "panel",
+      "op": "surface",
+      "degree_u": 2,
+      "degree_v": 1,
+      "knots_u": [0, 0, 0, 1, 1, 1],
+      "knots_v": [0, 0, 1, 1],
+      "points": [
+        [
+          [-24, -18, 0],
+          [-24, 18, 0]
+        ],
+        [
+          [0, -18, 18],
+          [0, 18, 18]
+        ],
+        [
+          [24, -18, 0],
+          [24, 18, 0]
+        ]
+      ]
+    },
+    {
+      "id": "window",
+      "op": "trim",
+      "source": "panel",
+      "outer": [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+        [0, 0]
+      ],
+      "holes": [
+        {
+          "periodic": true,
+          "degree": 3,
+          "knots": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+          "points": [
+            [0.16, 0.5],
+            [0.24, 0.23],
+            [0.5, 0.18],
+            [0.76, 0.23],
+            [0.84, 0.5],
+            [0.73, 0.7],
+            [0.5, 0.86],
+            [0.27, 0.7]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "op": "thicken",
+      "source": "window",
+      "thickness": 1.5,
+      "side": "negative"
+    },
+    {
+      "id": "visor",
+      "op": "wall_check",
+      "source": "skin",
+      "minimum": 1.49,
+      "samples": 7
+    }
+  ],
+  "outputs": [
+    {
+      "id": "visor",
+      "color": "#cf8858"
+    }
+  ]
+}

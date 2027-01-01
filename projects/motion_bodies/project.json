@@ -1,0 +1,83 @@
+{
+ "character": {
+  "base": "elyse_body63",
+  "hair": {
+   "style": "none"
+  },
+  "outfit": {
+   "type": "none"
+  }
+ },
+ "world": {
+  "ground": {
+   "type": "stone",
+   "size": 24,
+   "flat": 8,
+   "hills": 0
+  },
+  "items": [
+   {
+    "id": "cup",
+    "type": "asset",
+    "file": "cup.json",
+    "at": [
+     -0.245,
+     -0.36
+    ],
+    "layout": {
+     "0": {
+      "at": [
+       -0.245,
+       -0.36
+      ],
+      "lift": 1.055
+     }
+    }
+   },
+   {
+    "id": "table",
+    "type": "asset",
+    "file": "table.json",
+    "at": [
+     0,
+     -0.385
+    ],
+    "layout": {
+     "0": {
+      "at": [
+       0,
+       -0.385
+      ],
+      "lift": 1.015
+     }
+    }
+   }
+  ]
+ },
+ "movie": {
+  "size": [
+   960,
+   640
+  ],
+  "fps": 24,
+  "shots": [
+   {
+    "seconds": 4,
+    "motion": {
+     "type": "idle"
+    },
+    "camera": {
+     "target": [
+      0,
+      -0.95,
+      1.0
+     ],
+     "yaw": 57,
+     "pitch": 13,
+     "distance": 4.25,
+     "lens": 40
+    }
+   }
+  ]
+ }
+}

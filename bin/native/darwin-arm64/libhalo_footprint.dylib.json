@@ -1,0 +1,7 @@
+{
+ "version": 1,
+ "target": "darwin-arm64",
+ "sha256": "eda07fc4c6d2b940f43dd2b7c19f6441fab9361d38e10707c22be834540350bd",
+ "source_sha256": "c0b67c921d79b1053975efb2b1617c8a423c23398839233c703d3776e667c200",
+ "bytes": 37176
+}

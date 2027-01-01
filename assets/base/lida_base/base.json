@@ -1,0 +1,2989 @@
+{
+ "name": "lida_base",
+ "made_by": "halo.body",
+ "face": "Face.Skin",
+ "dims": {
+  "height": 1.65,
+  "heads": 5.8,
+  "legs": 0.485,
+  "neck": 1.0,
+  "neck_r": 0.72,
+  "shoulder": 0.72,
+  "chest": 0.92,
+  "waist": 0.72,
+  "hip": 1.0,
+  "bust": 1.05,
+  "arm_len": 1.1,
+  "arm_r": 0.8,
+  "leg_r": 0.78,
+  "hand": 0.722,
+  "foot": 0.84,
+  "muscle": 0.25,
+  "head_w": 1.04,
+  "jaw": 1.0,
+  "eye": 1.0,
+  "eye_h": 1.0,
+  "eye_y": 0.0,
+  "nose": 1.0,
+  "bridge": 1.0,
+  "lips": 1.0,
+  "forehead": 1.0,
+  "chin": 1.0,
+  "mouth": 1.0,
+  "flow": 2
+ },
+ "parts": [
+  {
+   "name": "Face.Skin",
+   "mats": [
+    "Skin.Body",
+    "Skin.Head",
+    "Oral.Inner",
+    "Socket.Lid"
+   ],
+   "bones": [
+    "Pelvis",
+    "Spine",
+    "Chest",
+    "UpperChest",
+    "Neck",
+    "Head",
+    "Shoulder.L",
+    "UpperArm.L",
+    "Forearm.L",
+    "Hand.L",
+    "UpperArmTwist1.L",
+    "ForearmTwist1.L",
+    "UpperArmTwist2.L",
+    "ForearmTwist2.L",
+    "UpperLeg.L",
+    "LowerLeg.L",
+    "KneeBend.L",
+    "Foot.L",
+    "Toes.L",
+    "Index1.L",
+    "Index2.L",
+    "Index3.L",
+    "Middle1.L",
+    "Middle2.L",
+    "Middle3.L",
+    "Ring1.L",
+    "Ring2.L",
+    "Ring3.L",
+    "Little1.L",
+    "Little2.L",
+    "Little3.L",
+    "Thumb1.L",
+    "Thumb2.L",
+    "Thumb3.L",
+    "Shoulder.R",
+    "UpperArm.R",
+    "Forearm.R",
+    "Hand.R",
+    "UpperArmTwist1.R",
+    "ForearmTwist1.R",
+    "UpperArmTwist2.R",
+    "ForearmTwist2.R",
+    "UpperLeg.R",
+    "LowerLeg.R",
+    "KneeBend.R",
+    "Foot.R",
+    "Toes.R",
+    "Index1.R",
+    "Index2.R",
+    "Index3.R",
+    "Middle1.R",
+    "Middle2.R",
+    "Middle3.R",
+    "Ring1.R",
+    "Ring2.R",
+    "Ring3.R",
+    "Little1.R",
+    "Little2.R",
+    "Little3.R",
+    "Thumb1.R",
+    "Thumb2.R",
+    "Thumb3.R",
+    "UpperLegTwist1.L",
+    "UpperLegTwist2.L",
+    "UpperLegTwist1.R",
+    "UpperLegTwist2.R"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low12",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_LowerLip30_L",
+    "AFXF_LowerLip30_R",
+    "AFXF_LowerLip45_L",
+    "AFXF_LowerLip45_R",
+    "AFXF_LowerLip60_L",
+    "AFXF_LowerLip60_R",
+    "AFXF_LowerLip90_L",
+    "AFXF_LowerLip90_R",
+    "AFXF_LowerLipSmile45_L",
+    "AFXF_LowerLipSmile45_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeBlinkSmileLeft",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryLeft",
+    "eyeLidAngryRight",
+    "eyeLidSadLeft",
+    "eyeLidSadRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut",
+    "Pose.elbow45.L",
+    "Pose.elbow45.R",
+    "Pose.elbow90.L",
+    "Pose.elbow90.R",
+    "Pose.elbow120.L",
+    "Pose.elbow120.R",
+    "Pose.elbow145.L",
+    "Pose.elbow145.R",
+    "Pose.knee45.L",
+    "Pose.knee45.R",
+    "Pose.knee90.L",
+    "Pose.knee90.R",
+    "Pose.knee120.L",
+    "Pose.knee120.R",
+    "Pose.knee140.L",
+    "Pose.knee140.R",
+    "Pose.arm_down40.L",
+    "Pose.arm_down40.R",
+    "Pose.arm_down78.L",
+    "Pose.arm_down78.R",
+    "Pose.arm_up45.L",
+    "Pose.arm_up45.R",
+    "Pose.arm_up100.L",
+    "Pose.arm_up100.R",
+    "Pose.arm_fwd45.L",
+    "Pose.arm_fwd45.R",
+    "Pose.arm_fwd95.L",
+    "Pose.arm_fwd95.R",
+    "Pose.arm_back40.L",
+    "Pose.arm_back40.R",
+    "Pose.hip_fwd45.L",
+    "Pose.hip_fwd45.R",
+    "Pose.hip_fwd90.L",
+    "Pose.hip_fwd90.R",
+    "Pose.hip_fwd130.L",
+    "Pose.hip_fwd130.R",
+    "Pose.hip_back25.L",
+    "Pose.hip_back25.R",
+    "Pose.hip_out45.L",
+    "Pose.hip_out45.R",
+    "Pose.wrist_in65.L",
+    "Pose.wrist_in65.R",
+    "Pose.wrist_out65.L",
+    "Pose.wrist_out65.R",
+    "Pose.Index1_45.L",
+    "Pose.Index1_45.R",
+    "Pose.Index1_90.L",
+    "Pose.Index1_90.R",
+    "Pose.Index2_50.L",
+    "Pose.Index2_50.R",
+    "Pose.Index2_100.L",
+    "Pose.Index2_100.R",
+    "Pose.Index3_70.L",
+    "Pose.Index3_70.R",
+    "Pose.Index3_90.L",
+    "Pose.Index3_90.R",
+    "Pose.Middle1_45.L",
+    "Pose.Middle1_45.R",
+    "Pose.Middle1_90.L",
+    "Pose.Middle1_90.R",
+    "Pose.Middle2_50.L",
+    "Pose.Middle2_50.R",
+    "Pose.Middle2_100.L",
+    "Pose.Middle2_100.R",
+    "Pose.Middle3_70.L",
+    "Pose.Middle3_70.R",
+    "Pose.Middle3_90.L",
+    "Pose.Middle3_90.R",
+    "Pose.Ring1_45.L",
+    "Pose.Ring1_45.R",
+    "Pose.Ring1_90.L",
+    "Pose.Ring1_90.R",
+    "Pose.Ring2_50.L",
+    "Pose.Ring2_50.R",
+    "Pose.Ring2_100.L",
+    "Pose.Ring2_100.R",
+    "Pose.Ring3_70.L",
+    "Pose.Ring3_70.R",
+    "Pose.Ring3_90.L",
+    "Pose.Ring3_90.R",
+    "Pose.Little1_45.L",
+    "Pose.Little1_45.R",
+    "Pose.Little1_90.L",
+    "Pose.Little1_90.R",
+    "Pose.Little2_50.L",
+    "Pose.Little2_50.R",
+    "Pose.Little2_100.L",
+    "Pose.Little2_100.R",
+    "Pose.Little3_70.L",
+    "Pose.Little3_70.R",
+    "Pose.Little3_90.L",
+    "Pose.Little3_90.R",
+    "Pose.Thumb1_45.L",
+    "Pose.Thumb1_45.R",
+    "Pose.Thumb2_60.L",
+    "Pose.Thumb2_60.R",
+    "Pose.Thumb3_70.L",
+    "Pose.Thumb3_70.R",
+    "Pose.hip_fwd45.LR",
+    "Pose.hip_fwd90.LR",
+    "Pose.hip_fwd130.LR",
+    "Pose.ankle_up20.L",
+    "Pose.ankle_up20.R",
+    "Pose.foot_up31.L",
+    "Pose.foot_up31.R",
+    "Pose.foot_up62.L",
+    "Pose.foot_up62.R",
+    "Pose.ankle_down55.L",
+    "Pose.ankle_down55.R",
+    "Pose.foot_mid28.L",
+    "Pose.foot_mid28.R",
+    "Pose.toe_up30.L",
+    "Pose.toe_up30.R",
+    "Pose.toe_up60.L",
+    "Pose.toe_up60.R",
+    "Pose.toe_down31.L",
+    "Pose.toe_down31.R",
+    "Pose.toe_down52.L",
+    "Pose.toe_down52.R",
+    "Pose.toe_down78.L",
+    "Pose.toe_down78.R",
+    "Pose.hip_wide88.L",
+    "Pose.hip_wide88.R",
+    "Pose.hip_rear50.L",
+    "Pose.hip_rear50.R",
+    "Pose.hip_mid67.L",
+    "Pose.hip_mid67.R",
+    "Pose.hip_mid67.LR",
+    "Pose.hip_mid110.L",
+    "Pose.hip_mid110.R",
+    "Pose.hip_mid110.LR",
+    "Pose.hip_fan66.L",
+    "Pose.hip_fan66.R",
+    "Pose.hip_squat90.L",
+    "Pose.hip_squat90.R",
+    "Pose.hip_squat90.LR",
+    "Pose.hip_squat130.L",
+    "Pose.hip_squat130.R",
+    "Pose.hip_squat130.LR",
+    "Pose.hip_diag90.L",
+    "Pose.hip_diag90.R",
+    "Pose.hip_diag90.LR",
+    "Pose.hip_diag115.L",
+    "Pose.hip_diag115.R",
+    "Pose.hip_diag115.LR"
+   ]
+  },
+  {
+   "name": "Socket.L",
+   "mats": [
+    "Socket.Lid"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeBlinkLeft",
+    "eyeBlinkSmileLeft",
+    "eyeLidAngryLeft",
+    "eyeLidSadLeft",
+    "eyeLookDownLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft"
+   ]
+  },
+  {
+   "name": "L3 | LidShade.L",
+   "mats": [
+    "LidShade"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeBlinkLeft",
+    "eyeBlinkSmileLeft",
+    "eyeLidAngryLeft",
+    "eyeLidSadLeft",
+    "eyeLookDownLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft",
+    "eyeLookInLeft"
+   ]
+  },
+  {
+   "name": "Socket.R",
+   "mats": [
+    "Socket.Lid"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeBlinkRight",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryRight",
+    "eyeLidSadRight",
+    "eyeLookDownRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight"
+   ]
+  },
+  {
+   "name": "L3 | LidShade.R",
+   "mats": [
+    "LidShade"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeBlinkRight",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryRight",
+    "eyeLidSadRight",
+    "eyeLookDownRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight",
+    "eyeLookInRight"
+   ]
+  },
+  {
+   "name": "Teeth.Upper",
+   "mats": [
+    "Teeth.Upper"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_LowerLip30_L",
+    "AFXF_LowerLip30_R",
+    "AFXF_LowerLip45_L",
+    "AFXF_LowerLip45_R",
+    "AFXF_LowerLip60_L",
+    "AFXF_LowerLip60_R",
+    "AFXF_LowerLip90_L",
+    "AFXF_LowerLip90_R",
+    "AFXF_LowerLipSmile45_L",
+    "AFXF_LowerLipSmile45_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "cheekPuff",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut"
+   ]
+  },
+  {
+   "name": "Teeth.Lower",
+   "mats": [
+    "Teeth.Lower"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low12",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_LowerLip30_L",
+    "AFXF_LowerLip30_R",
+    "AFXF_LowerLip45_L",
+    "AFXF_LowerLip45_R",
+    "AFXF_LowerLip60_L",
+    "AFXF_LowerLip60_R",
+    "AFXF_LowerLip90_L",
+    "AFXF_LowerLip90_R",
+    "AFXF_LowerLipSmile45_L",
+    "AFXF_LowerLipSmile45_R",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthGrit",
+    "tongueOut"
+   ]
+  },
+  {
+   "name": "Ear.L",
+   "mats": [
+    "Skin.Head"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": []
+  },
+  {
+   "name": "Ear.R",
+   "mats": [
+    "Skin.Head"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": []
+  },
+  {
+   "name": "L1 | Iris.L",
+   "mats": [
+    "Iris"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft"
+   ]
+  },
+  {
+   "name": "L2 | Cornea.L",
+   "mats": [
+    "Cornea"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft"
+   ]
+  },
+  {
+   "name": "Lash.Upper.L",
+   "mats": [
+    "Lash.Drawn"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeBlinkLeft",
+    "eyeBlinkSmileLeft",
+    "eyeLidAngryLeft",
+    "eyeLidSadLeft",
+    "eyeLookDownLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft",
+    "AFXF_HalfBlink45_R",
+    "AFXF_HalfBlink60_R"
+   ]
+  },
+  {
+   "name": "Lash.Lower.L",
+   "mats": [
+    "Lash.Drawn.Low"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeBlinkLeft",
+    "eyeBlinkSmileLeft",
+    "eyeLidAngryLeft",
+    "eyeLidSadLeft",
+    "eyeLookDownLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft"
+   ]
+  },
+  {
+   "name": "Lash.Fold.L",
+   "mats": [
+    "Lash.Drawn.Fold"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "browDownLeft",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "eyeBlinkLeft",
+    "eyeBlinkSmileLeft",
+    "eyeLidAngryLeft",
+    "eyeLidSadLeft",
+    "eyeLookDownLeft",
+    "eyeLookUpLeft",
+    "eyeSquintLeft",
+    "eyeWideLeft"
+   ]
+  },
+  {
+   "name": "L1 | Iris.R",
+   "mats": [
+    "Iris"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight"
+   ]
+  },
+  {
+   "name": "L2 | Cornea.R",
+   "mats": [
+    "Cornea"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight"
+   ]
+  },
+  {
+   "name": "Lash.Upper.R",
+   "mats": [
+    "Lash.Drawn"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeBlinkRight",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryRight",
+    "eyeLidSadRight",
+    "eyeLookDownRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight",
+    "AFXF_HalfBlink45_L",
+    "AFXF_HalfBlink60_L"
+   ]
+  },
+  {
+   "name": "Lash.Lower.R",
+   "mats": [
+    "Lash.Drawn.Low"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeBlinkRight",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryRight",
+    "eyeLidSadRight",
+    "eyeLookDownRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight"
+   ]
+  },
+  {
+   "name": "Lash.Fold.R",
+   "mats": [
+    "Lash.Drawn.Fold"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpRight",
+    "eyeBlinkRight",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryRight",
+    "eyeLidSadRight",
+    "eyeLookDownRight",
+    "eyeLookUpRight",
+    "eyeSquintRight",
+    "eyeWideRight"
+   ]
+  },
+  {
+   "name": "Brow.L",
+   "mats": [
+    "Brow.Drawn"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_High25",
+    "AFXF_Low25",
+    "browDownLeft",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "eyeBlinkLeft",
+    "eyeBlinkSmileLeft",
+    "eyeWideLeft",
+    "eyeLidAngryLeft",
+    "eyeSquintLeft",
+    "eyeLidSadLeft",
+    "eyeLookUpLeft"
+   ]
+  },
+  {
+   "name": "Brow.R",
+   "mats": [
+    "Brow.Drawn"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_High25",
+    "AFXF_Low25",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpRight",
+    "eyeBlinkRight",
+    "eyeBlinkSmileRight",
+    "eyeWideRight",
+    "eyeLidAngryRight",
+    "eyeSquintRight",
+    "eyeLidSadRight",
+    "eyeLookUpRight"
+   ]
+  },
+  {
+   "name": "Mouth.Line",
+   "mats": [
+    "Mouth.Line.Drawn"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_LowerLip30_L",
+    "AFXF_LowerLip30_R",
+    "AFXF_LowerLip45_L",
+    "AFXF_LowerLip45_R",
+    "AFXF_LowerLip60_L",
+    "AFXF_LowerLip60_R",
+    "AFXF_LowerLip90_L",
+    "AFXF_LowerLip90_R",
+    "AFXF_LowerLipSmile45_L",
+    "AFXF_LowerLipSmile45_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut"
+   ]
+  },
+  {
+   "name": "Cheek.Blush",
+   "mats": [
+    "Skin.Blush"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low12",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeBlinkSmileLeft",
+    "eyeBlinkSmileRight",
+    "eyeLidAngryLeft",
+    "eyeLidAngryRight",
+    "eyeLidSadLeft",
+    "eyeLidSadRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut",
+    "cheekBlush"
+   ]
+  },
+  {
+   "name": "Nose.Light",
+   "mats": [
+    "Nose.Light"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "eyeBlinkSmileLeft",
+    "eyeBlinkSmileRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthLeft",
+    "mouthPucker",
+    "mouthRight",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+   ]
+  },
+  {
+   "name": "Lip.Light",
+   "mats": [
+    "Lip.Light"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowerLip30_L",
+    "AFXF_LowerLip30_R",
+    "AFXF_LowerLip45_L",
+    "AFXF_LowerLip45_R",
+    "AFXF_LowerLip60_L",
+    "AFXF_LowerLip60_R",
+    "AFXF_LowerLip90_L",
+    "AFXF_LowerLip90_R",
+    "AFXF_LowerLipSmile45_L",
+    "AFXF_LowerLipSmile45_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut"
+   ]
+  },
+  {
+   "name": "L1 | Sclera.L",
+   "mats": [
+    "Sclera"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_R",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_R",
+    "eyeLookDownLeft",
+    "eyeLookInLeft",
+    "eyeLookOutLeft",
+    "eyeLookUpLeft",
+    "eyeBlinkSmileLeft"
+   ]
+  },
+  {
+   "name": "L1 | Sclera.R",
+   "mats": [
+    "Sclera"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design45_L",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_R",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn40_L",
+    "eyeLookDownRight",
+    "eyeLookInRight",
+    "eyeLookOutRight",
+    "eyeLookUpRight",
+    "eyeBlinkSmileRight"
+   ]
+  },
+  {
+   "name": "Jaw.Shade",
+   "mats": [
+    "Skin.Shade"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low12",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "cheekPuff",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthShrugLower",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "tongueOut",
+    "AFXF_LowFar40_L",
+    "AFXF_LowFar40_R"
+   ]
+  },
+  {
+   "name": "Jaw.Line",
+   "mats": [
+    "Jaw.Line"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low12",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn12_L",
+    "AFXF_LowTurn12_R",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "cheekPuff",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthShrugLower",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "tongueOut"
+   ]
+  },
+  {
+   "name": "Nose.Line",
+   "mats": [
+    "Nose.Line"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_Seal",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight"
+   ]
+  },
+  {
+   "name": "Tongue",
+   "mats": [
+    "Mouth.Tongue"
+   ],
+   "bones": [
+    "Head"
+   ],
+   "keys": [
+    "AFXF_Design30_L",
+    "AFXF_Design30_R",
+    "AFXF_Design45_L",
+    "AFXF_Design45_R",
+    "AFXF_Design60_L",
+    "AFXF_Design60_R",
+    "AFXF_Design90_L",
+    "AFXF_Design90_R",
+    "AFXF_FrownOblique25_L",
+    "AFXF_FrownOblique25_R",
+    "AFXF_FrownOblique45_L",
+    "AFXF_FrownOblique45_R",
+    "AFXF_FrownOblique60_L",
+    "AFXF_FrownOblique60_R",
+    "AFXF_FrownOblique75_L",
+    "AFXF_FrownOblique75_R",
+    "AFXF_FrownOblique90_L",
+    "AFXF_FrownOblique90_R",
+    "AFXF_GritOblique45_L",
+    "AFXF_GritOblique45_R",
+    "AFXF_High25",
+    "AFXF_HighOblique25_L",
+    "AFXF_HighOblique25_R",
+    "AFXF_Low12",
+    "AFXF_Low25",
+    "AFXF_Low40",
+    "AFXF_LowTurn25_L",
+    "AFXF_LowTurn25_R",
+    "AFXF_LowTurn40_L",
+    "AFXF_LowTurn40_R",
+    "AFXF_LowerLip30_L",
+    "AFXF_LowerLip30_R",
+    "AFXF_LowerLip45_L",
+    "AFXF_LowerLip45_R",
+    "AFXF_LowerLip60_L",
+    "AFXF_LowerLip60_R",
+    "AFXF_LowerLip90_L",
+    "AFXF_LowerLip90_R",
+    "AFXF_LowerLipSmile45_L",
+    "AFXF_LowerLipSmile45_R",
+    "AFXF_SmileOblique45_L",
+    "AFXF_SmileOblique45_R",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthGrit",
+    "mouthPucker",
+    "tongueOut",
+    "AFXF_TongueLift",
+    "AFXF_TongueOutCup",
+    "AFXF_TongueOutDown",
+    "AFXF_TongueOutDownLeft",
+    "AFXF_TongueOutDownRight",
+    "AFXF_TongueOutLeft",
+    "AFXF_TongueOutNarrow",
+    "AFXF_TongueOutRight",
+    "AFXF_TongueOutUp",
+    "AFXF_TongueOutUpLeft",
+    "AFXF_TongueOutUpRight",
+    "AFXF_TongueOutWide",
+    "AFXF_TongueOut_Design30_L",
+    "AFXF_TongueOut_Design30_R",
+    "AFXF_TongueOut_Design45_L",
+    "AFXF_TongueOut_Design45_R",
+    "AFXF_TongueOut_Design60_L",
+    "AFXF_TongueOut_Design60_R",
+    "AFXF_TongueOut_Design90_L",
+    "AFXF_TongueOut_Design90_R",
+    "AFXF_TongueOut_High25",
+    "AFXF_TongueOut_Low12",
+    "AFXF_TongueOut_Low25",
+    "AFXF_TongueOut_Low40",
+    "AFXF_TongueOut_jawForward",
+    "AFXF_TongueOut_jawLeft",
+    "AFXF_TongueOut_jawOpen",
+    "AFXF_TongueOut_jawRight",
+    "AFXF_TongueOut_mouthDimpleLeft",
+    "AFXF_TongueOut_mouthDimpleRight",
+    "AFXF_TongueOut_mouthFrownLeft",
+    "AFXF_TongueOut_mouthFrownRight",
+    "AFXF_TongueOut_mouthFunnel",
+    "AFXF_TongueOut_mouthGrit",
+    "AFXF_TongueOut_mouthLeft",
+    "AFXF_TongueOut_mouthLowerDownLeft",
+    "AFXF_TongueOut_mouthLowerDownRight",
+    "AFXF_TongueOut_mouthPressLeft",
+    "AFXF_TongueOut_mouthPressRight",
+    "AFXF_TongueOut_mouthPucker",
+    "AFXF_TongueOut_mouthRight",
+    "AFXF_TongueOut_mouthRollLower",
+    "AFXF_TongueOut_mouthShrugLower",
+    "AFXF_TongueOut_mouthShrugUpper",
+    "AFXF_TongueOut_mouthSmileLeft",
+    "AFXF_TongueOut_mouthSmileRight",
+    "AFXF_TongueOut_mouthStretchLeft",
+    "AFXF_TongueOut_mouthStretchRight",
+    "AFXF_TonguePass",
+    "tongueCup",
+    "tongueDown",
+    "tongueLeft",
+    "tongueNarrow",
+    "tongueRight",
+    "tongueUp",
+    "tongueWide"
+   ]
+  },
+  {
+   "name": "Body_ToeNails",
+   "bones": [
+    "Toes.L",
+    "Toes.R"
+   ],
+   "mats": [
+    "Body_ToeNails"
+   ],
+   "keys": [
+    "Pose.foot_up31.L",
+    "Pose.foot_up62.L",
+    "Pose.toe_up30.L",
+    "Pose.toe_up60.L",
+    "Pose.toe_down31.L",
+    "Pose.toe_down52.L",
+    "Pose.toe_down78.L",
+    "Pose.foot_up31.R",
+    "Pose.foot_up62.R",
+    "Pose.toe_up30.R",
+    "Pose.toe_up60.R",
+    "Pose.toe_down31.R",
+    "Pose.toe_down52.R",
+    "Pose.toe_down78.R"
+   ]
+  }
+ ],
+ "images": {
+  "iris": "iris.png",
+  "brow": "brow.png",
+  "mouth": "mouth.png",
+  "skin": "skin.png",
+  "lash": "lash.png",
+  "blush": "blush.png",
+  "jaw": "jaw.png",
+  "nose": "nose.png",
+  "skin_body": "skin_body.png"
+ },
+ "materials": {
+  "Skin.Body": {
+   "color": [
+    0.9547549396770386,
+    0.7410788656728023,
+    0.6568056717445074,
+    1.0
+   ],
+   "image": "skin_body",
+   "vcol": true,
+   "ink_color": [
+    0.06301001765316767,
+    0.01599629336550963,
+    0.013702083047289686
+   ],
+   "shade": [
+    0.4186077692403529,
+    -0.43361362491828825,
+    -0.4076845722785749
+   ]
+  },
+  "Skin.Head": {
+   "color": [
+    0.9547549396770386,
+    0.7410788656728023,
+    0.6568056717445074,
+    1.0
+   ],
+   "image": "skin",
+   "vcol": false,
+   "ink_color": [
+    0.06301001765316767,
+    0.01599629336550963,
+    0.013702083047289686
+   ],
+   "shade": [
+    0.4186077692403529,
+    -0.43361362491828825,
+    -0.4076845722785749
+   ],
+   "rim": 0.0
+  },
+  "Oral.Inner": {
+   "color": [
+    0.14412847085805777,
+    0.024157632448504756,
+    0.03954623527673284,
+    1.0
+   ],
+   "image": null,
+   "vcol": true,
+   "flat": true,
+   "ink_color": [
+    0.06301001765316767,
+    0.01599629336550963,
+    0.013702083047289686
+   ]
+  },
+  "Socket.Lid": {
+   "color": [
+    0.8148465722161012,
+    0.4851499400560704,
+    0.41254261348390375,
+    1.0
+   ],
+   "image": null,
+   "vcol": false,
+   "ink_color": [
+    0.06301001765316767,
+    0.01599629336550963,
+    0.013702083047289686
+   ]
+  },
+  "Mouth.Tongue": {
+   "color": [
+    0.7304607400903537,
+    0.20155625379439707,
+    0.23074004852434915,
+    1.0
+   ],
+   "image": null,
+   "vcol": true,
+   "flat": true
+  },
+  "Sclera": {
+   "color": [
+    0.9215818562772946,
+    0.8879231178819663,
+    0.9215818562772946,
+    1.0
+   ],
+   "image": null,
+   "vcol": false
+  },
+  "Iris": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "iris",
+   "vcol": false
+  },
+  "Cornea": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    0.02
+   ],
+   "image": null,
+   "vcol": false
+  },
+  "LidShade": {
+   "color": [
+    0.03,
+    0.028,
+    0.046,
+    0.3
+   ],
+   "image": null,
+   "vcol": false
+  },
+  "Teeth.Upper": {
+   "color": [
+    0.9734452903984125,
+    0.9559733532492861,
+    0.9734452903984125,
+    1.0
+   ],
+   "image": null,
+   "vcol": true,
+   "flat": true
+  },
+  "Teeth.Lower": {
+   "color": [
+    0.9734452903984125,
+    0.9559733532492861,
+    0.9734452903984125,
+    1.0
+   ],
+   "image": null,
+   "vcol": true,
+   "flat": true
+  },
+  "Lash.Drawn": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "lash",
+   "vcol": false
+  },
+  "Lash.Drawn.Low": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "lash",
+   "vcol": false
+  },
+  "Lash.Drawn.Fold": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "lash",
+   "vcol": false
+  },
+  "Brow.Drawn": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "brow",
+   "vcol": false
+  },
+  "Mouth.Line.Drawn": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "mouth",
+   "vcol": false
+  },
+  "Skin.Blush": {
+   "color": [
+    0.9547549396770386,
+    0.7410788656728023,
+    0.6568056717445074,
+    1.0
+   ],
+   "image": "blush",
+   "vcol": false,
+   "shade": [
+    0.4186077692403529,
+    -0.43361362491828825,
+    -0.4076845722785749
+   ]
+  },
+  "Nose.Light": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": null,
+   "vcol": false
+  },
+  "Lip.Light": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": null,
+   "vcol": false
+  },
+  "Skin.Shade": {
+   "color": [
+    0.9547549396770386,
+    0.7410788656728023,
+    0.6568056717445074,
+    1.0
+   ],
+   "image": "skin",
+   "vcol": false
+  },
+  "Jaw.Line": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "jaw",
+   "vcol": false
+  },
+  "Nose.Line": {
+   "color": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "image": "nose",
+   "vcol": false
+  },
+  "Body_ToeNails": {
+   "color": [
+    0.95,
+    0.78,
+    0.72,
+    1.0
+   ],
+   "image": null,
+   "vcol": true,
+   "ink_color": [
+    0.06301001765316767,
+    0.01599629336550963,
+    0.013702083047289686
+   ],
+   "shade": [
+    0.4186077692403529,
+    -0.43361362491828825,
+    -0.4076845722785749
+   ]
+  }
+ },
+ "bones": {
+  "Root": {
+   "head": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tail": [
+    0.0,
+    0.0,
+    0.1
+   ],
+   "parent": null
+  },
+  "Pelvis": {
+   "head": [
+    0.02878887119770455,
+    -1.7308653208375155e-55,
+    0.8921379310344827
+   ],
+   "tail": [
+    0.018193629166624224,
+    -3.681350124386972e-40,
+    0.9748370689655171
+   ],
+   "parent": "Root"
+  },
+  "Spine": {
+   "head": [
+    0.018193629166624224,
+    -3.681350124386972e-40,
+    0.9748370689655171
+   ],
+   "tail": [
+    0.013110902131156038,
+    -4.1390363686556776e-27,
+    1.066725
+   ],
+   "parent": "Pelvis"
+  },
+  "Chest": {
+   "head": [
+    0.013110902131156038,
+    -4.1390363686556776e-27,
+    1.066725
+   ],
+   "tail": [
+    -0.008749317405672129,
+    -2.483373921304515e-17,
+    1.1678017241363479
+   ],
+   "parent": "Spine"
+  },
+  "UpperChest": {
+   "head": [
+    -0.008749317405672129,
+    -2.483373921304515e-17,
+    1.1678017241363479
+   ],
+   "tail": [
+    -0.021361975464632775,
+    -4.471497865736034e-13,
+    1.3056337322567857
+   ],
+   "parent": "Chest"
+  },
+  "Neck": {
+   "head": [
+    -0.021361975464632775,
+    -4.471497865736034e-13,
+    1.3056337322567857
+   ],
+   "tail": [
+    -0.028792476460977684,
+    5.482421812334826e-14,
+    1.3954495633037827
+   ],
+   "parent": "UpperChest"
+  },
+  "Head": {
+   "head": [
+    -0.028792476284763665,
+    0.0,
+    1.3954495570701937
+   ],
+   "tail": [
+    -0.028792476284763665,
+    0.0,
+    1.6355530053460559
+   ],
+   "parent": "Neck"
+  },
+  "Jaw": {
+   "head": [
+    0.007223040956615642,
+    0.0,
+    1.4344663674150213
+   ],
+   "tail": [
+    0.0972618340600639,
+    0.0,
+    1.3714392122426073
+   ],
+   "parent": "Head"
+  },
+  "Eye.L": {
+   "head": [
+    0.06335538312821974,
+    0.034448842677584454,
+    1.4650413184051871
+   ],
+   "tail": [
+    0.09336831416270248,
+    0.034448842677584454,
+    1.4650413184051871
+   ],
+   "parent": "Head"
+  },
+  "Shoulder.L": {
+   "head": [
+    -0.002333207205307511,
+    0.03299745353147859,
+    1.268847724880154
+   ],
+   "tail": [
+    -0.024674409050401688,
+    0.12102314188864968,
+    1.2809155488565294
+   ],
+   "parent": "UpperChest"
+  },
+  "UpperArm.L": {
+   "head": [
+    -0.024674409050401688,
+    0.12102314188864968,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "parent": "Shoulder.L"
+  },
+  "Forearm.L": {
+   "head": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    0.6576040000000001,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.L"
+  },
+  "Hand.L": {
+   "head": [
+    -0.019724409050401688,
+    0.6576040000000001,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    0.7401040000000001,
+    1.2816896551724137
+   ],
+   "parent": "Forearm.L"
+  },
+  "UpperArmTwist1.L": {
+   "head": [
+    -0.024674409050401688,
+    0.12102314188864968,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.L"
+  },
+  "ForearmTwist1.L": {
+   "head": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    0.6576040000000001,
+    1.2816896551724137
+   ],
+   "parent": "Forearm.L"
+  },
+  "UpperLegTwist1.L": {
+   "head": [
+    0.03066609020247408,
+    0.084975,
+    0.8553827586206896
+   ],
+   "tail": [
+    0.012441416807652934,
+    0.0764775,
+    0.47543528999999995
+   ],
+   "parent": "UpperLeg.L"
+  },
+  "UpperArmTwist2.L": {
+   "head": [
+    -0.024674409050401688,
+    0.12102314188864968,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.L"
+  },
+  "ForearmTwist2.L": {
+   "head": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    0.6576040000000001,
+    1.2816896551724137
+   ],
+   "parent": "Forearm.L"
+  },
+  "UpperLegTwist2.L": {
+   "head": [
+    0.03066609020247408,
+    0.084975,
+    0.8553827586206896
+   ],
+   "tail": [
+    0.012441416807652934,
+    0.0764775,
+    0.47543528999999995
+   ],
+   "parent": "UpperLeg.L"
+  },
+  "ElbowBend.L": {
+   "head": [
+    -0.030888261180099345,
+    0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030849007170063773,
+    0.427134,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.L"
+  },
+  "UpperLeg.L": {
+   "head": [
+    0.03066609020247408,
+    0.084975,
+    0.8553827586206896
+   ],
+   "tail": [
+    0.005293169877976105,
+    0.0764775,
+    0.47543528999999995
+   ],
+   "parent": "Pelvis"
+  },
+  "LowerLeg.L": {
+   "head": [
+    0.005293169877976105,
+    0.0764775,
+    0.47543528999999995
+   ],
+   "tail": [
+    -0.0231,
+    0.06798,
+    0.063756
+   ],
+   "parent": "UpperLeg.L"
+  },
+  "KneeBend.L": {
+   "head": [
+    0.012441416807652934,
+    0.0764775,
+    0.47543528999999995
+   ],
+   "tail": [
+    0.011125096217065783,
+    0.0764775,
+    0.45543528999999994
+   ],
+   "parent": "UpperLeg.L"
+  },
+  "Foot.L": {
+   "head": [
+    -0.0231,
+    0.06798,
+    0.063756
+   ],
+   "tail": [
+    0.098868,
+    0.06470021075986228,
+    0.011088
+   ],
+   "parent": "LowerLeg.L"
+  },
+  "Toes.L": {
+   "head": [
+    0.098868,
+    0.06470021075986228,
+    0.011088
+   ],
+   "tail": [
+    0.15292199999999995,
+    0.06619902857329091,
+    0.008315999999999997
+   ],
+   "parent": "Foot.L"
+  },
+  "Index1.L": {
+   "head": [
+    0.0006331891090682896,
+    0.7124190353284339,
+    1.2819279151724137
+   ],
+   "tail": [
+    0.0033935918223223166,
+    0.7473834317464898,
+    1.2799567605321212
+   ],
+   "parent": "Hand.L"
+  },
+  "Index2.L": {
+   "head": [
+    0.0033935918223223166,
+    0.7473834317464898,
+    1.2799567605321212
+   ],
+   "tail": [
+    0.004576334580112618,
+    0.7626589246406353,
+    1.2794991160765878
+   ],
+   "parent": "Index1.L"
+  },
+  "Index3.L": {
+   "head": [
+    0.004576334580112618,
+    0.7626589246406353,
+    1.2794991160765878
+   ],
+   "tail": [
+    0.00575965266288213,
+    0.7779344178019796,
+    1.279041471636724
+   ],
+   "parent": "Index2.L"
+  },
+  "Middle1.L": {
+   "head": [
+    -0.013502154636144154,
+    0.7153820500000001,
+    1.2819279151724137
+   ],
+   "tail": [
+    -0.01286058002723874,
+    0.750723130304803,
+    1.2799748198868088
+   ],
+   "parent": "Hand.L"
+  },
+  "Middle2.L": {
+   "head": [
+    -0.01286058002723874,
+    0.750723130304803,
+    1.2799748198868088
+   ],
+   "tail": [
+    -0.012662552897786781,
+    0.7663475516715499,
+    1.279522298222896
+   ],
+   "parent": "Middle1.L"
+  },
+  "Middle3.L": {
+   "head": [
+    -0.012662552897786781,
+    0.7663475516715499,
+    1.279522298222896
+   ],
+   "tail": [
+    -0.012463840432012738,
+    0.7819719729320194,
+    1.27906977659539
+   ],
+   "parent": "Middle2.L"
+  },
+  "Ring1.L": {
+   "head": [
+    -0.027644299937762903,
+    0.7123884228833605,
+    1.2819279151724137
+   ],
+   "tail": [
+    -0.029045632135216475,
+    0.7457440030898531,
+    1.2800356663822927
+   ],
+   "parent": "Hand.L"
+  },
+  "Ring2.L": {
+   "head": [
+    -0.029045632135216475,
+    0.7457440030898531,
+    1.2800356663822927
+   ],
+   "tail": [
+    -0.029797858773090376,
+    0.7602010836853976,
+    1.2796188489293974
+   ],
+   "parent": "Ring1.L"
+  },
+  "Ring3.L": {
+   "head": [
+    -0.029797858773090376,
+    0.7602010836853976,
+    1.2796188489293974
+   ],
+   "tail": [
+    -0.030549486507087675,
+    0.7746581671329614,
+    1.2792020313800405
+   ],
+   "parent": "Ring2.L"
+  },
+  "Little1.L": {
+   "head": [
+    -0.04105921180132463,
+    0.705821602394963,
+    1.2819279151724137
+   ],
+   "tail": [
+    -0.044626413260018795,
+    0.7355902906211864,
+    1.2801194656689032
+   ],
+   "parent": "Hand.L"
+  },
+  "Little2.L": {
+   "head": [
+    -0.044626413260018795,
+    0.7355902906211864,
+    1.2801194656689032
+   ],
+   "tail": [
+    -0.046396502048955714,
+    0.7477844790449887,
+    1.2797588444713919
+   ],
+   "parent": "Little1.L"
+  },
+  "Little3.L": {
+   "head": [
+    -0.046396502048955714,
+    0.7477844790449887,
+    1.2797588444713919
+   ],
+   "tail": [
+    -0.0481661885399129,
+    0.7599786700789845,
+    1.279398223172315
+   ],
+   "parent": "Little2.L"
+  },
+  "Thumb1.L": {
+   "head": [
+    -0.008122408728551534,
+    0.6677300500000001,
+    1.2781157551724138
+   ],
+   "tail": [
+    0.018949533895491536,
+    0.694314697102546,
+    1.2720902806951562
+   ],
+   "parent": "Hand.L"
+  },
+  "Thumb2.L": {
+   "head": [
+    0.018949533895491536,
+    0.694314697102546,
+    1.2720902806951562
+   ],
+   "tail": [
+    0.029007605125310875,
+    0.7069733221492799,
+    1.2676306786769922
+   ],
+   "parent": "Thumb1.L"
+  },
+  "Thumb3.L": {
+   "head": [
+    0.029007605125310875,
+    0.7069733221492799,
+    1.2676306786769922
+   ],
+   "tail": [
+    0.03863629223550885,
+    0.7189399926274179,
+    1.2632984736142558
+   ],
+   "parent": "Thumb2.L"
+  },
+  "Eye.R": {
+   "head": [
+    0.06335538312821974,
+    -0.034448842677584454,
+    1.4650413184051871
+   ],
+   "tail": [
+    0.09336831416270248,
+    -0.034448842677584454,
+    1.4650413184051871
+   ],
+   "parent": "Head"
+  },
+  "Shoulder.R": {
+   "head": [
+    -0.002333207246792807,
+    -0.03299745359346553,
+    1.2688477249039447
+   ],
+   "tail": [
+    -0.024674409050401688,
+    -0.12102314188864968,
+    1.2809155488565294
+   ],
+   "parent": "UpperChest"
+  },
+  "UpperArm.R": {
+   "head": [
+    -0.024674409050401688,
+    -0.12102314188864968,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "parent": "Shoulder.R"
+  },
+  "Forearm.R": {
+   "head": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    -0.6576040000000001,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.R"
+  },
+  "Hand.R": {
+   "head": [
+    -0.019724409050401688,
+    -0.6576040000000001,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    -0.7401040000000001,
+    1.2816896551724137
+   ],
+   "parent": "Forearm.R"
+  },
+  "UpperArmTwist1.R": {
+   "head": [
+    -0.024674409050401688,
+    -0.12102314188864968,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.R"
+  },
+  "ForearmTwist1.R": {
+   "head": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    -0.6576040000000001,
+    1.2816896551724137
+   ],
+   "parent": "Forearm.R"
+  },
+  "UpperLegTwist1.R": {
+   "head": [
+    0.03066609020247408,
+    -0.084975,
+    0.8553827586206896
+   ],
+   "tail": [
+    0.012441416807652934,
+    -0.0764775,
+    0.47543528999999995
+   ],
+   "parent": "UpperLeg.R"
+  },
+  "UpperArmTwist2.R": {
+   "head": [
+    -0.024674409050401688,
+    -0.12102314188864968,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.R"
+  },
+  "ForearmTwist2.R": {
+   "head": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.019724409050401688,
+    -0.6576040000000001,
+    1.2816896551724137
+   ],
+   "parent": "Forearm.R"
+  },
+  "UpperLegTwist2.R": {
+   "head": [
+    0.03066609020247408,
+    -0.084975,
+    0.8553827586206896
+   ],
+   "tail": [
+    0.012441416807652934,
+    -0.0764775,
+    0.47543528999999995
+   ],
+   "parent": "UpperLeg.R"
+  },
+  "ElbowBend.R": {
+   "head": [
+    -0.030888261180099345,
+    -0.407134,
+    1.2816896551724137
+   ],
+   "tail": [
+    -0.030849007170063773,
+    -0.427134,
+    1.2816896551724137
+   ],
+   "parent": "UpperArm.R"
+  },
+  "UpperLeg.R": {
+   "head": [
+    0.03066609020247408,
+    -0.084975,
+    0.8553827586206896
+   ],
+   "tail": [
+    0.005293169877976105,
+    -0.0764775,
+    0.47543528999999995
+   ],
+   "parent": "Pelvis"
+  },
+  "LowerLeg.R": {
+   "head": [
+    0.005293169877976105,
+    -0.0764775,
+    0.47543528999999995
+   ],
+   "tail": [
+    -0.0231,
+    -0.06798,
+    0.063756
+   ],
+   "parent": "UpperLeg.R"
+  },
+  "KneeBend.R": {
+   "head": [
+    0.012441416807652934,
+    -0.0764775,
+    0.47543528999999995
+   ],
+   "tail": [
+    0.011125096217065783,
+    -0.0764775,
+    0.45543528999999994
+   ],
+   "parent": "UpperLeg.R"
+  },
+  "Foot.R": {
+   "head": [
+    -0.0231,
+    -0.06798,
+    0.063756
+   ],
+   "tail": [
+    0.098868,
+    -0.0648165188422158,
+    0.011088
+   ],
+   "parent": "LowerLeg.R"
+  },
+  "Toes.R": {
+   "head": [
+    0.098868,
+    -0.0648165188422158,
+    0.011088
+   ],
+   "tail": [
+    0.15292199999999995,
+    -0.06542648939494879,
+    0.008315999999999997
+   ],
+   "parent": "Foot.R"
+  },
+  "Index1.R": {
+   "head": [
+    0.0006331891171768646,
+    -0.712419035328603,
+    1.2819279151724137
+   ],
+   "tail": [
+    0.003393591828715504,
+    -0.747383431699086,
+    1.2799567605342188
+   ],
+   "parent": "Hand.R"
+  },
+  "Index2.R": {
+   "head": [
+    0.003393591828715504,
+    -0.747383431699086,
+    1.2799567605342188
+   ],
+   "tail": [
+    0.004576334585192254,
+    -0.7626589245654093,
+    1.2794991160799123
+   ],
+   "parent": "Index1.R"
+  },
+  "Index3.R": {
+   "head": [
+    0.004576334585192254,
+    -0.7626589245654093,
+    1.2794991160799123
+   ],
+   "tail": [
+    0.005759652666648538,
+    -0.777934417698931,
+    1.279041471641275
+   ],
+   "parent": "Index2.R"
+  },
+  "Middle1.R": {
+   "head": [
+    -0.013502154636144154,
+    -0.7153820500000001,
+    1.2819279151724137
+   ],
+   "tail": [
+    -0.012860580026753695,
+    -0.7507231302849977,
+    1.2799748198876595
+   ],
+   "parent": "Hand.R"
+  },
+  "Middle2.R": {
+   "head": [
+    -0.012860580026753695,
+    -0.7507231302849977,
+    1.2799748198876595
+   ],
+   "tail": [
+    -0.012662552897122212,
+    -0.7663475516439116,
+    1.2795222982240833
+   ],
+   "parent": "Middle1.R"
+  },
+  "Middle3.R": {
+   "head": [
+    -0.012662552897122212,
+    -0.7663475516439116,
+    1.2795222982240833
+   ],
+   "tail": [
+    -0.012463840431168256,
+    -0.7819719728965481,
+    1.2790697765969137
+   ],
+   "parent": "Middle2.R"
+  },
+  "Ring1.R": {
+   "head": [
+    -0.02764429994594694,
+    -0.7123884228831898,
+    1.2819279151724137
+   ],
+   "tail": [
+    -0.02904563214378724,
+    -0.7457440030892448,
+    1.2800356663823114
+   ],
+   "parent": "Hand.R"
+  },
+  "Ring2.R": {
+   "head": [
+    -0.02904563214378724,
+    -0.7457440030892448,
+    1.2800356663823114
+   ],
+   "tail": [
+    -0.029797858781970766,
+    -0.7602010836858526,
+    1.2796188489293694
+   ],
+   "parent": "Ring1.R"
+  },
+  "Ring3.R": {
+   "head": [
+    -0.029797858781970766,
+    -0.7602010836858526,
+    1.2796188489293694
+   ],
+   "tail": [
+    -0.030549486516277348,
+    -0.7746581671344799,
+    1.2792020313799657
+   ],
+   "parent": "Ring2.R"
+  },
+  "Little1.R": {
+   "head": [
+    -0.04105921181731662,
+    -0.7058216023946297,
+    1.2819279151724137
+   ],
+   "tail": [
+    -0.04462641327578683,
+    -0.7355902906061739,
+    1.2801194656695873
+   ],
+   "parent": "Hand.R"
+  },
+  "Little2.R": {
+   "head": [
+    -0.04462641327578683,
+    -0.7355902906061739,
+    1.2801194656695873
+   ],
+   "tail": [
+    -0.04639650206457996,
+    -0.7477844790222069,
+    1.279758844472438
+   ],
+   "parent": "Little1.R"
+  },
+  "Little3.R": {
+   "head": [
+    -0.04639650206457996,
+    -0.7477844790222069,
+    1.279758844472438
+   ],
+   "tail": [
+    -0.048166188555393126,
+    -0.7599786700484333,
+    1.2793982231737233
+   ],
+   "parent": "Little2.R"
+  },
+  "Thumb1.R": {
+   "head": [
+    -0.008122408728551534,
+    -0.6677300500000001,
+    1.2781157551724138
+   ],
+   "tail": [
+    0.018949533895491522,
+    -0.694314697102546,
+    1.2720902806951562
+   ],
+   "parent": "Hand.R"
+  },
+  "Thumb2.R": {
+   "head": [
+    0.018949533895491522,
+    -0.694314697102546,
+    1.2720902806951562
+   ],
+   "tail": [
+    0.029007605125310875,
+    -0.7069733221492799,
+    1.2676306786769922
+   ],
+   "parent": "Thumb1.R"
+  },
+  "Thumb3.R": {
+   "head": [
+    0.029007605125310875,
+    -0.7069733221492799,
+    1.2676306786769922
+   ],
+   "tail": [
+    0.038636292235508844,
+    -0.7189399926274179,
+    1.2632984736142558
+   ],
+   "parent": "Thumb2.R"
+  }
+ },
+ "landmarks": {
+  "eye": [
+   0.07380319668563319,
+   0.048890123782183464,
+   1.4659799450012283
+  ],
+  "mouth": [
+   0.0909296800882434,
+   0.0,
+   1.4041576356606162
+  ],
+  "nose": [
+   0.10919128264166492,
+   0.0,
+   1.4321210673390958
+  ],
+  "chin": [
+   0.06628351366266341,
+   0.0,
+   1.3669829748992957
+  ],
+  "head_center": [
+   -0.04197053305359857,
+   0.0,
+   1.5335090398288145
+  ]
+ },
+ "oral": {
+  "drawn": 1,
+  "tone": "葡萄色"
+ },
+ "roles": {
+  "Skin.Body": "skin",
+  "Skin.Head": "skin",
+  "Oral.Inner": "oral",
+  "Socket.Lid": "socket",
+  "Mouth.Tongue": "tongue",
+  "Sclera": "sclera",
+  "Iris": "iris",
+  "Cornea": "cornea",
+  "LidShade": "lid_shade",
+  "Teeth.Upper": "teeth",
+  "Teeth.Lower": "teeth",
+  "Lash.Drawn": "lash",
+  "Lash.Drawn.Low": "lash",
+  "Lash.Drawn.Fold": "line",
+  "Brow.Drawn": "brow",
+  "Mouth.Line.Drawn": "line",
+  "Skin.Blush": "skin_plain",
+  "Nose.Light": "glint",
+  "Lip.Light": "glint",
+  "Skin.Shade": "skin_plain",
+  "Jaw.Line": "line",
+  "Nose.Line": "line",
+  "Body_ToeNails": "nail"
+ },
+ "look": {
+  "In": 19.1,
+  "Out": 15.2,
+  "Up": 9.2,
+  "Down": 9.2
+ },
+ "face_look": {
+  "nose_drawn": true,
+  "eye_frame": {
+   "lo": [
+    -0.05685971792716837,
+    -0.007076540617189218
+   ],
+   "hi": [
+    0.0892452604454217,
+    -0.0004307849709893246
+   ]
+  },
+  "mouth_drawn": true,
+  "color": {
+   "iris_image": true,
+   "socket": "#f3eef2"
+  }
+ },
+ "mouth_line": {
+  "重ねた口の形とのずれ mm": [
+   1.79,
+   0.6
+  ],
+  "肌に沈む量 mm": [
+   0.0,
+   0.0
+  ]
+ },
+ "store": "lida_face",
+ "face_shade": {
+  "mouth": 0.95,
+  "mouth_r": [
+   0.06,
+   0.15
+  ],
+  "soft_mouth": 0.04,
+  "post_mouth": 0.4,
+  "ahead": 1.2,
+  "chin": 0.7,
+  "chin_x": [
+   1.0,
+   0.45
+  ]
+ },
+ "face_light": {
+  "down": 26.0
+ }
+}

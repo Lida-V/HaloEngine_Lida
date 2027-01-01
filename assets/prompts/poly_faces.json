@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "poly_faces",
+  "title": "面操作・faces.json（D05/D16/D18）叩き台生成",
+  "category": "面操作・faces.json",
+  "why_not_full_auto": "どの部品のどの面に押し出し・内側作成・角落としを行うか、左右対称にするか、どの材質を当てるかは造形意図そのものであり、自動適用はUV・表情・骨重みの破綻を招くため。",
+  "cost_tradeoff": {
+    "enables": "D05/D16/D18 規約（near距離・対称・model_edits分離）を守った面操作ブリーフと faces.json 叩き台の即時生成",
+    "reduces": "未知キー・mirrorと全体操作の混用・near距離逸脱・部品破壊の手戻りコスト",
+    "increases": "保存→組直→GLB再読込でのUV/表情/骨重み確認と多方向目視コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.carry",
+    "cli": "python -m halo prompt render poly_faces --preset extrude_accent --vars '{\"target_name\":\"sample_char\"}' --emit-json faces_draft_json --check --out work/faces_draft.json",
+    "next_check": "halo.carry.instructions() + 保存→組直→GLB再読込・4方向/無地確認（D05）"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象キャラクター・小物・作品名"
+    },
+    "section": {
+      "type": "str",
+      "required": false,
+      "default": "edits",
+      "choices": ["edits", "model_edits"],
+      "description": "適用先区分（人物部品: edits / models/*.json追加部品: model_edits）"
+    },
+    "part": {
+      "type": "str",
+      "required": false,
+      "default": "Body_Top",
+      "description": "対象部品名（完全一致）"
+    },
+    "mirror": {
+      "type": "bool",
+      "required": false,
+      "default": true,
+      "description": "左右対称にも同じ操作を適用するか（全体操作時はfalse必須）"
+    },
+    "near": {
+      "type": "list",
+      "required": false,
+      "default": [0.08, 0.03, 1.45],
+      "description": "選択中心座標 [x, y, z] (m、面から5mm以内推奨)"
+    },
+    "radius": {
+      "type": "float",
+      "required": false,
+      "default": 0.012,
+      "min": 0.001,
+      "max": 0.5,
+      "description": "選択半径（m）"
+    },
+    "inset_w": {
+      "type": "float",
+      "required": false,
+      "default": 0.003,
+      "min": 0.0005,
+      "max": 0.1,
+      "description": "内側作成（inset）の幅（m）"
+    },
+    "extrude_d": {
+      "type": "float",
+      "required": false,
+      "default": 0.025,
+      "min": -0.2,
+      "max": 0.2,
+      "description": "押し出し（extrude）距離（m、負値で凹み）"
+    },
+    "extrude_scale": {
+      "type": "float",
+      "required": false,
+      "default": 0.45,
+      "min": 0.05,
+      "max": 2.0,
+      "description": "押し出し先の縮尺倍率"
+    },
+    "extrude_steps": {
+      "type": "int",
+      "required": false,
+      "default": 3,
+      "min": 1,
+      "max": 12,
+      "description": "押し出しの分割段数"
+    },
+    "mat_name": {
+      "type": "str",
+      "required": false,
+      "default": "飾り",
+      "description": "追加材質名"
+    },
+    "mat_color": {
+      "type": "str",
+      "required": false,
+      "hex_color": true,
+      "default": "#e8dcc8",
+      "description": "追加材質の色（#RRGGBB）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "extrude_accent": {
+      "label": "部品の部分押し出し（左右対称）",
+      "defaults": {
+        "section": "edits",
+        "part": "Body_Top",
+        "mirror": true,
+        "near": [0.08, 0.03, 1.45],
+        "radius": 0.012,
+        "inset_w": 0.003,
+        "extrude_d": 0.025,
+        "extrude_scale": 0.45,
+        "extrude_steps": 3,
+        "mat_name": "飾り",
+        "mat_color": "#e8dcc8"
+      },
+      "overrides": {}
+    },
+    "hem_band": {
+      "label": "裾・帯の張り出し（非対称）",
+      "defaults": {
+        "section": "edits",
+        "part": "Halo_Skirt",
+        "mirror": false,
+        "near": [0.12, 0.0, 0.65],
+        "radius": 0.035,
+        "inset_w": 0.004,
+        "extrude_d": 0.012,
+        "extrude_scale": 0.92,
+        "extrude_steps": 2,
+        "mat_name": "帯縁",
+        "mat_color": "#b8c6df"
+      },
+      "overrides": {}
+    },
+    "prop_model_edit": {
+      "label": "追加部品（model_edits）",
+      "defaults": {
+        "section": "model_edits",
+        "part": "Prop_Main",
+        "mirror": false,
+        "near": [0.0, 0.0, 0.25],
+        "radius": 0.04,
+        "inset_w": 0.005,
+        "extrude_d": 0.04,
+        "extrude_scale": 0.75,
+        "extrude_steps": 3,
+        "mat_name": "金具",
+        "mat_color": "#d4af37"
+      },
+      "overrides": {}
+    },
+    "inset_panel": {
+      "label": "凹み・パネル分割（負方向）",
+      "defaults": {
+        "section": "edits",
+        "part": "Body_Armor",
+        "mirror": true,
+        "near": [0.1, 0.05, 1.15],
+        "radius": 0.025,
+        "inset_w": 0.004,
+        "extrude_d": -0.008,
+        "extrude_scale": 0.85,
+        "extrude_steps": 2,
+        "mat_name": "溝",
+        "mat_color": "#454c5e"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "faces_brief": "【面操作ブリーフ（D05/D16/D18・faces.json）】\n- 対象: {target_name}（区分={section} / 部品={part} / mirror={mirror}）\n- 選択: near={near_json} / r={radius}m\n- 操作: inset(w={inset_w}m) → extrude(d={extrude_d}m, scale={extrude_scale}, steps={extrude_steps}) / 材質={mat_name} ({mat_color})\n- D05注意点:\n  - 人物部品で near（r なし）を使うときは面の上から 5mm 以内を指定する\n  - fill / extend で開いた縁が 2本以上あるときは場所指定が必須\n  - loop_cut の t は along の向き（無ければ下から上）基準\n  - solidify 等の部品全体操作では mirror を必ず外す\n  - 口の輪郭線（Mouth.ProfileInk）など意図した重ね三角は統合しない{extra_notes_lead}",
+    "faces_draft_json": "{{\n  {section_json}: [\n    {{\n      \"part\": {part_json},\n      \"mirror\": {mirror_json},\n      \"materials\": {{\n        {mat_name_json}: {{\n          \"color\": {mat_color_json}\n        }}\n      }},\n      \"steps\": [\n        [\"inset\", {{\"sel\": {{\"near\": {near_json}, \"r\": {radius}}}, \"w\": {inset_w}}}],\n        [\"extrude\", {{\"d\": {extrude_d}, \"scale\": {extrude_scale}, \"steps\": {extrude_steps}, \"name\": {mat_name_json}, \"mat\": {mat_name_json}}}]\n      ]\n    }}\n  ]\n}}"
+  }
+}

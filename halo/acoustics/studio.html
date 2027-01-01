@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sound Studio | Halo</title>
+<style>
+:root{
+  --void:#090A0D;--bg:#0E1015;--surface:#151821;--raised:#1C202B;--hover:#262C3B;
+  --border:#2A2F3D;--border-hi:#3E465B;--gold:#E2B86B;--gold-hi:#F2CE88;--gold-deep:#8F7035;--gold-tint:#252016;
+  --crys:#8FB8F8;--crys-hi:#C6DCFF;--crys-deep:#3A5480;--crys-tint:#141D2E;
+  --ink:#EDF0F5;--dim:#969EAD;--muted:#626A7A;--on-gold:#0D0E12;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --chamfer:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);font:13.5px/1.6 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;
+  background:radial-gradient(900px 340px at 85% -80px,rgba(143,184,248,.10),transparent 65%),
+             radial-gradient(700px 260px at 18% -60px,rgba(226,184,107,.08),transparent 65%),
+             radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,
+             var(--bg);
+}
+main{max-width:1320px;margin:auto;padding:0 24px 32px}
+header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{
+  background:linear-gradient(90deg,#151821,#191E2B 65%,#161A26);
+  border-bottom:1px solid var(--border);padding:12px 24px;margin:0 -24px 16px;position:relative;
+}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:440px;height:2px;background:linear-gradient(90deg,var(--gold),var(--crys) 42%,transparent)}
+.brand{display:inline-flex;align-items:center;gap:9px}
+.halo-mark{display:block;flex:0 0 auto}
+header b{color:var(--gold);letter-spacing:.15em;font-size:13px}
+header .sep{color:var(--crys);font-size:10px}
+h1{font-size:14px;letter-spacing:.14em;margin:0;color:var(--ink);font-weight:700}
+h2{font-size:11.5px;letter-spacing:.12em;color:var(--gold);margin:0 0 12px;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+h2::before{content:"◆";color:var(--crys);font-size:9px}
+small,label,#name{color:var(--dim)}
+#name{background:var(--void);border:1px solid var(--crys-deep);border-radius:3px;padding:2px 10px;font:12px/1.5 var(--mono);color:var(--crys-hi)}
+.push{margin-left:auto}
+button,input,select,textarea,.file{font:inherit;color:var(--ink);background:var(--void);border:1px solid var(--border);border-radius:3px;padding:6px 10px;min-width:0}
+button,.file{
+  cursor:pointer;background:linear-gradient(180deg,#242937,#191D27);border:1px solid var(--border-hi);
+  clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+  transition:filter .15s,border-color .15s;
+}
+button:hover,.file:hover{filter:brightness(1.18);border-color:var(--crys)}
+button.accent{background:linear-gradient(180deg,#EBC67D,#C79B4D);border-color:#F2CE88;color:var(--on-gold);font-weight:700}
+button.accent:hover{filter:brightness(1.09)}
+button.langbtn{border-color:var(--crys-deep);color:var(--crys-hi);font-size:11.5px;padding:5px 10px}
+button:disabled{opacity:.38;cursor:default}
+input,select,textarea{width:100%;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--crys)}
+input[type=range]{padding:0;accent-color:var(--gold)}
+input[type=file]{display:none}
+section,details{
+  background:linear-gradient(180deg,#181C26,#141720);
+  border:1px solid var(--border);border-top:1px solid var(--border-hi);
+  padding:15px 18px;margin-bottom:14px;position:relative;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+}
+.columns{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+summary{cursor:pointer;font-weight:600;color:var(--gold);letter-spacing:.05em}
+details[open] summary{margin-bottom:12px}
+#tracks{max-height:310px;overflow:auto;padding-right:2px}
+.track{
+  display:grid;grid-template-columns:76px 96px 1fr;align-items:center;gap:8px;width:100%;
+  padding:6px 9px;margin:4px 0;text-align:left;background:var(--void);clip-path:none;
+  border:1px solid var(--border);border-left:2px solid var(--crys-deep);border-radius:2px;font-variant-numeric:tabular-nums
+}
+.track span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px}
+.track span:first-child{font-family:var(--mono);color:var(--crys-hi)}
+.track.active{background:var(--gold-tint);border-color:var(--gold-deep);border-left:3px solid var(--gold);color:var(--gold-hi)}
+.lane{position:relative;background:repeating-linear-gradient(90deg,#1F2431 0px,#1F2431 1px,transparent 1px,transparent 10%);height:16px;border-radius:2px}
+.lane i{background:linear-gradient(90deg,var(--crys),var(--crys-hi));height:10px;position:absolute;top:3px;min-width:6px;border-radius:1px;box-shadow:0 0 8px rgba(143,184,248,.35)}
+.active i{background:linear-gradient(90deg,var(--gold-deep),var(--gold-hi));box-shadow:0 0 10px rgba(226,184,107,.45)}
+#status{display:block;color:var(--crys-hi);font-size:12.5px;min-height:24px;margin-bottom:10px;padding:5px 12px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--gold)}
+#seek{width:95px;font-family:var(--mono);color:var(--gold-hi)}
+audio{height:34px;max-width:100%;color-scheme:dark}
+video{display:block;max-height:240px;width:100%;background:var(--void);border:1px solid var(--border-hi);margin:10px 0}
+video[hidden]{display:none}
+#map{width:100%;background:var(--void);border:1px solid var(--border-hi);cursor:crosshair;margin:10px 0}
+#mixer{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+#mixer label{
+  background:linear-gradient(180deg,#0E1117,#090A0D);border:1px solid var(--border);border-top:2px solid var(--crys-deep);
+  padding:10px 8px;font-size:11.5px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center
+}
+#mixer label::before{
+  content:"";display:block;width:6px;height:44px;border-radius:2px;
+  background:linear-gradient(0deg,var(--gold) 0%,var(--gold-hi) 42%,var(--crys) 72%,rgba(42,47,61,.5) 72%);
+  border:1px solid var(--border-hi);
+}
+#mixer input{font-family:var(--mono);text-align:center;color:var(--gold-hi);padding:4px}
+#tones .fields{grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--border);border-left:3px solid var(--gold-deep);padding:10px 12px;margin:10px 0}
+#tones{margin-top:12px}
+@media(max-width:850px){#tones .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}#mixer{grid-template-columns:repeat(3,1fr)}main{padding:0 12px 16px}header{margin:0 -12px 14px;padding:10px 12px}}
+</style>
+<main>
+<header><div class="brand"><svg class="halo-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E2B86B" stroke-width="1.35"/><circle cx="12" cy="12" r="6.2" stroke="#8F7035" stroke-width="0.9" stroke-dasharray="2.2 1.8"/><path d="M12 7.2L13.1 10.9L16.8 12L13.1 13.1L12 16.8L10.9 13.1L7.2 12L10.9 10.9Z" fill="#C6DCFF"/><circle cx="12" cy="12" r="1.25" fill="#EDF0F5"/></svg><b>HALO</b><span class="sep">◆</span><h1>SOUND STUDIO</h1></div><span id="name"></span><button id="lang" class="langbtn push" type="button">EN / JA</button><button id="auto">自動設定を補う</button><button id="save" class="accent">作品に保存</button></header>
+<output id="status" role="status"></output>
+<section><nav><label><span id="lbl-seek">開始秒</span> <input id="seek" type="number" min="0" step=".01" value="0"></label><button id="listen" class="accent">▶ 予約音を試聴</button><audio id="audio" controls></audio><label class="file push"><span id="lbl-film">映像を選択</span><input id="film" type="file" accept="video/*"></label></nav>
+<video id="video" hidden muted playsinline></video>
+<nav id="syncbar" hidden><button id="toggle">一時停止・再開</button><button id="rewind">1秒戻る</button>
+<small id="sync" aria-live="off">映像を準備中</small></nav>
+<small id="hint-preview">開始位置から12秒間に始まる予約音を固定の耳で試聴。映像は端末内で同期再生します。</small></section>
+<div class="columns"><div><section><nav><h2 id="h-timeline">タイムライン</h2><button id="add" class="push">＋ 発音</button><button id="copy">複製</button><button id="remove">削除</button></nav>
+<small id="scale"></small><div id="tracks"></div></section>
+<section><h2><span id="h-map">音源位置</span>　<small id="h-map-sub">XY平面・1目盛り 1 m</small></h2><canvas id="map" width="600" height="240"></canvas>
+<small id="hint-map">クリックで位置を変更。白い点は試聴時の耳（0, −2, 1.5 m）</small></section></div>
+<div><section><h2 id="h-editor">発音の設定</h2><div id="editor" class="fields"></div></section>
+<details open><summary id="sum-lib">材質ライブラリ</summary><div class="fields" id="library"></div>
+<nav><button id="export">書き出し</button><label class="file"><span id="lbl-import">読み込み</span><input id="import" type="file" accept=".json"></label></nav></details>
+<details><summary id="sum-astra">Astra　候補の比較と追加依頼</summary>
+<div id="candidates" class="line"></div><label><span id="lbl-prompt">効果音の説明</span><textarea id="prompt" rows="2"></textarea></label>
+<nav><label><span id="lbl-seconds">長さ（秒）</span><input id="seconds" type="number" min=".1" max="180" value="1" step=".1"></label><button id="request">新しい依頼を追加</button></nav>
+<small id="hint-astra">保存後に --requests で未登録分を確認し、--import-wav で取り込みます。生成済みの候補は保持します。</small></details></div></div>
+<section><h2 id="h-mixer">ミキサー</h2><div id="mixer"></div><h2 id="h-fx">単発音の処理と空間</h2><div id="fx" class="fields"></div></section>
+</main>
+<script>
+const S=@STATE@, D=S.design, $=id=>document.getElementById(id);
+const urlLang=new URLSearchParams(location.search).get("lang");
+let LANG=(urlLang==="en"||urlLang==="ja")?urlLang:((navigator.language||"ja").toLowerCase().startsWith("ja")?"ja":"en");
+const T=(ja,en)=>LANG==="en"?en:ja;
+let selected=0,bus="physics",url,videoURL,origin=0;
+const msg=s=>$("status").textContent=s;
+const make=(tag,text)=>{let e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+const NAMES={
+ ja:{hit:"打撃",step:"足音",land:"着地",slide:"摩擦",roll:"転がり",cloth:"衣擦れ",gear:"金具",splash:"水音",blast:"爆発",debris:"破片",clip:"録音"},
+ en:{hit:"Hit",step:"Step",land:"Land",slide:"Slide",roll:"Roll",cloth:"Cloth",gear:"Gear",splash:"Splash",blast:"Blast",debris:"Debris",clip:"Clip"}
+};
+const LABELS={
+ ja:{master:"全体",physics:"物理",actor:"人物",environment:"環境",game:"ゲーム",effects:"効果音",bgm:"BGM"},
+ en:{master:"Master",physics:"Physics",actor:"Actor",environment:"Environment",game:"Game",effects:"Effects",bgm:"BGM"}
+};
+const applyStaticText=()=>{
+ document.documentElement.lang=LANG;
+ $("lang").textContent=LANG==="en"?"JA / EN":"EN / JA";
+ $("auto").textContent=T("自動設定を補う","Fill Auto Defaults");
+ $("save").textContent=T("作品に保存","Save to Project");
+ $("lbl-seek").textContent=T("開始秒","Start (s)");
+ $("listen").textContent=T("▶ 予約音を試聴","▶ Preview Events");
+ $("lbl-film").textContent=T("映像を選択","Select Video");
+ $("toggle").textContent=T("一時停止・再開","Pause / Resume");
+ $("rewind").textContent=T("1秒戻る","Back 1s");
+ $("hint-preview").textContent=T("開始位置から12秒間に始まる予約音を固定の耳で試聴。映像は端末内で同期再生します。","Previews scheduled events within 12s from start using a fixed listener. Video syncs locally.");
+ $("h-timeline").textContent=T("タイムライン","TIMELINE");
+ $("add").textContent=T("＋ 発音","＋ Event");
+ $("copy").textContent=T("複製","Duplicate");
+ $("remove").textContent=T("削除","Delete");
+ $("h-map").textContent=T("音源位置","SOURCE POSITION");
+ $("h-map-sub").textContent=T("XY平面・1目盛り 1 m","XY plane · 1 grid = 1 m");
+ $("hint-map").textContent=T("クリックで位置を変更。白い点は試聴時の耳（0, −2, 1.5 m）","Click to move source. White diamond is listener (0, −2, 1.5 m).");
+ $("h-editor").textContent=T("発音の設定","EVENT INSPECTOR");
+ $("sum-lib").textContent=T("材質ライブラリ","Material Library");
+ $("export").textContent=T("書き出し","Export");
+ $("lbl-import").textContent=T("読み込み","Import");
+ $("sum-astra").textContent=T("Astra　候補の比較と追加依頼","Astra  Candidate Comparison & Requests");
+ $("lbl-prompt").textContent=T("効果音の説明","SFX Prompt");
+ $("lbl-seconds").textContent=T("長さ（秒）","Duration (s)");
+ $("request").textContent=T("新しい依頼を追加","Add Request");
+ $("hint-astra").textContent=T("保存後に --requests で未登録分を確認し、--import-wav で取り込みます。生成済みの候補は保持します。","After saving, run --requests to list pending prompts and --import-wav to import.");
+ $("h-mixer").textContent=T("ミキサー","MIXER");
+ $("h-fx").textContent=T("単発音の処理と空間","PROCESSING & SPACE");
+};
+$("name").textContent=S.project;
+msg(S.exists?T("作品の設計を読み込みました","Loaded project sound design"):T("初期案を表示中。保存するまで作品は変わりません","Showing initial suggestion. Project unchanged until saved."));
+for(let k of ["mix","space","resonators","processors","clips"])D[k]??={};
+D.events??=[];
+let edits=0;
+function changed(){edits++;msg(T("未保存の変更があります","Unsaved changes"))}
+function field(box,title,value,fn,options=null,min=-1000,max=1000,step="any"){
+ const label=make("label",title),input=make(options?"select":"input");
+ if(options){for(let [key,text] of Object.entries(options)){let o=make("option",text);o.value=key;input.append(o)}}
+ else Object.assign(input,{type:"number",min,max,step});
+ input.value=value;input.onchange=()=>{if(!input.reportValidity()){input.value=value;return}
+ fn(options?input.value:input.value===""?null:+input.value);changed();draw()};
+ label.append(input);$(box).append(label);
+}
+const H=S.hearing;
+function hearing(){if(!D.hearing||typeof D.hearing==="string")D.hearing=structuredClone(H.now||{});return D.hearing}
+function drawHearing(){
+ const h=D.hearing?(typeof D.hearing==="string"?H.now:D.hearing):null;
+ $("hear").replaceChildren();$("tones").replaceChildren();
+ const alias=h&&h.place&&!H.places.includes(h.place)?[h.place]:[];
+ field("hear","場所",h?h.place||"響きなし":"",v=>{if(v)hearing().place=v;else delete D.hearing},{"":"使わない（従来）",...choices([...H.places,...alias])});
+ $("space").disabled=$("tone").disabled=!h;if(!h)return;
+ const words={"リアル":0,"写実":0,"自然":.2,"標準":.35,"ゲーム":.6,"アニメ":.8,"演出":.8,"誇張":1};
+ const set=(k,none)=>v=>{if(v===null||v===none)delete hearing()[k];else hearing()[k]=v};
+ field("hear","強さ（0 リアル〜1 誇張）",typeof h.style==="string"?words[h.style]??.35:h.style??.35,set("style"),null,0,1);
+ field("hear","響きの量",h.reverb??1,set("reverb",1),null,0,4);
+ field("hear","響きの長さ",h.decay??1,set("decay",1),null,.1,4);
+ if(h.place==="シミュレーション"){
+ field("hear","寄せる場所",h.toward?.place||"",v=>{if(v)hearing().toward={amount:.4,...h.toward,place:v};else delete hearing().toward},{"":"寄せない",...choices(H.places.filter(p=>!["シミュレーション","響きなし"].includes(p)))});
+ if(h.toward)field("hear","寄せる割合",h.toward.amount??.5,v=>hearing().toward.amount=v??0,null,0,1)}
+ for(let key of Object.keys(h.adjust||{})){
+ let box=make("div"),raw=h.adjust[key],v=typeof raw==="string"?{use:raw}:raw;box.className="fields";$("tones").append(box);
+ const base=H.tones[v.use||"そのまま"]||{},put=(k)=>x=>{let r=hearing().adjust[key]=typeof raw==="string"?{use:raw}:raw;if(x===null)delete r[k];else r[k]=x};
+ const known=[...H.targets,...Object.keys(D.clips).map(c=>"clip:"+c)];
+ const local=(t,val,fn,o,a,b)=>{field("hear",t,val,fn,o,a,b);box.append($("hear").lastChild)};
+ local("対象",key,x=>{let a=hearing().adjust;if(x===""){delete a[key]}else if(!(x in a)){a[x]=a[key];delete a[key]}},{"":"調整をやめる",...choices(known.includes(key)?known:[key,...known])});
+ local("型",v.use||"そのまま",x=>hearing().adjust[key]=x,choices(Object.keys(H.tones)));
+ for(let [k,t] of [["distance","距離の効き"],["walls","壁の効き"],["air","遠さのこもり"],["early","はね返り"],["reverb","響き"]])local(t,v[k]??v.sim??base[k]??base.sim??1,put(k),null,0,2);
+ local("音量 dB",v.gain??0,put("gain"),null,-40,24);local("最小の音量 dB（空欄なし）",v.keep??base.keep??"",put("keep"),null,-60,6);
+ local("正面へ寄せる",v.center??base.center??0,put("center"),null,0,1);
+ }
+}
+const choices=keys=>Object.fromEntries(keys.map(k=>[k,k]));
+function draw(){
+ applyStaticText();
+ const names=NAMES[LANG], labels=LABELS[LANG];
+ let events=D.events,e=events[selected],max=Math.max(5,...events.map(v=>Math.ceil(v.t+(v.duration||1))));
+ $("scale").textContent=T("0 – "+max+" 秒　/　"+events.length+" 音","0 – "+max+" s  /  "+events.length+" events");$("tracks").replaceChildren();
+ let canvas=$("map"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,600,240);
+ ctx.fillStyle="#090A0D";ctx.fillRect(0,0,600,240);
+ ctx.strokeStyle="#161B26";ctx.lineWidth=1;
+ for(let x=0;x<600;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,240);ctx.stroke()}
+ for(let y=0;y<240;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(600,y);ctx.stroke()}
+ ctx.strokeStyle="#2A3242";ctx.beginPath();ctx.moveTo(300,0);ctx.lineTo(300,240);ctx.moveTo(0,180);ctx.lineTo(600,180);ctx.stroke();
+ ctx.font="10px Consolas,monospace";
+ for(let m=1;m<=6;m++){
+  ctx.strokeStyle=m%2?"rgba(143,112,53,0.34)":"rgba(143,184,248,0.26)";
+  ctx.beginPath();ctx.arc(300,180,m*30,0,Math.PI*2);ctx.stroke();
+  if(m<=5){ctx.fillStyle="rgba(150,158,173,0.75)";ctx.fillText(m+"m",304,180-m*30+11)}
+ }
+ ctx.fillStyle="rgba(198,220,255,0.65)";ctx.fillText("0° N",288,12);ctx.fillText("90° E",562,175);ctx.fillText("270° W",6,175);
+ if(e){const ep=e.pos||[0,0,0];ctx.setLineDash([4,4]);ctx.strokeStyle="rgba(226,184,107,0.65)";
+  ctx.beginPath();ctx.moveTo(300,180);ctx.lineTo(300+ep[0]*30,120-ep[1]*30);ctx.stroke();ctx.setLineDash([])}
+ function point(x,y,color,r,ring){
+  const px=300+x*30,py=120-y*30;
+  if(ring){ctx.strokeStyle=ring;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py,r+6,0,Math.PI*2);ctx.stroke()}
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(px,py-r);ctx.lineTo(px+r,py);ctx.lineTo(px,py+r);ctx.lineTo(px-r,py);ctx.closePath();ctx.fill();
+ }
+ point(0,-2,"#C6DCFF",5,"rgba(143,184,248,0.65)");
+ for(let [i,v] of Array.from(events.entries()).sort((a,b)=>a[1].t-b[1].t)){
+ let b=make("button"),lane=make("div"),bar=make("i");lane.className="lane";b.className="track"+(i===selected?" active":"");
+ bar.style.left=v.t/max*100+"%";bar.style.width=(v.duration||.2)/max*100+"%";lane.append(bar);
+ b.append(make("span",v.t.toFixed(2)+" s"),make("span",names[v.kind]||v.kind),lane);b.onclick=()=>{selected=i;draw()};$("tracks").append(b);
+ let p=v.pos||[0,0,0];point(p[0],p[1],i===selected?"#E2B86B":"#8FB8F8",i===selected?7:4.5,i===selected?"rgba(226,184,107,0.7)":null);
+ }
+ $("copy").disabled=$("remove").disabled=!e;
+ $("editor").replaceChildren();$("library").replaceChildren();
+ if(e){
+ const bind=(label,k,d,opts,min,max)=>field("editor",label,e[k]??d,v=>{
+ if(v===null||v===""){if(k!=="t")delete e[k]}else e[k]=v;
+ if(!e.clip || e.kind==="clip")delete e.blend
+ },opts,min,max);
+ bind(T("種類","Kind"),"kind",e.kind,{...names,[e.kind]:names[e.kind]||e.kind});
+ bind(T("開始秒","Start (s)"),"t",0,null,0,86400);bind(T("音量","Gain"),"gain",1,null,0,4);
+ bind(T("先頭カット秒","Trim In (s)"),"in","",null,0,180);bind(T("長さ（秒）","Duration (s)"),"duration","",null,.01,180);
+ bind(T("材質","Material"),"material","metal",choices([...S.presets,...Object.keys(D.resonators),...Object.keys(D.materials||{}),...(D.measured||[]),...Object.keys(D.elastic||{})]));
+ for(let [name,key,def] of [[T("位置","Pos"),"pos",[0,0,0]],[T("方向","Facing"),"facing",[0,1,0]],[T("打点","Local"),"local",[0,0,0]]])
+ for(let j=0;j<3;j++)field("editor",name+" "+"XYZ"[j],(e[key]||def)[j],v=>{e[key]??=def.slice();e[key][j]=v??0});
+ bind(T("範囲 m","Range m"),"range","",null,.01,10000);bind(T("指向性","Directivity"),"directivity",0,null,0,1);bind(T("寸法 m","Size m"),"size","",null,.001,1000);
+ bind(T("衝突速度","Speed"),"speed","",null,0,1000);bind(T("録音","Clip"),"clip","",{"":T("なし","None"),...choices(Object.keys(D.clips))});
+ bind(T("録音の割合","Clip Blend"),"blend","",null,0,1);
+ if(["step","land"].includes(e.kind)){
+ bind(T("地面","Ground"),"ground","stone",choices(["stone","grass","dirt","sand","snow"]));
+ bind(T("履物","Footwear"),"footwear",D.footwear||"shoe",choices(["bare","shoe","boot","heel"]));
+ bind(T("歩き方","Gait"),"gait",D.gait||"walk",choices(["walk","run","sneak"]))}
+ if(["gear","cloth"].includes(e.kind))bind(T("衣装","Fabric"),"fabric",D.fabric||"",{"":T("既定","Default"),...choices(["fabric","leather","chain","armor"])});
+ const r=D.resonators[e.material];
+ if(r){
+ for(let [k,n,def,opts] of [["base",T("基準材","Base"),"metal",S.presets],["shape",T("形状","Shape"),"rod",["rod","plate","pipe","vessel","assembly"]],["support",T("支持","Support"),"free",["free","floor","hand","fixed"]]])
+ field("library",n,r[k]||def,v=>r[k]=v,choices(opts));
+ field("library",T("硬度","Hardness"),r.hardness??.65,v=>r.hardness=v,null,0,1);
+ field("library",T("接触 ms","Contact ms"),r.contact_ms??.4,v=>r.contact_ms=v,null,.01,50);
+ for(let [key,label,keys] of [["elastic",T("振動解析","Elastic"),Object.keys(D.elastic||{})],["measured",T("実測校正","Measured"),D.measured||[]],["couple",T("伝達先","Coupled To"),Object.keys(D.resonators).filter(n=>n!==e.material)]]){
+ if(keys.length)field("library",label,r[key]||"",v=>{if(v)r[key]=v;else delete r[key]},{"":T("なし","None"),...choices(keys)})}
+ if(r.measured)field("library",T("校正比","Calib Blend"),r.blend??.5,v=>r.blend=v,null,0,1);
+ if(r.couple)field("library",T("伝達率","Transfer"),r.transfer??.25,v=>r.transfer=v,null,0,1);
+ }
+ let newR=make("button",T("材質を追加","Add Material"));newR.onclick=()=>{let key="body_"+Date.now();D.resonators[key]={base:S.presets.includes(e.material)?e.material:"metal"};e.material=key;changed();draw()};$("library").append(newR);
+ }
+ $("mixer").replaceChildren();for(let key of ["master",...S.buses])field("mixer",labels[key],D.mix[key]??1,v=>D.mix[key]=v,null,0,4);
+ $("fx").replaceChildren();field("fx",T("系統","Bus"),bus,v=>bus=v,Object.fromEntries(S.buses.map(k=>[k,labels[k]])));
+ for(let [key,title,d,min,max] of [["low_db",T("低域 dB","Low dB"),0,-18,18],["high_db",T("高域 dB","High dB"),0,-18,18],["threshold",T("圧縮しきい値","Threshold"),.25,.001,1],["ratio",T("圧縮比","Ratio"),1,1,20],["limit",T("上限","Limit"),1,.01,1]])
+ field("fx",title,D.processors[bus]?.[key]??d,v=>(D.processors[bus]??={})[key]=v,null,min,max);
+ field("fx",T("残響量","Reverb Wet"),D.space.wet||0,v=>D.space.wet=v,null,0,1);
+ field("fx",T("残響秒","Reverb Decay"),D.space.decay??.65,v=>D.space.decay=v,null,.05,6);
+ field("fx",T("流量変化","Flow Accent"),D.flow_accent??0,v=>D.flow_accent=v,null,0,4);
+ field("fx",T("VFX連動","VFX Link"),D.vfx_audio?"on":"off",v=>D.vfx_audio=v==="on",{on:T("有効","On"),off:T("無効","Off")});
+ drawHearing();$("candidates").replaceChildren();
+ for(let [k,c] of Object.entries(D.clips)){
+ let b=make("button","▶ "+k),a=make("button",T("採用","Use"));b.disabled=!S.available.includes(k);a.disabled=b.disabled||!e;
+ b.onclick=()=>play({...D,events:[{kind:"clip",clip:k,t:0}]},0);
+ a.onclick=()=>{e.clip=k;if(e.kind!=="clip")e.blend=.5;else delete e.blend;changed();draw()};
+ $("candidates").append(b,a);
+ if(c.prompt){let again=make("button",T("再依頼の準備","Re-prompt"));again.onclick=()=>{$("prompt").value=c.prompt;$("seconds").value=c.seconds};$("candidates").append(again)}
+ }
+}
+$("lang").onclick=()=>{LANG=LANG==="en"?"ja":"en";draw();msg(T("表示言語を日本語に切り替えました","Switched display language to English"))};
+$("map").onclick=ev=>{let e=D.events[selected];if(!e)return;let b=$("map").getBoundingClientRect();e.pos=[+(ev.offsetX/b.width*20-10).toFixed(2),+(4-ev.offsetY/b.height*8).toFixed(2),e.pos?.[2]||0];changed();draw()};
+$("add").onclick=()=>{selected=D.events.push({kind:"hit",t:+$("seek").value,pos:[0,0,1]})-1;changed();draw()};
+$("copy").onclick=()=>{let e=structuredClone(D.events[selected]);e.t+=.5;selected=D.events.push(e)-1;changed();draw()};
+$("remove").onclick=()=>{D.events.splice(selected,1);selected=Math.max(0,selected-1);changed();draw()};
+$("auto").onclick=()=>{D.actor??=S.suggest.actor;D.environment??=S.suggest.environment;D.space.tracking??=true;
+ for(let k of ["gear","water_detail","bubble_energy","vfx_audio","flow_accent"])if(k in S.suggest)D[k]??=S.suggest[k];
+ for(let v of S.suggest.events)if(!D.events.some(e=>e.t===v.t&&e.kind===v.kind&&String(e.pos)===String(v.pos)))D.events.push(structuredClone(v));changed();draw()};
+$("request").onclick=()=>{let prompt=$("prompt").value.trim();if(!prompt)return msg(T("説明を入力してください","Please enter a prompt"));D.clips["cue_"+Date.now()]={prompt,seconds:+$("seconds").value,candidate:true};changed();draw()};
+$("export").onclick=()=>{let a=make("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D.resonators,null,2)]));a.download="resonators.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$("import").onchange=async ev=>{try{let r=JSON.parse(await ev.target.files[0].text());if(!r||Array.isArray(r)||typeof r!=="object"||Object.keys(r).some(k=>k in D.resonators))throw Error("名前の重複または形式を確認してください");D.resonators={...D.resonators,...r};changed();draw()}catch(err){msg(err.message)}};
+async function post(path,design,start){let r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Halo":S.token},body:JSON.stringify({design,start,revision:S.revision})});if(!r.ok)throw Error(await r.text());return r}
+$("save").onclick=async()=>{
+ const sent=edits;
+ $("save").disabled=true;
+ try{
+  const result=await (await post("/save",D,0)).json();
+  S.revision=result.revision;
+  msg(sent===edits?"sound.json を保存しました":"保存中に加えた変更が未保存です");
+ }catch(e){msg(e.message)}
+ finally{$("save").disabled=false}
+};
+const player=$("audio"),video=$("video");
+let frameId, lastSeek=0, drift=[], fixes=0;
+function selectVideo(file){
+ player.pause();video.pause();if(videoURL)URL.revokeObjectURL(videoURL);
+ video.src=videoURL=URL.createObjectURL(file);video.hidden=false;$("syncbar").hidden=false;
+ video.onloadedmetadata=()=>{$("sync").textContent=T("映像 "+video.duration.toFixed(2)+" 秒 ・ 音声の再生位置に追従","Video "+video.duration.toFixed(2)+" s · syncing to audio")};
+ video.onerror=()=>msg(T("映像形式を確認してください","Check video format"));
+}
+$("syncbar").style.display="none";
+video.onloadeddata=()=>{$("syncbar").style.display="flex"};
+$("film").onchange=ev=>{if(ev.target.files[0])selectVideo(ev.target.files[0])};
+if(S.film)fetch("/film",{method:"POST",headers:{"X-Halo":S.token}}).then(r=>{if(!r.ok)throw Error();return r.blob()})
+ .then(b=>{if(!videoURL)selectVideo(b)}).catch(()=>msg(T("同期用の映像を読み込めません","Could not load sync video")));
+$("toggle").onclick=()=>{if(!url)return; if(player.paused)player.play().catch(()=>msg(T("再生できません","Playback failed")));else player.pause()};
+$("rewind").onclick=()=>{if(url)player.currentTime=Math.max(0,player.currentTime-1)};
+function position(){
+ if(!videoURL||!Number.isFinite(video.duration))return;
+ video.currentTime=Math.min(video.duration,origin+player.currentTime);lastSeek=performance.now();
+}
+function report(){
+ if(!drift.length)return;
+ const a=drift.map(Math.abs).sort((x,y)=>x-y);
+ $("sync").textContent=T(
+  drift.length+" コマ　時刻差の中央値 "+a[Math.floor(a.length/2)].toFixed(1)+" ms　95%点 "+a[Math.floor((a.length-1)*.95)].toFixed(1)+" ms　最大 "+a[a.length-1].toFixed(1)+" ms　再同期 "+fixes+" 回",
+  drift.length+" frames  median "+a[Math.floor(a.length/2)].toFixed(1)+" ms  p95 "+a[Math.floor((a.length-1)*.95)].toFixed(1)+" ms  max "+a[a.length-1].toFixed(1)+" ms  resyncs "+fixes
+ );
+}
+function sample(now,frame){
+ if(player.paused||!videoURL)return;
+ if(!player.seeking&&!video.seeking&&frame.mediaTime<video.duration){
+   let gap=1000*(frame.mediaTime-origin-player.currentTime)-(frame.expectedDisplayTime-now)*player.playbackRate;
+   drift.push(gap);if(drift.length%6===0)report();
+   if(Math.abs(gap)>80&&now-lastSeek>300){fixes++;position()}
+ }
+ frameId=video.requestVideoFrameCallback(sample);
+}
+async function play(d,start){try{msg(T("合成中…","Synthesizing…"));player.pause();let r=await post("/listen",d,start);
+ if(url)URL.revokeObjectURL(url);origin=start;player.src=url=URL.createObjectURL(await r.blob());await player.play();msg(T("試聴用の合成が完了しました","Preview ready"))}catch(e){msg(e.message)}}
+player.onloadstart=()=>{drift=[];fixes=0};
+player.onseeking=()=>{video.pause();position()};
+player.onseeked=()=>{if(!player.paused&&videoURL)follow()};
+player.onratechange=()=>video.playbackRate=player.playbackRate;
+function follow(){
+ if(!videoURL||player.paused)return;
+ if(frameId)video.cancelVideoFrameCallback(frameId);
+ position();video.playbackRate=player.playbackRate;
+ if(origin+player.currentTime>=video.duration)return;
+ video.play().catch(e=>{if(e.name!=="AbortError")msg(T("映像を再生できません","Cannot play video"))});
+ if(video.requestVideoFrameCallback)frameId=video.requestVideoFrameCallback(sample);
+}
+player.onplaying=follow;
+player.onpause=player.onwaiting=()=>{video.pause();if(frameId)video.cancelVideoFrameCallback(frameId);report()};
+player.ontimeupdate=()=>{if(videoURL&&!video.requestVideoFrameCallback&&Math.abs(video.currentTime-origin-player.currentTime)>.08)position()};
+$("tone").onclick=()=>{let a=hearing().adjust??={},k=H.targets.find(t=>!(t in a));if(k){a[k]="はっきり";changed();draw()}};
+$("space").onclick=async()=>{try{hearing().place="シミュレーション";draw();msg("場面から響きを計算しています…");msg(await (await post("/space",D,0)).text())}catch(e){msg(e.message)}};
+$("listen").onclick=()=>play(D,+$("seek").value);draw()
+</script></html>

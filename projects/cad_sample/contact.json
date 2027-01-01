@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "stock",
+      "op": "box",
+      "size": [
+        36,
+        24,
+        8
+      ]
+    },
+    {
+      "id": "cutA",
+      "op": "box",
+      "size": [
+        3,
+        26,
+        6
+      ],
+      "at": [
+        9,
+        -1,
+        4
+      ]
+    },
+    {
+      "id": "cutB",
+      "op": "box",
+      "size": [
+        3,
+        26,
+        6
+      ],
+      "at": [
+        23,
+        -1,
+        4
+      ]
+    },
+    {
+      "id": "left",
+      "op": "difference",
+      "left": "stock",
+      "right": "cutA"
+    },
+    {
+      "id": "split",
+      "op": "difference",
+      "left": "left",
+      "right": "cutB"
+    },
+    {
+      "id": "gold",
+      "op": "paint",
+      "source": "split",
+      "axis": "z",
+      "end": "max",
+      "anchors": [
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          32,
+          3,
+          8
+        ]
+      ],
+      "color": "#efb445"
+    },
+    {
+      "id": "contact",
+      "op": "hole",
+      "source": "gold",
+      "center": [
+        4,
+        14
+      ],
+      "radius": 2.4
+    }
+  ],
+  "outputs": [
+    {
+      "id": "contact",
+      "color": "#406582"
+    }
+  ]
+}

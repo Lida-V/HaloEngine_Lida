@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "retopo_branch",
+  "title": "枝分かれリトポ（D06/D41）・手順JSON生成",
+  "category": "枝分かれリトポ",
+  "why_not_full_auto": "輪の位置・列数・光線の向き（外/内）・分岐の割り当ては関節ループと極（股1つに最低4つ）の配置設計そのものであり、自動決定だけでは関節潰れや隣接部位の誤捕捉を招くため。",
+  "cost_tradeoff": {
+    "enables": "D06/D41 規約（外/内視線・偶数cap・branches割り当て）に沿ったリトポ手順JSONと極確認ブリーフの即時生成",
+    "reduces": "隣接部位の誤捕捉・輪向き逆転・分岐未接続・cap奇数指定によるリトポ再実行コスト",
+    "increases": "実形状に合わせた輪座標調整と股・極の目視確認コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.retopo",
+    "cli": "python -m halo prompt render retopo_branch --preset two_way_fork --vars '{\"target_name\":\"body_hip\"}' --emit-json retopo_draft_json --check --out work/retopo_draft.json",
+    "next_check": "python -m halo.retopo work/retopo_draft.json（極の本数・場所・ずれ・裏返り/交差を確認）"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象部位・モデル名"
+    },
+    "source": {
+      "type": "str",
+      "required": false,
+      "default": "base:lida_base",
+      "description": "元の形（.glb / .npz / .json / base:素体名 / base:素体名/部品）"
+    },
+    "parent_tube": {
+      "type": "str",
+      "required": false,
+      "default": "腰",
+      "description": "分岐元の筒名"
+    },
+    "child_a": {
+      "type": "str",
+      "required": false,
+      "default": "左脚",
+      "description": "分岐先の筒名A"
+    },
+    "child_b": {
+      "type": "str",
+      "required": false,
+      "default": "右脚",
+      "description": "分岐先の筒名B"
+    },
+    "n_parent": {
+      "type": "int",
+      "required": false,
+      "default": 16,
+      "min": 4,
+      "max": 64,
+      "description": "親筒の一周列数（cap使用時は偶数）"
+    },
+    "n_child": {
+      "type": "int",
+      "required": false,
+      "default": 12,
+      "min": 4,
+      "max": 64,
+      "description": "子筒の一周列数（cap使用時は偶数）"
+    },
+    "rows": {
+      "type": "int",
+      "required": false,
+      "default": 4,
+      "min": 1,
+      "max": 24,
+      "description": "輪と輪の間の段数"
+    },
+    "look": {
+      "type": "str",
+      "required": false,
+      "default": "外",
+      "choices": ["外", "内"],
+      "description": "光線の向き（外: 外側から中心 / 内: 中心から外側・密集枝向け）"
+    },
+    "smooth_angle": {
+      "type": "int",
+      "required": false,
+      "default": 40,
+      "min": 10,
+      "max": 89,
+      "description": "陰影を分ける折れ角（度、指など細枝は70目安）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "two_way_fork": {
+      "label": "二股分岐（腰→左右脚・look=外）",
+      "defaults": {
+        "parent_tube": "腰",
+        "child_a": "左脚",
+        "child_b": "右脚",
+        "n_parent": 16,
+        "n_child": 12,
+        "rows": 4,
+        "look": "外",
+        "smooth_angle": 40
+      },
+      "overrides": {}
+    },
+    "finger_inside_look": {
+      "label": "密集枝（手・指・look=内）",
+      "defaults": {
+        "parent_tube": "手のひら",
+        "child_a": "人差し指",
+        "child_b": "中指",
+        "n_parent": 16,
+        "n_child": 8,
+        "rows": 4,
+        "look": "内",
+        "smooth_angle": 70
+      },
+      "overrides": {}
+    },
+    "sleeve_cuff_branch": {
+      "label": "衣装の分岐（胴→袖）",
+      "defaults": {
+        "source": "garment_top.glb",
+        "parent_tube": "胴",
+        "child_a": "左袖",
+        "child_b": "右袖",
+        "n_parent": 20,
+        "n_child": 12,
+        "rows": 4,
+        "look": "外",
+        "smooth_angle": 45
+      },
+      "overrides": {}
+    },
+    "single_prop_tube": {
+      "label": "小物・筒基調（細部調整用）",
+      "defaults": {
+        "source": "prop.glb",
+        "parent_tube": "本体",
+        "child_a": "枝A",
+        "child_b": "枝B",
+        "n_parent": 16,
+        "n_child": 10,
+        "rows": 4,
+        "look": "外",
+        "smooth_angle": 40
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "retopo_brief": "【枝分かれリトポ設計ブリーフ（D06/D41）】\n- 対象: {target_name}（source={source}）\n- 分岐: {parent_tube}（n={n_parent}） → [{child_a}, {child_b}]（各 n={n_child}） / rows={rows}\n- 走査設定: look={look} / view.smooth={smooth_angle}°\n- D41注意点:\n  - 指や隣接する脚など外から他部品を拾いやすい箇所は look=\"内\" を選ぶ\n  - 股（分岐）1つにつき極は最低4つ残るため、位置と本数を確認図で見る\n  - 端をふさぐ cap 指定時は n を偶数にする\n  - 出力JSONの輪座標（at/normal）は実形状の内側へ合わせてから実行する{extra_notes_lead}",
+    "retopo_draft_json": "{{\n  \"source\": {source_json},\n  \"tubes\": [\n    {{\n      \"name\": {parent_tube_json},\n      \"n\": {n_parent},\n      \"rows\": {rows},\n      \"look\": {look_json},\n      \"rings\": [\n        {{\"at\": [0.0, 0.0, 1.0], \"normal\": [0.0, 0.0, -1.0]}},\n        {{\"at\": [0.0, 0.0, 0.9], \"normal\": [0.0, 0.0, -1.0]}}\n      ]\n    }},\n    {{\n      \"name\": {child_a_json},\n      \"n\": {n_child},\n      \"rows\": {rows},\n      \"look\": {look_json},\n      \"rings\": [\n        {{\"at\": [0.0, 0.09, 0.8], \"normal\": [0.0, 0.0, -1.0]}},\n        {{\"at\": [0.0, 0.09, 0.55], \"normal\": [0.0, 0.0, -1.0]}}\n      ]\n    }},\n    {{\n      \"name\": {child_b_json},\n      \"n\": {n_child},\n      \"rows\": {rows},\n      \"look\": {look_json},\n      \"rings\": [\n        {{\"at\": [0.0, -0.09, 0.8], \"normal\": [0.0, 0.0, -1.0]}},\n        {{\"at\": [0.0, -0.09, 0.55], \"normal\": [0.0, 0.0, -1.0]}}\n      ]\n    }}\n  ],\n  \"branches\": [\n    {{\"from\": {parent_tube_json}, \"to\": [{child_a_json}, {child_b_json}]}}\n  ],\n  \"view\": {{\n    \"yaws\": [0, 60],\n    \"pitch\": 12,\n    \"smooth\": {smooth_angle}\n  }}\n}}"
+  }
+}

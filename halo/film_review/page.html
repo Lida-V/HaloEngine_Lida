@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歩行の試写と演出確認 ｜ LidaHaloEngine</title>
+<style>
+:root{--void:#090A0D;--bg:#0F1115;--surface:#161920;--raised:#1E222C;--border:#2A2F3B;--border-hi:#3D4454;--gold:#E2B86B;--gold-hi:#F2CE88;--gold-deep:#8F7035;--crystal:#8FB8F8;--crystal-hi:#C6DCFF;--ink:#EDF0F5;--dim:#969EAD;--muted:#626A7A;--on-gold:#0D0E12;--warn:#E59A54;--warn-bg:#231914;--warn-ink:#F5C591;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,rgba(143,184,248,.08) 1px,transparent 0),linear-gradient(180deg,#13161F 0%,var(--bg) 260px);background-size:22px 22px,100% 100%;color:var(--ink);margin:0;font:15px/1.75 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif}
+main,header .wrap,footer .wrap{width:min(94%,1040px);margin:auto}
+header{background:linear-gradient(180deg,#1B1F29 0%,var(--surface) 100%);border-bottom:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(198,220,255,.14);padding:16px 0;position:relative}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:240px;height:1px;background:linear-gradient(90deg,var(--gold),var(--crystal),transparent)}
+header .wrap,footer .wrap,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+header small{font-family:var(--mono);font-size:11.5px;color:var(--gold);letter-spacing:.12em}
+header .meta{font-family:var(--mono);font-size:12px;color:var(--crystal-hi);padding:4px 10px;background:var(--void);border:1px solid var(--border-hi)}
+h1{font-size:clamp(22px,3.2vw,30px);margin:0;color:var(--ink);letter-spacing:.01em}
+h2{margin:0;font-size:19px;color:var(--ink);display:flex;align-items:center;gap:8px}
+h2::before{content:"◆";color:var(--crystal);font-size:11px}
+h3{margin:22px 0 6px;font-size:15.5px;color:var(--gold-hi)}
+p{margin:8px 0 14px;color:var(--dim)}
+small{font-size:13px;color:var(--muted)}
+section{padding:22px 24px;margin:20px 0;background:var(--surface);border:1px solid var(--border);border-top-color:var(--border-hi);box-shadow:inset 0 1px 0 rgba(198,220,255,.1)}
+b,a{color:var(--crystal-hi)}
+a{text-decoration:none;border-bottom:1px solid rgba(143,184,248,.3)}
+a:hover{color:var(--gold-hi);border-bottom-color:var(--gold)}
+.line>span{font-family:var(--mono);font-size:13px;color:var(--warn-ink);background:var(--warn-bg);border:1px solid rgba(229,154,84,.35);border-left:3px solid var(--warn);padding:3px 10px}
+img,video{width:100%;display:block;margin:12px auto;background:var(--void);border:1px solid var(--border)}
+video{max-height:56vh}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--void);border:1px solid var(--border-hi);border-radius:3px;padding:7px 12px;max-width:100%}
+select:focus,input:focus,textarea:focus{outline:1px solid var(--crystal);border-color:var(--crystal)}
+button,select,summary{cursor:pointer}
+button{background:linear-gradient(180deg,#242937 0%,#191D26 100%);color:var(--ink);padding:8px 16px;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);box-shadow:inset 0 1px 0 rgba(198,220,255,.14)}
+button:hover{border-color:var(--crystal);color:#fff}
+button[aria-pressed=true],button#save{background:linear-gradient(180deg,#EBC67D 0%,#C89B4D 100%);border-color:var(--gold-hi);color:var(--on-gold);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,245,220,.45)}
+button[aria-pressed=true]:hover,button#save:hover{background:linear-gradient(180deg,#F6D89B 0%,#D9AC5B 100%);color:#090A0D}
+button[aria-pressed=false]{background:var(--raised);color:var(--dim);border-color:var(--border-hi)}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+summary{font-weight:600;color:var(--crystal-hi)}
+details{border-top:1px solid var(--border);padding:12px 0}
+label{display:block;margin:14px 0;color:var(--dim);font-size:14px}
+textarea{width:100%;display:block;margin-top:6px}
+table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(9,10,13,.4);border:1px solid var(--border)}
+td,th{padding:9px 10px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:600;background:rgba(9,10,13,.55)}
+.scroll{overflow-x:auto}
+.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.data div{background:var(--void);border:1px solid var(--border);border-top-color:var(--border-hi);padding:10px 14px;font-size:13px;color:var(--dim)}
+.data b{display:block;font-family:var(--mono);font-size:25px;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+footer{position:sticky;bottom:0;background:rgba(15,17,21,.92);border-top:1px solid var(--border-hi);padding:12px 0;backdrop-filter:blur(10px)}
+footer strong{color:var(--crystal-hi);font-family:var(--mono);font-size:13.5px}
+@media(max-width:600px){section{padding:14px}body{font-size:14px}button{padding:7px 12px}}
+</style></head><body>
+<header><div class="wrap"><div><div class="brand-row"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E2B86B" stroke-width="1.35"/><circle cx="12" cy="12" r="6.2" stroke="#8F7035" stroke-width="0.9" stroke-dasharray="2.2 1.8"/><path d="M12 7.2L13.1 10.9L16.8 12L13.1 13.1L12 16.8L10.9 13.1L7.2 12L10.9 10.9Z" fill="#B8D0F5"/><circle cx="12" cy="12" r="1.25" fill="#EDF0F5"/></svg><small>LIDA HALO ENGINE　/　FILM REVIEW</small></div><h1>歩行の試写と演出確認</h1></div><span class="meta">@@frames@@ コマ　@@fps@@ fps　@@dimensions@@</span></div></header>
+<main><section>
+<div class="line"><h2>01　方向性</h2><div><button id="a" aria-pressed="false">A　入力</button> <button id="b" aria-pressed="true">B　候補</button></div></div>
+<p>歩幅や重心の移動、髪と羽のシルエットを見比べます。切り替えると同じ時刻から再生します。</p>
+<video id="clip" controls loop playsinline muted preload="auto" src="after.mp4"></video>
+<details><summary>3コマを上下に並べる</summary><img src="walk.png" alt="上は入力、下は候補"></details>
+<label>方向性　<select id="direction"><option value="wait">未確認</option><option value="keep">この方向で進める</option><option value="revise">方向性を見直す</option></select></label>
+</section><section><div class="line"><h2>02　中間確認</h2><span>技術判定　@@tech@@　／　延べ @@before@@ → @@remaining@@ 件</span></div>
+<p>@@advice@@</p>
+<div class="data"><div>1画素以上<b>@@seen@@</b></div><div>1画素未満<b>@@small@@</b></div><div>標本で見えず<b>@@unseen@@</b></div><div>判定保留<b>@@unclear@@</b></div></div>
+<small>本編で異常面が占める推定面積。画素内の16点と256点で判定が変わる面は保留します。輪郭線・影・半透明の影響は含みません。見えない面も残件に含みます。</small>
+<p>曲線検査の未確定は部品間で @@pairs@@ 組（@@change_text@@）、部品内で @@self_pairs@@ 組（@@self_text@@）。交差には意図的な重なりも含まれます。</p>
+<h3>同じ位置から約8倍に寄る</h3><small>左はカラー、右は無地。寄りの図では該当面が中央にあります。</small>
+@@panels@@
+<h3>次の修正範囲</h3><p>保護した部品は次の補正対象から外します。再探索は中間確認で許可したときに限り、既存の検査条件で行います。</p>
+<label>中間確認　<select id="middle"><option value="wait">未確認</option><option value="iterate">指定範囲で再探索</option><option value="finish">この版を最終確認へ</option><option value="revise">方針を修正する</option></select></label>
+<div class="scroll"><table><thead><tr><th>部品</th><th>延べ件数</th><th>自動判定</th><th>指示</th></tr></thead><tbody>@@rows@@</tbody></table></div>
+<label>保護するコマ　<input id="protect" placeholder="例　22, 39" size="14">　<small>先頭は0。カンマで区切ります。</small></label>
+</section><section><h2>03　最終確認</h2>
+<p>見た目の採否を記録します。技術検査の未達や未確定はそのまま残ります。</p>
+<label>候補Bの見た目　<select id="final"><option value="wait">未確認</option><option value="accept">承認する</option><option value="revise">再調整する</option></select></label>
+<label>演出メモ<textarea id="note" rows="3" placeholder="残したい表情や、変更したい動きを記入"></textarea></label>
+<small>保存すると回答ファイルをダウンロードします。自動送信はありません。回答を制作工程に読み込むまで元の作品は変わりません。</small>
+<p><a href="screen.json">面ごとの測定</a>　<a href="review.json">確認項目</a>　<a href="after.mp4">候補の動画</a></p></section></main>
+<footer><div class="wrap"><strong id="state" aria-live="polite">方向性の確認待ち</strong><button id="save">回答を保存</button></div></footer>
+<script>
+const el=id=>document.getElementById(id),clip=el("clip"),dir=el("direction"),mid=el("middle"),fin=el("final"),parts=[...document.querySelectorAll("[data-part]")];
+function switchTo(b){
+ const t=clip.currentTime,play=!clip.paused,rate=clip.playbackRate;
+ clip.onloadedmetadata=()=>{clip.currentTime=t;clip.playbackRate=rate;if(play)clip.play()};
+ clip.src=b?"after.mp4":"before.mp4";
+ el("b").setAttribute("aria-pressed",String(b));el("a").setAttribute("aria-pressed",String(!b))
+}
+el("a").onclick=()=>switchTo(false);el("b").onclick=()=>switchTo(true);
+function update(){
+ mid.disabled=dir.value!=="keep";if(mid.disabled)mid.value="wait";
+ fin.disabled=mid.value!=="finish";if(fin.disabled)fin.value="wait";
+ for(const s of parts){const opt=s.querySelector('option[value="try"]');if(opt)opt.disabled=mid.value!=="iterate";if(opt&&opt.disabled&&s.value==="try")s.value="auto"}
+ el("state").textContent=[dir,mid,fin].some(x=>x.value==="revise")?"再調整の依頼":dir.value==="wait"?"方向性の確認待ち":mid.value==="wait"?"中間確認待ち":mid.value==="iterate"?"再探索の指示":fin.value==="wait"?"最終確認待ち":"見た目を承認　／　技術判定 @@tech@@"
+}
+document.addEventListener("change",update);update();
+el("save").onclick=()=>{
+ update();const nums=el("protect").value.trim().split(/[,、\s]+/).filter(Boolean);
+ if(nums.some(n=>!/^\d+$/.test(n)||Number(n)>=@@frames@@)){alert("保護コマの番号を確認してください");return}
+ const answer={version:"@@version@@",direction:dir.value,middle:mid.value,final:fin.value,parts:Object.fromEntries(parts.map(s=>[s.dataset.part,s.value])),protect:nums.map(Number),note:el("note").value};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(answer,null,2)],{type:"application/json"}));a.download="direction.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+</script></body></html>

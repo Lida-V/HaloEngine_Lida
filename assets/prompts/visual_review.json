@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "visual_review",
+  "title": "見た目・品質の目視レビュー判定プロンプト",
+  "category": "検収・品質判定",
+  "why_not_full_auto": "数値合格（交差0・IoU高値）と見た目の美しさ・違和感の無さは別物であり、最終採否は設定画・多方向図・無地・動きの途中を目視して判断する設計思想のため。",
+  "cost_tradeoff": {
+    "enables": "対象別（人物／小物／表情／動作／VFX）の目視観点の標準化と判定票転記の高速化",
+    "reduces": "視点・無地確認の抜け漏れや主観レビュー記述のばらつきによる差し戻しコスト",
+    "increases": "AI・人による目視確認と判定票記入そのものの時間コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.stage",
+    "cli": "python -m halo prompt render visual_review --preset character_final --vars '{\"target_name\":\"lida\"}'",
+    "next_check": "python -m halo review <作品> または docs/制作Wiki/判定票.md へ記入"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "レビュー対象の名前・版"
+    },
+    "stage": {
+      "type": "str",
+      "required": false,
+      "default": "final",
+      "description": "段階（draft / mid / final 等）"
+    },
+    "style": {
+      "type": "str",
+      "required": false,
+      "default": "toon",
+      "choices": ["toon", "real", "clay", "mixed"],
+      "description": "確認する画調"
+    },
+    "views": {
+      "type": "list",
+      "required": false,
+      "default": ["正面", "斜め", "横", "後ろ", "無地"],
+      "description": "確認必須の向き・見え方一覧"
+    },
+    "focus_points": {
+      "type": "list",
+      "required": false,
+      "default": [],
+      "description": "重点確認項目（任意）"
+    },
+    "reference_note": {
+      "type": "str",
+      "required": false,
+      "default": "設定画と照合",
+      "description": "比較基準・参照資料のメモ"
+    }
+  },
+  "presets": {
+    "character_final": {
+      "label": "人物・最終採用前",
+      "defaults": {
+        "stage": "final",
+        "views": ["正面", "斜め", "横", "後ろ", "無地", "接写"],
+        "focus_points": ["シルエットと比率の破綻有無", "髪・衣装・手の可視貫通や裏地見え", "輪郭線の途切れ・微小島", "影の島・あご裏/耳付け根の陰影"]
+      },
+      "overrides": {}
+    },
+    "prop_building": {
+      "label": "小物・建物",
+      "defaults": {
+        "stage": "final",
+        "views": ["正面", "斜め", "横", "後ろ", "無地"],
+        "focus_points": ["接地・浮き・めり込み", "開口部・屋根・継ぎ目の穴や法線反転", "複製対象と非選択対象の無影響", "UV継ぎ目・模様の伸び"]
+      },
+      "overrides": {}
+    },
+    "expression_sheet": {
+      "label": "表情・口元シート",
+      "defaults": {
+        "stage": "review",
+        "views": ["正面", "斜め45°", "横90°", "見上げ", "無地"],
+        "focus_points": ["感情の識別しやすさ（混同しないか）", "歯・舌・口内の切れ端や不自然な陰影", "閉眼時のまぶた貫通・左右差", "横顔の口輪郭線の途切れ"]
+      },
+      "overrides": {}
+    },
+    "motion_watch": {
+      "label": "動画・連番モーション",
+      "defaults": {
+        "stage": "motion",
+        "views": ["本番カメラ", "斜め", "横", "足元拡大"],
+        "focus_points": ["支持足の滑り・浮き・足首の逆転", "手首など末端の孤立した急回転", "カット境界の跳びと揺れ物の急折れ", "動き途中の貫通・裏返り"]
+      },
+      "overrides": {}
+    },
+    "scene_vfx": {
+      "label": "背景・VFX合成",
+      "defaults": {
+        "stage": "composite",
+        "views": ["全景", "前景合成", "4方向", "無地"],
+        "focus_points": ["透過シート四辺のα欠け・見切れ", "前景と背景の深度・遮蔽の自然さ", "光色・霧・反射の馴染み", "連番再生時のちらつき"]
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "review_prompt": "【目視レビュー依頼】\n対象: {target_name}（段階: {stage} / 画調: {style}）\n参照: {reference_note}\n必須視点: {views_csv}\n\n重点確認項目:\n{focus_points_bullets}\n\n数値の合格だけで「ok」にせず、崩れ・違和感・未確認箇所を座標/方向/コマ番号つきで分離して報告すること。",
+    "report_schema": "{{\n  \"target\": {target_name_json},\n  \"stage\": {stage_json},\n  \"checked_views\": {views_json},\n  \"verdict\": \"採用候補 | 要修正 | 保留\",\n  \"visual_issues\": [{{\"view\": \"\", \"part\": \"\", \"severity\": \"P0|P1|P2\", \"note\": \"\"}}],\n  \"unverified\": [],\n  \"next_action\": \"\"\n}}"
+  }
+}

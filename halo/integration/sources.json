@@ -1,0 +1,41 @@
+{
+  "checked": "2026-12-27",
+  "sources": [
+    {
+      "repo": "dimforge/rapier",
+      "revision": "475caa3ff4646fd9a796b67d14116256f4962bc7",
+      "license": "Apache-2.0",
+      "files": {
+        "LICENSE": "97f4383a35a48ddd50566a879e836491d2fe9b75",
+        "bindings/c/README.md": "39f62f7f679bb5f2732f3ad47768b36ff22c7dec",
+        "bindings/c/CMakeLists.txt": "dfbef1cbfb7267480d4df400a74ce604899b377d",
+        "Cargo.toml": "88a202cd0b0b3c55306b040740863bc54c514e41"
+      },
+      "mode": "optional-c-ffi-f64"
+    },
+    {
+      "repo": "takram-design-engineering/three-geospatial",
+      "revision": "b012ad06d858fc035d88aacfd73f092f93c994e4",
+      "license": "MIT",
+      "files": {
+        "LICENSE": "b43add7ff790aad43e3f6035385ebe04004da35e",
+        "packages/clouds/README.md": "a431a48d80ac41aa352d85597c62cfa11d9fa960",
+        "packages/atmosphere/README.md": "7823408ca65cc991a5e4f1ef81ab1261f79b31c1",
+        "packages/clouds/package.json": "e1c1f29b6da1bd3101deab29ec73dba4f67f4abb",
+        "packages/atmosphere/package.json": "4f371530cebc672fe3afefb56a2e2db12153f89c"
+      },
+      "mode": "reference-only"
+    },
+    {
+      "repo": "Alchemist0823/three.quarks",
+      "revision": "9d0445c5949c7da570f412ad7007efecd0357886",
+      "license": "MIT",
+      "files": {
+        "LICENSE": "2e287c8ff9c81f0298551457a2ca6155159c9eae",
+        "packages/quarks.core/package.json": "c0965e6de8aad0b5ae07e8b6487334acf53582ed",
+        "packages/quarks.core/src/behaviors/EmitSubParticleSystem.ts": "a8f52cc6fcb230885c66b4840a6a3e2674107a37"
+      },
+      "mode": "reference-only"
+    }
+  ]
+}

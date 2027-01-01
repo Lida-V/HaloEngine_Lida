@@ -1,0 +1,15 @@
+{
+  "halo": 1,
+  "name": "VFX Live",
+  "character": {"base":"elyse_body63", "hair":{"style":"none"}, "outfit":{"type":"none"}},
+  "world": {
+    "ground":{"type":"stone","color":"#34344f","size":40,"flat":8,"hills":0.4},
+    "sky":{"top":"#090d27","horizon":"#322e53","sun_power":2.1,"stars":0.9,"clouds":0.08,"haze":0.14}
+  },
+  "look": {"preset":"toon","bloom":0.34,"contact":0.35},
+  "vfx": [
+    {"source":"crescent","anchor":"hips","at":[0,0,-0.73],"scale":0.82,"loop":true},
+    {"source":"pyre","anchor":"hand_r","at":[-0.20,0,-0.14],"scale":0.48,"loop":true,"t":0.32},
+    {"source":"tide","anchor":"feet","at":[0,0,-0.03],"scale":0.74,"loop":true,"t":0.62}
+  ]
+}

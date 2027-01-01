@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "unit": "mm",
+  "operations": [
+    {
+      "id": "turn",
+      "op": "revolve",
+      "degrees": 360,
+      "profile": [
+        [
+          0,
+          -1
+        ],
+        [
+          0.8362915010152392,
+          -1
+        ],
+        [
+          0.8362915010152392,
+          0
+        ],
+        [
+          3.205728090000841,
+          12
+        ],
+        [
+          3.205728090000841,
+          13
+        ],
+        [
+          0,
+          13
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "arcs": [
+        null,
+        null,
+        [
+          0.15,
+          4
+        ],
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "id": "neck",
+      "op": "wall_check",
+      "source": "turn",
+      "minimum": 0.27,
+      "samples": 3
+    }
+  ],
+  "outputs": [
+    {
+      "id": "neck",
+      "color": "#c97943"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "edition": "release",
+  "version": "1.0.0.0",
+  "default_lang": "en",
+  "supported_langs": [
+    "en",
+    "ja"
+  ],
+  "planned_langs": [
+    "zh"
+  ]
+}

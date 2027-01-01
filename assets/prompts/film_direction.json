@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "film_direction",
+  "title": "カット割り・カメラ・ライティング演出指示",
+  "category": "映像・カメラ演出",
+  "why_not_full_auto": "画角・視線誘導・タメや間・光の空気感は作品の演出意図そのものであり、自動生成だけに任せると平板な構図や見所が隠れるカットになるため。",
+  "cost_tradeoff": {
+    "enables": "確認用4方向・ドラマ・アクション・ゲーム探索向けの演出方針を統一フォーマットで切替",
+    "reduces": "カット設計のやり直しやレンズ・尺・時間帯の指定漏れコスト",
+    "increases": "本番描画・連番検証・目視確認のカット数に応じた時間コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.film.camera",
+    "cli": "python -m halo prompt render film_direction --preset drama_cut --vars '{\"subject\":\"主人公が橋で立ち止まる\"}'",
+    "next_check": "python -m halo movie <作品> --step 3 --scale 50（下見）→ 本番"
+  },
+  "variables": {
+    "subject": {
+      "type": "str",
+      "required": true,
+      "description": "映像で見せたい主被写体・出来事"
+    },
+    "duration_s": {
+      "type": "float",
+      "required": false,
+      "default": 6.0,
+      "min": 0.5,
+      "max": 120.0,
+      "description": "合計尺（秒）"
+    },
+    "time_of_day": {
+      "type": "str",
+      "required": false,
+      "default": "day",
+      "choices": ["morning", "day", "evening", "night"],
+      "description": "時間帯"
+    },
+    "mood": {
+      "type": "str",
+      "required": false,
+      "default": "clear",
+      "description": "空気感・トーン"
+    },
+    "lens_mm": {
+      "type": "int",
+      "required": false,
+      "default": 50,
+      "min": 18,
+      "max": 135,
+      "description": "基準焦点距離（mm）"
+    },
+    "cuts": {
+      "type": "int",
+      "required": false,
+      "default": 3,
+      "min": 1,
+      "max": 20,
+      "description": "カット数"
+    }
+  },
+  "presets": {
+    "showcase_4view": {
+      "label": "モデル・場面確認用",
+      "defaults": {
+        "time_of_day": "day",
+        "mood": "neutral clear",
+        "lens_mm": 50,
+        "cuts": 4
+      },
+      "overrides": {}
+    },
+    "drama_cut": {
+      "label": "ドラマ・表情重視",
+      "defaults": {
+        "time_of_day": "evening",
+        "mood": "calm emotional",
+        "lens_mm": 85,
+        "cuts": 3
+      },
+      "overrides": {}
+    },
+    "action_dynamic": {
+      "label": "アクション・躍動重視",
+      "defaults": {
+        "time_of_day": "day",
+        "mood": "high energy",
+        "lens_mm": 28,
+        "cuts": 5
+      },
+      "overrides": {}
+    },
+    "walkthrough_game": {
+      "label": "ゲーム探索・動線確認",
+      "defaults": {
+        "time_of_day": "morning",
+        "mood": "readable spatial",
+        "lens_mm": 35,
+        "cuts": 2
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "direction_prompt": "【演出・カメラ設計】\n被写体: {subject}\n尺: {duration_s}秒 / カット数: {cuts} / 時間帯: {time_of_day} / 空気感: {mood} / 基準レンズ: {lens_mm}mm\n\n指針: 下見（--step 3 --scale 50）と本番で同じ姿勢・カメラ計算を共有し、カット境界の前後コマで位置・表情・遮蔽を確認する。場面GLBでは先頭画角のみ出力される点に注意し、映像正本はMP4とする。",
+    "shot_plan_guide": "各カットに name / seconds / camera(target, yaw, pitch, size, lens) / transition を定義する。視線・表情・揺れのピークを {cuts} カットに配分し、合計が {duration_s} 秒に収まるよう設計する。"
+  }
+}

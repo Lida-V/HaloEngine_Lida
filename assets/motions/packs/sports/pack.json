@@ -1,0 +1,166 @@
+{
+ "source": "Booca All Sports",
+ "credit": "Motions: Booca All Sports, booca.org, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changed",
+ "license": "CC-BY-4.0",
+ "url": "https://github.com/marcohildebrandmh-ops/booca-all-sports",
+ "changes": "骨を主な22本に絞り、手の休止の向きを変え、指は持つ相手から解き直すため省き、書式を変えた",
+ "rest": {
+  "hips": [
+   0.0,
+   1.002,
+   -0.018
+  ],
+  "spine": [
+   0.0,
+   1.09196,
+   -0.03
+  ],
+  "chest": [
+   0.0,
+   1.19945,
+   -0.036
+  ],
+  "upperChest": [
+   0.0,
+   1.323,
+   -0.068
+  ],
+  "neck": [
+   0.0,
+   1.546,
+   -0.06
+  ],
+  "head": [
+   0.0,
+   1.662,
+   -0.043
+  ],
+  "leftShoulder": [
+   0.035,
+   1.47622,
+   -0.03
+  ],
+  "leftUpperArm": [
+   0.198,
+   1.445,
+   -0.061
+  ],
+  "leftLowerArm": [
+   0.482,
+   1.446,
+   -0.062
+  ],
+  "leftHand": [
+   0.7564,
+   1.45671,
+   -0.03745
+  ],
+  "leftUpperLeg": [
+   0.08987,
+   0.968,
+   -0.022
+  ],
+  "leftLowerLeg": [
+   0.12963,
+   0.532,
+   -0.01746
+  ],
+  "leftFoot": [
+   0.17,
+   0.085,
+   -0.036
+  ],
+  "leftToes": [
+   0.166,
+   0.03,
+   0.091
+  ],
+  "rightShoulder": [
+   -0.035,
+   1.47622,
+   -0.03
+  ],
+  "rightUpperArm": [
+   -0.198,
+   1.445,
+   -0.061
+  ],
+  "rightLowerArm": [
+   -0.482,
+   1.446,
+   -0.062
+  ],
+  "rightHand": [
+   -0.7564,
+   1.45671,
+   -0.03745
+  ],
+  "rightUpperLeg": [
+   -0.08987,
+   0.968,
+   -0.022
+  ],
+  "rightLowerLeg": [
+   -0.12963,
+   0.532,
+   -0.01746
+  ],
+  "rightFoot": [
+   -0.17,
+   0.085,
+   -0.036
+  ],
+  "rightToes": [
+   -0.166,
+   0.03,
+   0.091
+  ]
+ },
+ "palm": {
+  "left": [
+   0.05617,
+   -0.00374,
+   0.00749
+  ],
+  "right": [
+   -0.05617,
+   -0.00374,
+   0.00749
+  ]
+ },
+ "ball_radius": 0.11,
+ "motions": [
+  {
+   "id": "SP_shield_a",
+   "name": "競り合い（守る側）",
+   "category": "12_スポーツ",
+   "original": "fm_schirmen",
+   "frames": 157,
+   "seconds": 2.62
+  },
+  {
+   "id": "SP_shield_b",
+   "name": "競り合い（寄せる側）",
+   "category": "12_スポーツ",
+   "original": "fm_schirmen_b",
+   "frames": 157,
+   "seconds": 2.62
+  },
+  {
+   "id": "SP_throw_in",
+   "name": "スローイン",
+   "category": "12_スポーツ",
+   "original": "bg_einwurf",
+   "frames": 151,
+   "seconds": 2.52
+  },
+  {
+   "id": "SP_turn_trap",
+   "name": "回りながらのトラップ",
+   "category": "12_スポーツ",
+   "original": "fa_drehung",
+   "frames": 175,
+   "seconds": 2.92
+  }
+ ]
+}

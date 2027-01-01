@@ -1,0 +1,201 @@
+{
+  "name": "sample",
+  "character": {
+    "base": "elyse_body63",
+    "hair": {
+      "style": "none"
+    },
+    "outfit": {
+      "type": "none"
+    }
+  },
+  "world": {
+    "items": [
+      {
+        "type": "place",
+        "name": "花の丘"
+      }
+    ],
+    "wind": {
+      "speed": 2.0,
+      "yaw": 60
+    }
+  },
+  "stills": [
+    {
+      "name": "key",
+      "t": 1.0,
+      "size": [
+        1280,
+        720
+      ],
+      "motion": {
+        "type": "idle"
+      },
+      "camera": {
+        "target": "bust",
+        "yaw": 18,
+        "pitch": 2,
+        "size": 0.78,
+        "x": 0.62,
+        "lens": 50
+      },
+      "expression": [
+        {
+          "t": 0,
+          "smile": 0.8
+        }
+      ],
+      "look_at_camera": 0.8
+    }
+  ],
+  "movie": {
+    "fps": 24,
+    "size": [
+      1280,
+      720
+    ],
+    "shots": [
+      {
+        "name": "歩いてくる",
+        "seconds": 3.0,
+        "motion": {
+          "type": "walk",
+          "speed": 1.1
+        },
+        "place": [
+          0,
+          1.5
+        ],
+        "camera": {
+          "target": "body",
+          "yaw": -28,
+          "pitch": 6,
+          "size": 0.62,
+          "lens": 35,
+          "to": {
+            "yaw": 12,
+            "size": 0.72
+          }
+        },
+        "expression": [
+          {
+            "t": 0,
+            "smile": 0.4
+          }
+        ],
+        "transition": "black"
+      },
+      {
+        "name": "あいさつ",
+        "seconds": 2.6,
+        "motion": {
+          "type": "idle"
+        },
+        "camera": {
+          "target": "face",
+          "yaw": 22,
+          "size": 0.44,
+          "x": 0.6,
+          "lens": 70,
+          "to": {
+            "size": 0.52
+          }
+        },
+        "expression": [
+          {
+            "t": 0,
+            "smile": 0.9
+          },
+          {
+            "t": 1.8,
+            "joy": 1.0
+          }
+        ],
+        "say": {
+          "kana": "こんにちは",
+          "t": 0.3
+        },
+        "caption": {
+          "text": "こんにちは",
+          "t": 0.3,
+          "seconds": 1.8
+        },
+        "look_at_camera": 1.0
+      },
+      {
+        "name": "跳ぶ",
+        "seconds": 2.4,
+        "motion": {
+          "type": "jump",
+          "height": 0.3
+        },
+        "camera": {
+          "target": "body",
+          "yaw": 30,
+          "pitch": -4,
+          "size": 0.7,
+          "lens": 32
+        },
+        "expression": [
+          {
+            "t": 0,
+            "surprised": 0.5
+          },
+          {
+            "t": 1.4,
+            "smile": 1.0
+          }
+        ]
+      },
+      {
+        "name": "回る",
+        "seconds": 2.4,
+        "motion": {
+          "type": "spin",
+          "turns": 1
+        },
+        "camera": {
+          "target": "body",
+          "yaw": 0,
+          "pitch": 8,
+          "size": 0.72,
+          "lens": 40
+        },
+        "expression": [
+          {
+            "t": 0,
+            "smile": 0.8
+          }
+        ]
+      },
+      {
+        "name": "見送る",
+        "seconds": 2.6,
+        "motion": {
+          "type": "idle"
+        },
+        "camera": {
+          "target": "bust",
+          "yaw": -20,
+          "pitch": 2,
+          "size": 0.8,
+          "lens": 45,
+          "to": {
+            "target": "body",
+            "size": 0.4,
+            "pitch": 14
+          }
+        },
+        "expression": [
+          {
+            "t": 0,
+            "smile": 0.7
+          }
+        ],
+        "look_at_camera": 0.7,
+        "out": "white"
+      }
+    ]
+  }
+}

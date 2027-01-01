@@ -1,0 +1,13 @@
+{
+  "halo": 1,
+  "name": "VFX Break",
+  "character": {"base":"elyse_body63","hair":{"style":"none"},"outfit":{"type":"none"}},
+  "world": {
+    "ground":{"type":"sand","size":40,"flat":8,"hills":0.2},
+    "surfaces":{"ground_material":"terrain","topsoil_mm":85,"subsoil_mm":170},
+    "sky":{"top":"#101833","horizon":"#453963","sun_power":1.8,"stars":0.7,"clouds":0.05,"haze":0.1}
+  },
+  "look":{"preset":"real","bloom":0.28,"contact":0.3},
+  "vfx":[{"source":"rift.json","at":[1.15,-0.45,0],"t":0.55,
+          "crater":{"radius":0.96,"depth":0.36,"delay":0.1,"duration":0.18,"cracks":8}}]
+}

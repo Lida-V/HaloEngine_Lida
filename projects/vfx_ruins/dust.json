@@ -1,0 +1,15 @@
+{
+  "seed":1729,"fps":24,"frames":48,"columns":8,"size":256,"target":[0,0,1],
+  "height":5.2,"yaw":0,"pitch":16,
+  "layers":[
+    {"type":"gas","name":"dust","origin":[0,0,2.16],"span":4.3,"cells":36,"life":1.84,
+     "emit":0.45,"radius":0.45,"density":2.9,"cooling":2.2,"velocity":[0,-0.6,1.8],
+     "swirl":6,"lift":1.4,"turbulence":10,"glow":0,"colors":["#674E42","#AA896A","#D6BB93","#EAD8AB"],
+     "curves":{"opacity":[[0,0],[0.2,0.48],[0.8,0.38],[1.77,0]]},
+     "jets":[{"at":[0.88,-0.23,-1.72],"t":0.12,"duration":0.29,"radius":0.54,"velocity":[1.7,-0.65,2]},
+             {"at":[-0.88,-0.17,-1.76],"t":0.07,"duration":0.43,"radius":0.52,"velocity":[-2,-0.56,1.8]}]},
+    {"type":"particles","name":"grit","origin":[0,0,0.44],"count":112,"emit":0.38,"speed":2.9,
+     "radius":1.26,"lift":3.6,"drag":1.6,"life":0.78,"width":0.019,"glow":0.12,"trail":1,
+     "colors":["#704E35","#DAB282","#E4C7A7"]}
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "halo": 1,
+  "name": "treasure",
+  "character": {
+    "base": "elyse_body63",
+    "hair": {
+      "style": "none"
+    },
+    "outfit": {
+      "type": "none"
+    }
+  },
+  "world": {
+    "items": [
+      {
+        "type": "place",
+        "name": "石造りの広場"
+      }
+    ],
+    "wind": {
+      "speed": 2,
+      "yaw": 60
+    }
+  },
+  "game": {
+    "title": "広場のたからさがし",
+    "time": 60,
+    "life": 3,
+    "seed": 4,
+    "goal": {
+      "collect": 8,
+      "defeat": 1,
+      "reach": [
+        0,
+        5
+      ]
+    },
+    "items": [
+      {
+        "kind": "gem",
+        "count": 5,
+        "radius": [
+          3,
+          13
+        ]
+      },
+      {
+        "kind": "star",
+        "count": 3,
+        "radius": [
+          5,
+          13
+        ]
+      },
+      {
+        "kind": "heart",
+        "count": 1,
+        "radius": [
+          6,
+          12
+        ]
+      }
+    ],
+    "foes": [
+      {
+        "kind": "slime",
+        "count": 3,
+        "radius": [
+          5,
+          12
+        ]
+      },
+      {
+        "kind": "ghost",
+        "count": 1,
+        "radius": [
+          7,
+          13
+        ],
+        "speed": 1.2
+      }
+    ]
+  }
+}

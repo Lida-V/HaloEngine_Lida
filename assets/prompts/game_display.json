@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "game_display",
+  "title": "ゲーム表示・画質（超解像/API/フレーム上限）・display.json生成",
+  "category": "ゲーム表示・画質",
+  "why_not_full_auto": "解像度・超解像方式・描画倍率・API（DX11既定/DX12試験）・低遅延制御は対象GPU性能と画質優先度のトレードオフであり、作品の look を書き戻さず実行時設定として選ぶ必要があるため。",
+  "cost_tradeoff": {
+    "enables": "コスト増減を明示した表示設計ブリーフと halo.graphics.Display(**payload) 互換 JSON の即時生成",
+    "reduces": "native時のscale!=100違反・DLSS/DLAA/FSR3のAPI/temporal制約違反による起動失敗",
+    "increases": "ss=2 や高解像度選択時のGPU負荷、および超解像（FSR 1/DLSS）での線画シャープネス目視確認コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.graphics",
+    "cli": "python -m halo prompt from-project projects/sample game_display --preset standard_60fps --emit-json display_draft_json --out work/display.json",
+    "next_check": "halo.graphics.Display(**payload) + 実ウィンドウ起動での GPU 時間/Present 間隔確認"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象作品名またはテスト画面名"
+    },
+    "width": {
+      "type": "int",
+      "required": false,
+      "default": 1280,
+      "min": 64,
+      "max": 3840,
+      "description": "出力幅（px、64〜3840）"
+    },
+    "height": {
+      "type": "int",
+      "required": false,
+      "default": 720,
+      "min": 64,
+      "max": 2160,
+      "description": "出力高さ（px、64〜2160）"
+    },
+    "quality": {
+      "type": "str",
+      "required": false,
+      "default": "standard",
+      "choices": ["low", "standard", "high", "custom"],
+      "description": "画質プリセット（low / standard / high / custom）"
+    },
+    "upscale": {
+      "type": "str",
+      "required": false,
+      "default": "native",
+      "choices": ["native", "linear", "fsr1", "dlss", "dlaa", "fsr3"],
+      "description": "拡大・超解像方式（既定 native）"
+    },
+    "scale": {
+      "type": "int",
+      "required": false,
+      "default": 100,
+      "min": 50,
+      "max": 100,
+      "description": "内部解像度スケール（%、50〜100。native/dlaa は 100、dlss は 50 か 67）"
+    },
+    "limit": {
+      "type": "int",
+      "required": false,
+      "default": 60,
+      "min": 0,
+      "max": 500,
+      "description": "fps上限（0=解除、または 24〜500）"
+    },
+    "ss": {
+      "type": "int",
+      "required": false,
+      "default": 1,
+      "min": 1,
+      "max": 2,
+      "description": "描画倍率（1 か 2。custom/high の等倍表示で活用）"
+    },
+    "api": {
+      "type": "str",
+      "required": false,
+      "default": "dx11",
+      "choices": ["dx11", "dx12"],
+      "description": "描画API（既定 dx11。fsr3 のみ dx12）"
+    },
+    "vsync": {
+      "type": "bool",
+      "required": false,
+      "default": true,
+      "description": "垂直同期を有効にするか"
+    },
+    "queue_limit": {
+      "type": "bool",
+      "required": false,
+      "default": true,
+      "description": "垂直同期時の未表示フレームを2枚までに制限するか"
+    },
+    "reflex": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "NVIDIA 低遅延モード（開発用NVAPI環境のみ）"
+    },
+    "sharpness": {
+      "type": "float",
+      "required": false,
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "description": "FSR 1 等の鮮鋭化強度（0.0〜1.0）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "standard_60fps": {
+      "label": "標準・60fps安定（DX11・等倍）",
+      "defaults": {
+        "width": 1280,
+        "height": 720,
+        "quality": "standard",
+        "upscale": "native",
+        "scale": 100,
+        "limit": 60,
+        "ss": 1,
+        "api": "dx11",
+        "vsync": true,
+        "queue_limit": true,
+        "reflex": false,
+        "sharpness": 0.5
+      },
+      "overrides": {}
+    },
+    "fsr1_balanced": {
+      "label": "1080p軽量・FSR 1 バランス（DX11・67%）",
+      "defaults": {
+        "width": 1920,
+        "height": 1080,
+        "quality": "standard",
+        "upscale": "fsr1",
+        "scale": 67,
+        "limit": 60,
+        "ss": 1,
+        "api": "dx11",
+        "vsync": true,
+        "queue_limit": true,
+        "reflex": false,
+        "sharpness": 0.5
+      },
+      "overrides": {}
+    },
+    "high_quality_native": {
+      "label": "高画質・等倍SS2（DX11・上限解除）",
+      "defaults": {
+        "width": 1920,
+        "height": 1080,
+        "quality": "high",
+        "upscale": "native",
+        "scale": 100,
+        "limit": 0,
+        "ss": 2,
+        "api": "dx11",
+        "vsync": true,
+        "queue_limit": true,
+        "reflex": false,
+        "sharpness": 0.5
+      },
+      "overrides": {}
+    },
+    "dlss_quality_dx11": {
+      "label": "1080p高画質・DLSS Quality（DX11・67%）",
+      "defaults": {
+        "width": 1920,
+        "height": 1080,
+        "quality": "high",
+        "upscale": "dlss",
+        "scale": 67,
+        "limit": 0,
+        "ss": 1,
+        "api": "dx11",
+        "vsync": true,
+        "queue_limit": true,
+        "reflex": false,
+        "sharpness": 0.5
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "display_brief": "【ゲーム表示・画質設定ブリーフ】\n- 対象: {target_name}\n- 出力: {width}x{height}px / 画質={quality} / API={api}（DX11が既定）\n- 超解像・拡大: upscale={upscale} / scale={scale}% / sharpness={sharpness} / ss={ss}（超解像は選択式）\n- フレーム制御: limit={limit}fps / vsync={vsync} / queue_limit={queue_limit} / reflex={reflex}\n- 制約・コスト:\n  - 作品は変更せず実行時の表示設定として保持する（look や確認図には書き戻さない）。\n  - native は scale=100・target=0、dlss は dx11・temporal=off・scale=50/67、dlaa は dx11・temporal=off・scale=100、fsr3 は dx12・temporal=off・target=0 が必須。\n  - 内部解像度低下（fsr1/dlss 67%）は GPU 負荷を下げる一方、細い輪郭線の鮮鋭度を実画面で確認する。ss=2 は画質向上と引き換えに描画負荷が増える。{extra_notes_lead}",
+    "display_draft_json": "{{\n  \"size\": [{width}, {height}],\n  \"quality\": {quality_json},\n  \"vsync\": {vsync_json},\n  \"limit\": {limit},\n  \"ss\": {ss},\n  \"upscale\": {upscale_json},\n  \"scale\": {scale},\n  \"sharpness\": {sharpness},\n  \"target\": 0,\n  \"temporal\": \"off\",\n  \"api\": {api_json},\n  \"queue_limit\": {queue_limit_json},\n  \"reflex\": {reflex_json}\n}}"
+  }
+}

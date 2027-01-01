@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "shots": [
+  {
+   "name": "s01",
+   "seconds": 2.4,
+   "motion": {"type": "walk"},
+   "camera": {"target": "body", "yaw": 58, "pitch": 6, "size": 0.72, "lens": 40, "follow": true}
+  }
+ ],
+ "tools": ["body","contact","audit","muscle"],
+ "settle": false
+}

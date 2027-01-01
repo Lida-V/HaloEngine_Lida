@@ -1,0 +1,33 @@
+{"schema": 1, "name": "羽ばたく鳥", "basis": "制作上の推定値。翼を広げた幅 0.69m・体重 0.35kg のハトほどの大きさ。骨の長さ・筋の上限は計測値ではない",
+ "root": {"segment": "胴", "at": [0, 0, 0.11]},
+ "segments": [
+  {"id": "胴", "length": 0.14, "dir": [1, 0, 0.35], "mass": 0.25, "com": 0.45, "radius": 0.035},
+  {"id": "頭", "length": 0.07, "dir": [1, 0, 0.5], "mass": 0.02, "com": 0.4, "radius": 0.016},
+  {"id": "尾", "length": 0.11, "dir": [-1, 0, -0.1], "mass": 0.01, "com": 0.4, "radius": 0.006},
+  {"id": "翼の上腕.L", "length": 0.05, "dir": [0, 1, 0], "mass": 0.012, "com": 0.45, "radius": 0.007, "mirror": true},
+  {"id": "翼の前腕.L", "length": 0.07, "dir": [0, 1, 0], "mass": 0.007, "com": 0.45, "radius": 0.005, "mirror": true},
+  {"id": "翼の手.L", "length": 0.2, "dir": [0, 1, 0], "mass": 0.004, "com": 0.3, "radius": 0.003, "mirror": true},
+  {"id": "もも.L", "length": 0.05, "dir": [0.6, 0, -1], "mass": 0.007, "com": 0.4, "radius": 0.007, "mirror": true},
+  {"id": "すね.L", "length": 0.055, "dir": [-0.6, 0, -1], "mass": 0.003, "com": 0.4, "radius": 0.003, "mirror": true},
+  {"id": "足.L", "length": 0.035, "dir": [1, 0, 0], "mass": 0.002, "com": 0.4, "radius": 0.003, "mirror": true}],
+ "joints": [
+  {"id": "首", "parent": "胴", "child": "頭", "at": 1, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-60, 60]}]},
+  {"id": "尾", "parent": "胴", "child": "尾", "at": 0, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-40, 40]}]},
+  {"id": "肩.L", "parent": "胴", "child": "翼の上腕.L", "at": [0.09, 0.025, 0.045], "mirror": true, "dof": [{"id": "上げる", "axis": [1, 0, 0], "range": [-70, 90]}, {"id": "前を上げる", "axis": [0, -1, 0], "range": [-40, 50]}]},
+  {"id": "ひじ.L", "parent": "翼の上腕.L", "child": "翼の前腕.L", "at": 1, "mirror": true, "dof": [{"id": "曲げ", "axis": [0, 0, -1], "range": [-150, 5]}]},
+  {"id": "手首.L", "parent": "翼の前腕.L", "child": "翼の手.L", "at": 1, "mirror": true, "dof": [{"id": "上げる", "axis": [1, 0, 0], "range": [-60, 30]}, {"id": "前を上げる", "axis": [0, -1, 0], "range": [-40, 40]}]},
+  {"id": "股.L", "parent": "胴", "child": "もも.L", "at": [0.045, 0.02, -0.03], "mirror": true, "dof": [{"id": "振る", "axis": [0, 1, 0], "range": [-90, 90]}, {"id": "開く", "axis": [1, 0, 0], "range": [-30, 40]}]},
+  {"id": "ひざ.L", "parent": "もも.L", "child": "すね.L", "at": 1, "mirror": true, "dof": [{"id": "曲げ", "axis": [0, 1, 0], "range": [-60, 70]}]},
+  {"id": "足首.L", "parent": "すね.L", "child": "足.L", "at": 1, "mirror": true, "dof": [{"id": "上下", "axis": [0, 1, 0], "range": [-90, 90]}, {"id": "傾き", "axis": [1, 0, 0], "range": [-40, 40]}]}],
+ "supports": [{"id": "足.L", "segment": "足.L", "kind": "foot", "points": [[0.035, 0.012, 0], [0.035, -0.012, 0], [-0.014, 0, 0]], "friction": 0.7, "mirror": true}],
+ "muscles": [
+  {"id": "打ち下ろす筋.L", "mirror": true, "rest_length": 0.05, "max_force": 90, "fiber": 0.04, "speed": 12, "path": [{"segment": "胴", "at": [0.08, 0.004, -0.03]}, {"joint": "肩.L", "dof": "上げる", "arm": [[-60, -0.007], [0, -0.011], [80, -0.008]]}, {"segment": "翼の上腕.L", "at": [0, 0.02, 0]}]},
+  {"id": "打ち上げる筋.L", "mirror": true, "rest_length": 0.05, "max_force": 25, "path": [{"segment": "胴", "at": [0.08, 0.004, -0.02]}, {"joint": "肩.L", "dof": "上げる", "arm": 0.005}, {"segment": "翼の上腕.L", "at": [0, 0.012, 0.004]}]}],
+ "wings": [
+  {"id": "内側の翼.L", "segment": "翼の上腕.L", "span": [0, 1], "chord": [0.12, 0.12], "front": [1, 0, 0], "strips": 2, "mirror": true},
+  {"id": "中の翼.L", "segment": "翼の前腕.L", "span": [0, 1], "chord": [0.12, 0.115], "front": [1, 0, 0], "strips": 3, "mirror": true},
+  {"id": "風切.L", "segment": "翼の手.L", "span": [0, 1], "chord": [0.115, 0.035], "front": [1, 0, 0], "strips": 6, "mirror": true}],
+ "poses": {"立つ": {"root": [0, 0, 0.112], "feet": {"足.L": [0.08, 0.02], "足.R": [0.08, -0.02]}, "balance": true}},
+ "flap": {"period": 0.15, "speed": 12, "pitch": -9, "joints": {
+   "肩.L": {"上げる": [8, 36, 0.25], "前を上げる": [6, 14, 0.5]}, "肩.R": {"上げる": [8, 36, 0.25], "前を上げる": [6, 14, 0.5]},
+   "手首.L": {"上げる": [-6, 14, 0.1], "前を上げる": [0, 12, 0.5]}, "手首.R": {"上げる": [-6, 14, 0.1], "前を上げる": [0, 12, 0.5]}}}}

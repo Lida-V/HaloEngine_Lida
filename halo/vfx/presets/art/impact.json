@@ -1,0 +1,13 @@
+{"light":{"power":1.2,"block":true},"seed":423,"fps":24,"frames":32,"columns":8,"size":256,"target":[0,0,0.78],"height":3.9,"yaw":0,"pitch":14,
+  "layers": [
+    {"name":"ground","type":"arc","colors":["#BD073A","#FF4822","#FFB938","#FFFFEB"],"start":0.108,"life":0.57,"radius":1.28,"width":0.118,"growth":1,"glow":1,"origin":[-0.27,0,0.04],"jagged":0.085},
+    {"name":"echo","type":"arc","colors":["#F15524","#FFBE39","#FFF5AB","#FFFEF0"],"start":0.166,"life":0.61,"radius":1.13,"width":0.039,"growth":1,"glow":1,"origin":[-0.27,0,0.07],"jagged":0.03},
+    {"name":"backlash","type":"arc","colors":["#BD073A","#FF4822","#FFB938","#FFFFEB"],"start":0.09,"life":0.36,"radius":0.95,"width":0.15,"growth":1,"glow":1,"origin":[-0.58,0,0.51],"tilt":[58,38,15],"sweep":210,"angle":60,"spin":-143,"jagged":0.088},
+    {"name":"sparks","type":"particles","colors":["#F15524","#FFBE39","#FFF5AB","#FFFEF0"],"start":0.155,"life":0.99,"count":68,"width":0.017,"gravity":[0,0,-11],"speed":1.96,"lift":4.4,"glow":1,"origin":[-0.58,0,0.51],"emit":0.106,"velocity":[1,0.15,0.14],"floor":0.03,"bounce":0.44,"drag":1.04,"trail":7,"star":0.13},
+    {"name":"shards","type":"particles","colors":["#BD073A","#FF4822","#FFB938","#FFFFEB"],"start":0.082,"life":0.4,"count":25,"width":0.025,"gravity":[0,0,-5],"speed":3.4,"lift":6.2,"glow":1,"origin":[-0.58,0,0.51],"velocity":[7.7,0,0.25],"drag":3.7,"trail":16},
+    {"name":"lance","type":"particles","colors":["#F15524","#FFBE39","#FFF5AB","#FFFEF0"],"start":0.08,"life":0.29,"count":8,"width":0.036,"gravity":[0,0,0],"speed":1.21,"lift":2,"glow":1,"origin":[-0.58,0,0.51],"velocity":[11.6,0.3,3.2],"drag":4,"trail":22},
+    {"name":"fan","type":"particles","colors":["#BD073A","#FF4822","#FFB938","#FFFFEB"],"start":0.09,"life":0.37,"count":14,"width":0.019,"gravity":[0,0,0],"speed":2.3,"lift":6,"glow":1,"origin":[-0.58,0,0.51],"velocity":[2.4,0,1],"drag":2.75,"trail":13},
+    {"name":"flash","type":"particles","colors":["#F15524","#FFBE39","#FFF5AB","#FFFEF0"],"start":0.076,"life":0.19,"count":8,"width":0.067,"gravity":[0,0,0],"speed":0,"lift":0,"glow":2,"origin":[-0.58,0,0.51],"star":1},
+    {"name":"core","type":"particles","colors":["#FFA12A","#FFFBE1","#FFFFFF"],"start":0.084,"life":0.225,"count":16,"width":0.073,"gravity":[0,0,0],"speed":0.6,"lift":0.79,"glow":2.4,"origin":[-0.58,0,0.51],"velocity":[1.23,0,0.32]}
+  ]
+}

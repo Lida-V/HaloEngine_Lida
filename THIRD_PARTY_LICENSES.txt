@@ -1,0 +1,193 @@
+LidaHaloEngine - Third-Party Software & Data Notices
+=====================================================
+
+This file lists third-party software and data components bundled with
+LidaHaloEngine that carry attribution or license reproduction requirements.
+Full license texts are preserved in LICENSES/, bin/halo_audio_mix.NOTICE.txt,
+bin/gpu/NOTICE.txt, and assets/audio/README.md.
+
+-------------------------------------------------------------------------------
+1. Sky multiple scattering (engine/halo_sky.cpp -> bin/halo_core.dll, bin/calc/*/*)
+License: MIT License (SPDX: MIT)
+Source:  LICENSES/MIT-sky.txt
+-------------------------------------------------------------------------------
+Adapted from Blender intern/sky/source/sky_multiple_scattering.cpp
+(based on Fernando García Liñán's ShaderToy:
+https://fgarlin.com/posts/2024-12-06-spectral_sky/).
+
+Copyright (c) 2022 Fernando García Liñán
+Copyright (c) 2011-2025 Blender Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+2. PFFFT (engine/pffft -> bin/halo_audio_mix.dll, bin/native/*/*)
+License: BSD-like (FFTPACK / UCAR)
+Source:  bin/halo_audio_mix.NOTICE.txt, engine/pffft/NOTICE.txt
+-------------------------------------------------------------------------------
+PFFFT https://github.com/marton78/pffft/tree/c136dfb36314058c8e2fcbca5cd5a113b083ea26
+Single-precision sources, unchanged.
+Copyright (c) 2013  Julien Pommier ( pommier@modartt.com )
+Copyright (c) 2019  Hayati Ayguen ( h_ayguen@web.de )
+Copyright (c) 2020  Dario Mambro ( dario.mambro@gmail.com )
+Copyright (c) 2020  Hayati Ayguen ( h_ayguen@web.de )
+Copyright (c) 2024  hayguen@web.de
+Copyright (c) 2026  Marton Danoczy
+Copyright (c) 2026  Marton Danoczy ( marton78@gmail.com )
+Copyright (c) 2026  Michael Neuling ( mikey@neuling.org )
+Copyright (c) 2026  Márton Danóczy
+Copyright (c) 2004 the University Corporation for Atmospheric
+Research ("UCAR"). All rights reserved. Developed by NCAR's
+Computational and Information Systems Laboratory, UCAR,
+www.cisl.ucar.edu.
+
+Redistribution and use in source and binary forms, with or without modification,
+is permitted provided that the following conditions are met:
+
+- Neither the names of NCAR's Computational and Information Systems Laboratory,
+  the University Corporation for Atmospheric Research, nor the names of its
+  sponsors or contributors may be used to endorse or promote products derived
+  from this Software without specific prior written permission.
+- Redistributions of source code must retain the above copyright notices,
+  this list of conditions, and the disclaimer below.
+- Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions, and the disclaimer below in the documentation
+  and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING, BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+3. AMD FidelityFX Super Resolution 1 v1.20210629 (engine/fsr1, bin/gpu/shaders.bin)
+License: MIT License (SPDX: MIT)
+Source:  engine/fsr1/ffx_a.h, engine/fsr1/ffx_fsr1.h, bin/gpu/NOTICE.txt
+-------------------------------------------------------------------------------
+Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+Copyright (c) 2014 Michal Drobot (for concepts used in "FLOAT APPROXIMATIONS").
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+4. SDL3 (bin/sdl/win32-amd64/SDL3.dll, bin/sdl/linux-amd64/libSDL3.so.0)
+License: zlib License (SPDX: Zlib)
+Source:  LICENSES/zlib-SDL3.txt
+-------------------------------------------------------------------------------
+Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>
+
+Full license text is included in LICENSES/zlib-SDL3.txt.
+
+-------------------------------------------------------------------------------
+5. MIT KEMAR HRTF Compact Dataset (assets/audio/kemar.zip)
+License: MIT Media Lab Terms (Attribution required)
+Source:  assets/audio/README.md
+-------------------------------------------------------------------------------
+Bill Gardner and Keith Martin, MIT Media Lab,
+HRTF Measurements of a KEMAR Dummy-Head Microphone (1994).
+Copyright 1994 MIT Media Laboratory.
+https://sound.media.mit.edu/resources/KEMAR.html
+
+kemar.zip is the unchanged compact.zip. Cite both authors whenever using
+these data in research or commercial applications. Include this attribution
+with distributions.
+
+-------------------------------------------------------------------------------
+6. MotionBricks Rig/Conversion Metadata (halo/ai/bricks.py, halo/ai/soma.json)
+License: Apache License 2.0 (SPDX: Apache-2.0)
+Source:  LICENSES/Apache-2.0-motionbricks.txt
+-------------------------------------------------------------------------------
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+Adapted from NVIDIA MotionBricks (0.2.0) rig offsets and conversion rules.
+
+-------------------------------------------------------------------------------
+7. Kimodo SOMA Skeleton Rest Positions (halo/ai/kimodo.json)
+License: Apache License 2.0 (SPDX: Apache-2.0)
+Source:  LICENSES/Apache-2.0-kimodo.txt
+-------------------------------------------------------------------------------
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Kimodo (https://github.com/nv-tlabs/kimodo).
+halo/ai/kimodo.json contains joint rest positions taken from its SOMA skeleton
+asset; converted to JSON and shifted so that the floor is at height 0.
+Licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).
+
+-------------------------------------------------------------------------------
+8. Booca All Sports motions (assets/motions/packs/sports)
+License: Creative Commons Attribution 4.0 International (SPDX: CC-BY-4.0)
+Source:  LICENSES/CC-BY-4.0.txt
+-------------------------------------------------------------------------------
+Target: assets/motions/packs/sports/*.hm
+Credit: Motions: Booca All Sports, booca.org, CC BY 4.0
+        (https://creativecommons.org/licenses/by/4.0/), changed
+Copyright 2026 Booca, Inc. (booca.org)
+https://github.com/marcohildebrandmh-ops/booca-all-sports
+(commit ba802ff80134aa35f25e3bfe1dfa1e1530120cfe)
+Changes: Restricted to 22 primary bones, adjusted hand rest orientations,
+omitted fingers (re-solved per target hand), and converted to Halo format.
+Excluded: motion-captured source recordings, original apps, body models,
+images, and videos.
+Include the credit line above when publishing works using these motions.
+Booca's name and logo are not covered by CC BY 4.0; Halo is not affiliated
+with or endorsed by Booca, Inc.
+
+-------------------------------------------------------------------------------
+9. Lumbar_C_210 (SimTK) - grouped trunk muscle parameters (halo/wholebody/muscles.json)
+Source: MyoHub/myo_sim 47a8413aa583fa4e2b2555b99acfa0e6d110f4c2, trunk only
+MIT License
+Copyright (c) 2010, University of California at Berkeley
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

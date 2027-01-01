@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打音の聴き比べ | Halo</title>
+<style>
+:root{--void:#090A0D;--bg:#0E1015;--surface:#151821;--raised:#1C202B;--hover:#262C3B;--border:#2A2F3D;--border-hi:#3E465B;--gold:#E2B86B;--gold-hi:#F2CE88;--gold-deep:#8F7035;--gold-tint:#252016;--crys:#8FB8F8;--crys-hi:#C6DCFF;--crys-deep:#3A5480;--crys-tint:#141D2E;--ink:#EDF0F5;--dim:#969EAD;--on-gold:#0D0E12}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.7 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;min-height:100vh;
+background:radial-gradient(640px 260px at 80% -40px,rgba(143,184,248,.10),transparent 65%),radial-gradient(520px 220px at 18% -30px,rgba(226,184,107,.08),transparent 65%),var(--bg)}
+main{max-width:740px;margin:auto;padding:clamp(18px,4vw,38px)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--gold);padding-bottom:12px;border-bottom:1px solid var(--border);position:relative}
+header::after{content:"";position:absolute;left:0;bottom:-1px;width:240px;height:2px;background:linear-gradient(90deg,var(--gold),var(--crys) 55%,transparent)}
+.brand{display:inline-flex;align-items:center;gap:8px}.brand .sep{color:var(--crys);font-size:10px}.brand .mod{color:var(--ink)}
+h1{font-size:clamp(22px,4vw,30px);letter-spacing:.03em;margin:20px 0 8px}
+p{margin:10px 0;color:var(--dim)}
+button,label{cursor:pointer;border:1px solid var(--border-hi);color:var(--ink);background:linear-gradient(180deg,#242937,#191D27);font:inherit;padding:9px 14px;transition:filter .15s,border-color .15s;
+clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+button:hover,label:hover{filter:brightness(1.16);border-color:var(--crys)}
+button:disabled{cursor:default;opacity:.38}
+button:focus-visible,label:focus-within{outline:2px solid var(--crys)}
+.play{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.play button{padding:20px 0;font-size:17px;font-weight:700;letter-spacing:.06em;
+clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.play button:first-child,#save{background:linear-gradient(180deg,#EBC67D,#C79B4D);border-color:#F2CE88;color:var(--on-gold)}
+label:has(:checked){background:var(--gold-tint);border-color:var(--gold);color:var(--gold-hi);font-weight:700}
+.play button.now{background:linear-gradient(180deg,#C6DCFF,#8FB8F8);border-color:#FFFFFF;color:var(--on-gold)}
+section{margin:18px 0;padding:10px 20px;background:linear-gradient(180deg,#181C26,#141720);border:1px solid var(--border);border-top:2px solid var(--crys-deep);
+clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.row{padding:12px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border:none}
+strong{flex:1;color:var(--ink)}
+label{padding:8px;text-align:center;min-width:56px;background:var(--void)}
+input{position:absolute;opacity:0;width:1px}
+small,footer,#status{display:block;color:var(--dim);font-size:13px}
+#status{color:var(--crys-hi);min-height:24px;margin-top:12px}
+footer{margin-top:22px;white-space:pre-line;overflow-wrap:anywhere;color:#626A7A}
+#save{display:block;width:100%;margin-top:18px;font-weight:700;padding:13px;letter-spacing:.08em}
+#backup{padding:10px 0}
+textarea{width:100%;height:110px;background:var(--void);color:var(--ink);border:1px solid var(--border);padding:8px;font-family:Consolas,ui-monospace,monospace}
+@media(max-width:520px){.row{display:grid;grid-template-columns:1fr 1fr 1.5fr 1.5fr}strong{grid-column:1/-1}label{padding:7px 2px;font-size:14px}}
+</style>
+<main>
+<header><span class="brand"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#E2B86B" stroke-width="1.35"/><circle cx="12" cy="12" r="6.2" stroke="#8F7035" stroke-width="0.9" stroke-dasharray="2.2 1.8"/><path d="M12 7.2L13.1 10.9L16.8 12L13.1 13.1L12 16.8L10.9 13.1L7.2 12L10.9 10.9Z" fill="#C6DCFF"/><circle cx="12" cy="12" r="1.25" fill="#EDF0F5"/></svg><span>HALO</span><span class="sep">◆</span><span class="mod">音響試聴</span></span><span id="pos"></span></header>
+<h1>どちらが基準音に近いですか？</h1>
+<p>小さな音量から始めてください。基準、A、Bの順に聴いたあと、気になる音を繰り返し再生できます。</p>
+<div class="play"><button data-clip="ref">▶ 基準</button><button data-clip="A">▶ A</button><button data-clip="B">▶ B</button></div>
+<p id="status" role="status"></p>
+<section id="panel"></section>
+<nav><button id="prev">前へ</button><small id="count"></small><button id="next">次へ</button></nav>
+<button id="save" disabled>回答を保存</button>
+<small>各組の3音を最後まで聴き、4項目すべてに答えると保存できます。回答は端末内に保存されます。ページを閉じると未保存の回答は消えます。</small>
+<div id="backup" hidden>
+<small id="filename" role="status"></small>
+<details><summary>保存する回答を確認</summary>
+<textarea aria-label="回答JSON" readonly></textarea></details>
+</div>
+<footer>@CREDIT@</footer>
+</main>
+<script>
+const by=id=>document.getElementById(id), n=@N@, session="@SESSION@";
+const ratings=Array.from({length:n},()=>({})), heard=Array.from({length:n},()=>new Set());
+const items={attack:"打撃の瞬間",tone:"金属の音色",tail:"余韻",overall:"総合"};
+let i=0, player;
+function stop(){
+ if(player){player.pause();player=null}
+ document.querySelectorAll(".now").forEach(b=>b.classList.remove("now"))
+}
+function update(){
+ const done=ratings.filter((r,j)=>Object.keys(r).length===4 && heard[j].size===3).length;
+ by("count").textContent=done+" / "+n+" 組回答済み";
+ by("save").disabled=done!==n;
+ by("status").textContent="再生済み "+heard[i].size+" / 3";
+}
+function show(){
+ stop();
+ by("pos").textContent="試聴 "+(i+1)+" / "+n;
+ by("prev").disabled=i===0;by("next").disabled=i===n-1;
+ by("panel").replaceChildren();
+ for(const [key,title] of Object.entries(items)){
+  const row=document.createElement("div");row.className="row";
+  const head=document.createElement("strong");head.textContent=title;row.append(head);
+  row.setAttribute("role","radiogroup");row.setAttribute("aria-label",title);
+  for(const [value,name] of Object.entries({A:"A",B:"B",tie:"同程度",unsure:"保留"})){
+   const label=document.createElement("label"),radio=document.createElement("input");
+   radio.type="radio";radio.name=key;radio.checked=ratings[i][key]===value;
+   radio.onchange=()=>{ratings[i][key]=value;by("backup").hidden=true;update()};
+   label.append(radio,name);row.append(label)
+  }
+  by("panel").append(row)
+ }
+ update()
+}
+document.querySelectorAll("[data-clip]").forEach(b=>b.onclick=()=>{
+ stop();const c=b.dataset.clip, a=new Audio((i+1)+"-"+c+".wav");
+ player=a;b.classList.add("now");
+ a.onended=()=>{if(player===a){heard[i].add(c);stop();update()}};
+ a.play().catch(()=>{if(player===a){stop();by("status").textContent="WAVを再生できません。試聴フォルダの音源を確認してください。"}})
+});
+by("prev").onclick=()=>{i--;show()};
+by("next").onclick=()=>{i++;show()};
+by("save").onclick=async()=>{
+ const data=JSON.stringify({session,ratings},null,2);
+ document.querySelector("textarea").value=data;
+ by("backup").hidden=false;
+ if(document.querySelector("main[data-local]")){
+  by("save").disabled=true;
+  by("filename").textContent="保存中です。";
+  try{
+   const res=await fetch("/ratings",{method:"POST",headers:{"Content-Type":"application/json"},body:data});
+   if(res.status!==201)throw Error();
+   by("filename").textContent="試聴フォルダに "+await res.text()+" を保存しました。";
+   return;
+  }catch{
+   by("filename").textContent="試聴フォルダへの保存に失敗しました。下の回答JSONをコピーして保存してください。";
+   return;
+  }finally{update()}
+ }
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+ a.download="ratings-"+session+".json";
+ by("filename").textContent="ダウンロード先で "+a.download+" を確認してください。";
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+show()
+</script>
+</html>

@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "id": "audio_design",
+  "title": "音響設計（AU01〜30）・sound.json叩き台生成",
+  "category": "音響設計",
+  "why_not_full_auto": "空間の響き・バス別音量バランス・KEMAR/二次反射の負荷選択・効果音の発注説明（Soundスキル）は作品意図と処理予算のトレードオフであり、物理機能の無条件最大化は32音負荷超過や過密残響を招くため。",
+  "cost_tradeoff": {
+    "enables": "バス設計・空間音響ブリーフと halo.acoustics.load(plan=True) 互換 sound.json 叩き台の即時生成",
+    "reduces": "KEMAR/head_radius排他違反・bounces=2時のpaths漏れ・bubble_energy指定漏れによる手戻りコスト",
+    "increases": "48kHz合成・KEMAR利用時のクレジット確認（assets/audio/README.md）・試聴検収コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.acoustics",
+    "cli": "python -m halo prompt from-project projects/sample audio_design --preset riverside_natural --emit-json sound_draft_json --out work/sound_draft.json",
+    "next_check": "python -m halo audio <作品> --requests / --plan（試聴して採否判定）"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象作品名または場面名"
+    },
+    "mix_master": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.0,
+      "max": 4.0,
+      "description": "マスター音量（0〜4）"
+    },
+    "mix_physics": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.0,
+      "max": 4.0,
+      "description": "物理衝突・剛体バス音量（0〜4）"
+    },
+    "mix_actor": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.0,
+      "max": 4.0,
+      "description": "人物動作・足音・衣擦れバス音量（0〜4）"
+    },
+    "mix_environment": {
+      "type": "float",
+      "required": false,
+      "default": 0.85,
+      "min": 0.0,
+      "max": 4.0,
+      "description": "環境音バス音量（0〜4）"
+    },
+    "mix_effects": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.0,
+      "max": 4.0,
+      "description": "効果音クリップバス音量（0〜4）"
+    },
+    "room": {
+      "type": "float",
+      "required": false,
+      "default": 10.0,
+      "min": 1.0,
+      "max": 100.0,
+      "description": "空間の代表寸法（m、1〜100）"
+    },
+    "decay": {
+      "type": "float",
+      "required": false,
+      "default": 0.55,
+      "min": 0.05,
+      "max": 6.0,
+      "description": "残響減衰時間（秒、0.05〜6.0）"
+    },
+    "wet": {
+      "type": "float",
+      "required": false,
+      "default": 0.15,
+      "min": 0.0,
+      "max": 1.0,
+      "description": "残響ブレンド率（0〜1）"
+    },
+    "hrtf": {
+      "type": "str",
+      "required": false,
+      "default": "off",
+      "choices": ["off", "kemar"],
+      "description": "頭部伝達関数（off / kemar。kemar時はhead_radiusを指定しない）"
+    },
+    "paths": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "反射経路計算を有効にするか"
+    },
+    "bounces": {
+      "type": "int",
+      "required": false,
+      "default": 1,
+      "min": 1,
+      "max": 2,
+      "description": "反射回数（1〜2。2のときは paths=true 必須）"
+    },
+    "water_detail": {
+      "type": "int",
+      "required": false,
+      "default": 0,
+      "min": 0,
+      "max": 64,
+      "description": "水滴・気泡の詳細度（0〜64）"
+    },
+    "bubble_energy": {
+      "type": "float",
+      "required": false,
+      "default": 0.0,
+      "min": 0.0,
+      "max": 1.0,
+      "description": "着水運動エネルギーの気泡配分率（0〜1。0超時は water_detail>=1 必須）"
+    },
+    "weak_hits": {
+      "type": "bool",
+      "required": false,
+      "default": false,
+      "description": "弱い連打の検出を有効にするか（AU23）"
+    },
+    "clip_name": {
+      "type": "str",
+      "required": false,
+      "ascii": true,
+      "default": "ambience_bed",
+      "description": "発注する効果音クリップ名（英数字/_/-）"
+    },
+    "clip_prompt": {
+      "type": "str",
+      "required": false,
+      "ascii": true,
+      "default": "subtle natural outdoor ambience with light breeze",
+      "description": "Soundスキル用の英語説明文"
+    },
+    "clip_seconds": {
+      "type": "float",
+      "required": false,
+      "default": 3.0,
+      "min": 0.1,
+      "max": 180.0,
+      "description": "効果音の長さ（秒、0.1秒単位）"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "riverside_natural": {
+      "label": "渓流・屋外自然（KEMAR・水滴気泡）",
+      "defaults": {
+        "mix_environment": 1.0,
+        "room": 18.0,
+        "decay": 0.45,
+        "wet": 0.12,
+        "hrtf": "kemar",
+        "paths": false,
+        "bounces": 1,
+        "water_detail": 16,
+        "bubble_energy": 0.008,
+        "weak_hits": false,
+        "clip_name": "river_amb",
+        "clip_prompt": "gentle mountain stream over wet river stones with soft breeze through cedar leaves",
+        "clip_seconds": 4.0
+      },
+      "overrides": {}
+    },
+    "interior_clear": {
+      "label": "室内・明瞭対話（二次反射）",
+      "defaults": {
+        "mix_environment": 0.65,
+        "room": 5.5,
+        "decay": 0.55,
+        "wet": 0.22,
+        "hrtf": "off",
+        "paths": true,
+        "bounces": 2,
+        "water_detail": 0,
+        "bubble_energy": 0.0,
+        "weak_hits": false,
+        "clip_name": "room_tone",
+        "clip_prompt": "quiet wooden tatami room ambience with subtle distant air tone",
+        "clip_seconds": 3.0
+      },
+      "overrides": {}
+    },
+    "action_impact": {
+      "label": "アクション・打撃重視（KEMAR・弱打）",
+      "defaults": {
+        "mix_physics": 1.25,
+        "mix_effects": 1.2,
+        "room": 10.0,
+        "decay": 0.75,
+        "wet": 0.18,
+        "hrtf": "kemar",
+        "paths": false,
+        "bounces": 1,
+        "water_detail": 0,
+        "bubble_energy": 0.0,
+        "weak_hits": true,
+        "clip_name": "impact_accent",
+        "clip_prompt": "crisp metallic clash with tight woody resonance and clean tail",
+        "clip_seconds": 1.5
+      },
+      "overrides": {}
+    },
+    "lightweight_game": {
+      "label": "ゲーム実時間・低負荷",
+      "defaults": {
+        "room": 8.0,
+        "decay": 0.35,
+        "wet": 0.08,
+        "hrtf": "off",
+        "paths": false,
+        "bounces": 1,
+        "water_detail": 0,
+        "bubble_energy": 0.0,
+        "weak_hits": false,
+        "clip_name": "ui_chime",
+        "clip_prompt": "clean short crystal chime for item pickup",
+        "clip_seconds": 0.8
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "audio_brief": "【音響設計ブリーフ（AU01〜30）】\n- 対象: {target_name}\n- ミキサー: master={mix_master} / physics={mix_physics} / actor={mix_actor} / environment={mix_environment} / effects={mix_effects}\n- 空間: room={room}m / decay={decay}s / wet={wet} / hrtf={hrtf} / paths={paths} / bounces={bounces}\n- 物理発音: water_detail={water_detail} / bubble_energy={bubble_energy} / weak_hits={weak_hits}\n- クリップ候補: {clip_name} ({clip_seconds}s) - {clip_prompt}\n- 確認点: KEMAR有効時は assets/audio/README.md のクレジット表記を確認し、head_radius と併用しない。同時32音負荷と8.33ms超過は実再生で別に計測し、最終採否は試聴で決める。{extra_notes_lead}",
+    "sound_draft_json": "{{\n  \"mix\": {{\n    \"master\": {mix_master},\n    \"physics\": {mix_physics},\n    \"actor\": {mix_actor},\n    \"environment\": {mix_environment},\n    \"effects\": {mix_effects}\n  }},\n  \"space\": {{\n    \"room\": {room},\n    \"decay\": {decay},\n    \"wet\": {wet},\n    \"hrtf\": {hrtf_json},\n    \"paths\": {paths_json},\n    \"bounces\": {bounces}\n  }},\n  \"water_detail\": {water_detail},\n  \"bubble_energy\": {bubble_energy},\n  \"weak_hits\": {weak_hits_json},\n  \"clips\": {{\n    {clip_name_json}: {{\n      \"prompt\": {clip_prompt_json},\n      \"seconds\": {clip_seconds},\n      \"gain\": 0.85,\n      \"mode\": \"layer\"\n    }}\n  }}\n}}",
+    "sound_request_prompt": "【効果音作成・取込手順（Soundスキル連携）】\n- 対象作品: {target_name}\n- 未登録確認: `python -m halo audio <作品フォルダ> --requests`\n- 作成指定: 登録名={clip_name} / seconds={clip_seconds} / caption=\"{clip_prompt}\"\n- 取り込み: 原本WAVを保管のうえ `python -m halo audio <作品フォルダ> --import-wav {clip_name} <原本.wav>`\n- 注意: 登録済みクリップは再生成しない。`sound.json` を検証する際は `--plan` を併用する。"
+  }
+}

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+
+# Outputs & local cache
+work/
+out/
+renders/
+check/
+export/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.gif
+*.glb
+*.pkl
+
+# Local license file (do NOT commit your purchased commercial license)
+halo_license.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

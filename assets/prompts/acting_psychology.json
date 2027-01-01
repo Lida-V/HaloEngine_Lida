@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "acting_psychology",
+  "title": "心理演技・視線キュー（MP09〜12）JSON生成",
+  "category": "心理演技・視線",
+  "why_not_full_auto": "合図・反応・タメ・対人視線は演出仮説であり、視線角の数値だけで観客への伝わり方は断定できず、案名秘匿ブラインド比較（MP11）が必須なため。",
+  "cost_tradeoff": {
+    "enables": "MP09〜12 互換の演技指示JSONと、単独要因比較・ブラインド評価ガイドの即時生成",
+    "reduces": "合図/反応/先読みの書式ミスや、複数要因同時変更による因果混同コスト",
+    "increases": "performance_review 再計算と案名秘匿での人手ブラインド視聴評価コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.move.intent",
+    "cli": "python -m halo prompt render acting_psychology --preset decisive_action --vars '{\"target_name\":\"cup_transfer\"}' --emit-json intent_json --out work/intent.json",
+    "next_check": "python -m halo.performance_review <入力> <transfer.json> <出力> --intent work/intent.json --images --video"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象場面または演技案名"
+    },
+    "intent": {
+      "type": "str",
+      "required": false,
+      "default": "確かめる",
+      "choices": ["ためらう", "確かめる", "決めて動く"],
+      "description": "演技の狙い（MP10）"
+    },
+    "strength": {
+      "type": "float",
+      "required": false,
+      "default": 1.0,
+      "min": 0.0,
+      "max": 1.0,
+      "description": "身体動作差の割合（0〜1）"
+    },
+    "cue_sec": {
+      "type": "float",
+      "required": false,
+      "default": 0.12,
+      "min": 0.0,
+      "max": 30.0,
+      "description": "合図時刻（秒）"
+    },
+    "reaction_sec": {
+      "type": "float",
+      "required": false,
+      "default": 0.12,
+      "min": 0.0,
+      "max": 5.0,
+      "description": "合図から視線始動までの反応間（秒）"
+    },
+    "attention_target": {
+      "type": "str",
+      "required": false,
+      "default": "手元",
+      "choices": ["手元", "置き先"],
+      "description": "注目先（手元 / 置き先）"
+    },
+    "lookahead_sec": {
+      "type": "float",
+      "required": false,
+      "default": 0.2,
+      "min": 0.09,
+      "max": 3.0,
+      "description": "置き先への先読み秒（2コマ以上）"
+    },
+    "suppress_blink": {
+      "type": "bool",
+      "required": false,
+      "default": true,
+      "description": "決め付近の瞬きを抑えるか"
+    },
+    "partner_pos": {
+      "type": "list",
+      "required": false,
+      "default": [0.05, -1.3, 1.46],
+      "description": "相手の目の世界座標 [x, y, z] (m)"
+    },
+    "partner_start_sec": {
+      "type": "float",
+      "required": false,
+      "default": 2.0,
+      "min": 0.0,
+      "max": 60.0,
+      "description": "相手へ視線を向ける開始秒"
+    },
+    "partner_end_sec": {
+      "type": "float",
+      "required": false,
+      "default": 2.83,
+      "min": 0.5,
+      "max": 65.0,
+      "description": "作業へ戻る終了秒（開始との差が24fpsで11コマ以上）"
+    },
+    "hypothesis": {
+      "type": "str",
+      "required": false,
+      "default": "視線の先読みと反応の間だけで、迷い／決断の伝わり方を切り分ける",
+      "description": "検証する演出仮説"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加メモ"
+    }
+  },
+  "presets": {
+    "hesitate_check": {
+      "label": "ためらう（握った後で待つ）",
+      "defaults": {
+        "intent": "ためらう",
+        "strength": 1.0,
+        "cue_sec": 0.12,
+        "reaction_sec": 0.24,
+        "attention_target": "手元",
+        "lookahead_sec": 0.12,
+        "suppress_blink": false,
+        "partner_start_sec": 2.0,
+        "partner_end_sec": 2.83,
+        "hypothesis": "反応の間を遅らせ手元へ留めることで、ためらいが先に伝わるか確認する"
+      },
+      "overrides": {}
+    },
+    "verify_close": {
+      "label": "確かめる（手元を見ながら低く運ぶ）",
+      "defaults": {
+        "intent": "確かめる",
+        "strength": 0.85,
+        "cue_sec": 0.12,
+        "reaction_sec": 0.12,
+        "attention_target": "手元",
+        "lookahead_sec": 0.16,
+        "suppress_blink": true,
+        "partner_start_sec": 2.0,
+        "partner_end_sec": 2.83,
+        "hypothesis": "瞬きを抑えて手元を追うことで、慎重な確認の意図が伝わるか検証する"
+      },
+      "overrides": {}
+    },
+    "decisive_action": {
+      "label": "決めて動く（速く持ち上げ先読み）",
+      "defaults": {
+        "intent": "決めて動く",
+        "strength": 1.0,
+        "cue_sec": 0.12,
+        "reaction_sec": 0.0,
+        "attention_target": "置き先",
+        "lookahead_sec": 0.24,
+        "suppress_blink": true,
+        "partner_start_sec": 2.0,
+        "partner_end_sec": 2.83,
+        "hypothesis": "反応0秒＋置き先0.24秒先読みで、迷いのなさと次行動の予測可能性が上がるか確認する"
+      },
+      "overrides": {}
+    },
+    "partner_attention": {
+      "label": "相手へ注意（頭と目の連動確認）",
+      "defaults": {
+        "intent": "確かめる",
+        "strength": 0.5,
+        "cue_sec": 0.12,
+        "reaction_sec": 0.08,
+        "attention_target": "置き先",
+        "lookahead_sec": 0.2,
+        "suppress_blink": true,
+        "partner_pos": [0.05, -1.3, 1.46],
+        "partner_start_sec": 2.0,
+        "partner_end_sec": 2.83,
+        "hypothesis": "決め静止後に相手へ目を向け、区間外で作業へ戻る動作が接触を壊さないか確認する"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "acting_brief": "【心理演技・視線ブリーフ】\n- 対象: {target_name}\n- 狙い: {intent}（強さ={strength}）\n- 合図/反応: 合図={cue_sec}s / 反応={reaction_sec}s\n- 注目先/先読み: {attention_target} / 先読み={lookahead_sec}s / 決め瞬き抑制={suppress_blink}\n- 対人視線: 相手座標={partner_pos_json} / 区間={partner_start_sec}s〜{partner_end_sec}s\n- 演出仮説: {hypothesis}\n- 注意: 数値は演技用の調整値であり感情の断定には使わない。attention.limited_frames と画面上の実際の瞳向きを必ず照合する。{extra_notes_lead}",
+    "intent_json": "{{\n  \"狙い\": {intent_json},\n  \"強さ\": {strength},\n  \"合図秒\": {cue_sec},\n  \"反応秒\": {reaction_sec},\n  \"注目先\": {attention_target_json},\n  \"先読み秒\": {lookahead_sec},\n  \"決めで瞬きを抑える\": {suppress_blink_json},\n  \"相手\": {{\n    \"位置m\": {partner_pos_json},\n    \"開始秒\": {partner_start_sec},\n    \"終了秒\": {partner_end_sec}\n  }}\n}}",
+    "blind_eval_prompt": "【案名秘匿ブラインド評価ガイド（MP11 / halo.acting_pair）】\n- 対象: {target_name}（仮説: {hypothesis}）\n- 手順: `python -m halo.acting_pair <案1> <案2> <比較先> --seed <固定値>` で左右を伏せた index.html / pair.mp4 を作成し、回答前に key.json を開かない。\n- 質問項目:\n  1. どちらの案が先に目的を意識しているように見えたか（左 / 右 / 分からない）\n  2. そう見えたおおよその時点（秒またはコマ）\n  3. 違和感があった箇所（目の可動限界、不自然な瞬き、手と道具の接触ずれ）\n- 要因分離: 視線の効果だけを確かめるときは、狙い・強さ・合図・瞬き抑制をそろえて注目先だけを変えた組を追加比較する。"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "halo": 1,
+  "name": "coop_route",
+  "character": {"base":"elyse_body63","hair":{"style":"none"},"outfit":{"type":"none"}},
+  "world": {"ground":{"type":"sand","size":24,"flat":12,"hills":0}},
+  "game": {
+    "title":"光の門をくぐろう",
+    "start":[0,0], "time":120, "life":3, "seed":4,
+    "goal":{"reach":[8,8]},
+    "portals":[{"at":[0,2],"radius":0.65,"target":"../coop","spawn":[0,-1],"label":"星の広場"}]
+  }
+}

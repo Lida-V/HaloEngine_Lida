@@ -1,0 +1,28 @@
+{
+ "enabled": true,
+ "follow": true,
+ "max_mm": 40,
+ "fit": {
+  "chest": {
+   "gain": 1.0,
+   "max_mm": 40,
+   "chest": {
+    "adult": true,
+    "volume_ml": 400,
+    "condition": "bra",
+    "softness": 1.5,
+    "damping": 0.5
+   }
+  },
+  "seat": {
+   "gain": 0.37,
+   "damping": 0.3,
+   "max_mm": 25
+  },
+  "thigh": {
+   "gain": 1.6,
+   "damping": 0.3,
+   "max_mm": 25
+  }
+ }
+}

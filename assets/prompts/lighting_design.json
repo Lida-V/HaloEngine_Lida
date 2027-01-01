@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "id": "lighting_design",
+  "title": "ライティング設計・lighting.json叩き台生成",
+  "category": "ライティング設計",
+  "why_not_full_auto": "逆光・リム・ブルーム・露出のバランスは作品意図そのものであり、自動化による均質化は顔の輪郭線消失やVFX二重発光を招くため。",
+  "cost_tradeoff": {
+    "enables": "カット意図別の照明設計ブリーフと halo.lighting.validate() 互換 lighting.json 叩き台の即時生成",
+    "reduces": "色温度/色指定の排他違反・カット名不一致・光源二重加算による設定手戻りコスト",
+    "increases": "単独点灯比較・無地確認・SHADOW/BLOOM のGPU負荷測定と目視判断コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.lighting",
+    "cli": "python -m halo prompt from-project projects/sample lighting_design --preset toon_rim_hero --emit-json lighting_draft_json --out work/lighting_draft.json",
+    "next_check": "halo.lighting.validate() + 単独点灯・4方向・無地比較（LT01〜03）"
+  },
+  "variables": {
+    "target_name": {
+      "type": "str",
+      "required": true,
+      "description": "対象作品名またはモデル名"
+    },
+    "cut_name": {
+      "type": "str",
+      "required": false,
+      "default": "key",
+      "description": "カット別上書き対象の静止画/ショット名"
+    },
+    "style": {
+      "type": "str",
+      "required": false,
+      "default": "toon",
+      "choices": ["toon", "real"],
+      "description": "描画スタイル（toon / real）"
+    },
+    "sun_yaw": {
+      "type": "float",
+      "required": false,
+      "default": -35.0,
+      "min": -180.0,
+      "max": 180.0,
+      "description": "太陽の方位角（度、-180〜180）"
+    },
+    "sun_pitch": {
+      "type": "float",
+      "required": false,
+      "default": 32.0,
+      "min": 2.0,
+      "max": 88.0,
+      "description": "太陽の仰角（度、2〜88）"
+    },
+    "sun_intensity": {
+      "type": "float",
+      "required": false,
+      "default": 2.2,
+      "min": 0.0,
+      "max": 12.0,
+      "description": "太陽強度（0〜12）"
+    },
+    "sun_temperature": {
+      "type": "float",
+      "required": false,
+      "default": 5800.0,
+      "min": 1000.0,
+      "max": 40000.0,
+      "description": "太陽の色温度（K、1000〜40000）"
+    },
+    "key_light_pos": {
+      "type": "list",
+      "required": false,
+      "default": [1.4, -1.8, 2.0],
+      "description": "補助点光源の座標 [x, y, z] (m)"
+    },
+    "key_light_intensity": {
+      "type": "float",
+      "required": false,
+      "default": 2.5,
+      "min": 0.0,
+      "max": 100.0,
+      "description": "補助点光源の強度（0〜100）"
+    },
+    "key_light_temp": {
+      "type": "float",
+      "required": false,
+      "default": 4800.0,
+      "min": 1000.0,
+      "max": 40000.0,
+      "description": "補助点光源の色温度（K、1000〜40000）"
+    },
+    "rim_color": {
+      "type": "str",
+      "required": false,
+      "hex_color": true,
+      "default": "#fff2d6",
+      "description": "リムライト色（#RRGGBB）"
+    },
+    "rim_intensity": {
+      "type": "float",
+      "required": false,
+      "default": 1.2,
+      "min": 0.0,
+      "max": 16.0,
+      "description": "リムライト強度（0〜16）"
+    },
+    "bloom_threshold": {
+      "type": "float",
+      "required": false,
+      "default": 1.2,
+      "min": 0.0,
+      "max": 64.0,
+      "description": "ブルーム閾値（0〜64）"
+    },
+    "bloom_intensity": {
+      "type": "float",
+      "required": false,
+      "default": 0.25,
+      "min": 0.0,
+      "max": 2.0,
+      "description": "ブルーム強度（0〜2）"
+    },
+    "bloom_source": {
+      "type": "str",
+      "required": false,
+      "default": "emission",
+      "choices": ["all", "emission"],
+      "description": "ブルーム抽出元（all / emission）"
+    },
+    "protect_elements": {
+      "type": "list",
+      "required": false,
+      "default": ["顔の輪郭線と目尻・口角", "VFXの二重発光防止", "無地確認での影の島チェック"],
+      "description": "崩してはならない保護要素"
+    },
+    "extra_notes": {
+      "type": "str",
+      "required": false,
+      "default": "",
+      "description": "追加の演出メモ"
+    }
+  },
+  "presets": {
+    "toon_rim_hero": {
+      "label": "トゥーン・リム強調（主役）",
+      "defaults": {
+        "style": "toon",
+        "sun_yaw": -35.0,
+        "sun_pitch": 34.0,
+        "sun_intensity": 2.0,
+        "sun_temperature": 6000.0,
+        "key_light_pos": [1.4, -1.8, 2.0],
+        "key_light_intensity": 2.2,
+        "key_light_temp": 5200.0,
+        "rim_color": "#fff2d6",
+        "rim_intensity": 1.4,
+        "bloom_threshold": 1.3,
+        "bloom_intensity": 0.2,
+        "bloom_source": "emission"
+      },
+      "overrides": {}
+    },
+    "backlit_drama": {
+      "label": "逆光ドラマ（夕景・髪の縁強調）",
+      "defaults": {
+        "style": "toon",
+        "sun_yaw": 155.0,
+        "sun_pitch": 16.0,
+        "sun_intensity": 3.4,
+        "sun_temperature": 3800.0,
+        "key_light_pos": [-1.2, -2.0, 1.7],
+        "key_light_intensity": 3.8,
+        "key_light_temp": 6500.0,
+        "rim_color": "#ffd29b",
+        "rim_intensity": 2.6,
+        "bloom_threshold": 1.0,
+        "bloom_intensity": 0.45,
+        "bloom_source": "all"
+      },
+      "overrides": {}
+    },
+    "photoreal_hdri": {
+      "label": "写実・環境光基準（HDRI想定）",
+      "defaults": {
+        "style": "real",
+        "sun_yaw": -48.0,
+        "sun_pitch": 42.0,
+        "sun_intensity": 2.8,
+        "sun_temperature": 5600.0,
+        "key_light_pos": [2.2, -2.4, 2.6],
+        "key_light_intensity": 1.5,
+        "key_light_temp": 6800.0,
+        "rim_color": "#dcebff",
+        "rim_intensity": 0.6,
+        "bloom_threshold": 1.8,
+        "bloom_intensity": 0.15,
+        "bloom_source": "emission"
+      },
+      "overrides": {}
+    },
+    "night_multi_lamp": {
+      "label": "夜景・局所灯主体",
+      "defaults": {
+        "style": "real",
+        "sun_yaw": 120.0,
+        "sun_pitch": 22.0,
+        "sun_intensity": 0.35,
+        "sun_temperature": 9000.0,
+        "key_light_pos": [0.9, -1.4, 1.8],
+        "key_light_intensity": 8.5,
+        "key_light_temp": 3000.0,
+        "rim_color": "#a8c8ff",
+        "rim_intensity": 1.1,
+        "bloom_threshold": 0.9,
+        "bloom_intensity": 0.5,
+        "bloom_source": "emission"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "design_prompt": "【ライティング設計ブリーフ】\n- 対象: {target_name}（カット: {cut_name} / スタイル: {style}）\n- 主光(sun): yaw={sun_yaw}° / pitch={sun_pitch}° / 強度={sun_intensity} / 色温度={sun_temperature}K\n- 補助点光源(key_accent): 位置={key_light_pos_json} / 強度={key_light_intensity} / 色温度={key_light_temp}K\n- リム(right): 色={rim_color} / 強度={rim_intensity}\n- ブルーム: 閾値={bloom_threshold} / 強度={bloom_intensity} / 抽出元={bloom_source}\n- 保護要素:\n{protect_elements_bullets}\n- 確認手順: 主光→補助光→リム→ブルームの順に単独点灯し、4方向と無地で影の島・漏れ・線消失を確認する。色温度と直接指定色は同一光源で併用しない。{extra_notes_lead}",
+    "lighting_draft_json": "{{\n  \"version\": 1,\n  \"lights\": [\n    {{\n      \"id\": \"sun\",\n      \"type\": \"directional\",\n      \"yaw\": {sun_yaw},\n      \"pitch\": {sun_pitch},\n      \"intensity\": {sun_intensity},\n      \"temperature\": {sun_temperature}\n    }},\n    {{\n      \"id\": \"key_accent\",\n      \"type\": \"point\",\n      \"position\": {key_light_pos_json},\n      \"range\": 12.0,\n      \"intensity\": {key_light_intensity},\n      \"temperature\": {key_light_temp},\n      \"shadow\": false,\n      \"target\": \"actor\"\n    }}\n  ],\n  \"rim\": {{\n    \"right\": {{\n      \"color\": {rim_color_json},\n      \"intensity\": {rim_intensity},\n      \"width\": 4.0,\n      \"softness\": 0.35,\n      \"depth\": 0.25,\n      \"shadow\": 0.5\n    }},\n    \"hair\": {{\"gain\": 1.4, \"width\": 1.2}},\n    \"skin\": {{\"gain\": 0.6, \"width\": 0.8}}\n  }},\n  \"bloom\": {{\n    \"threshold\": {bloom_threshold},\n    \"knee\": 0.5,\n    \"radius\": 1.5,\n    \"intensity\": {bloom_intensity},\n    \"source\": {bloom_source_json}\n  }},\n  \"shadows\": {{\n    \"softness\": 1.0,\n    \"contact\": 0.5\n  }},\n  \"cuts\": {{\n    {cut_name_json}: {{\n      \"bloom\": {{\n        \"intensity\": {bloom_intensity}\n      }}\n    }}\n  }}\n}}"
+  }
+}

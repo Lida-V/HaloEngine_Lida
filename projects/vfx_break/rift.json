@@ -1,0 +1,21 @@
+{
+  "format":"halo.vfx/1","seed":291,"fps":24,"frames":48,"size":256,"columns":8,
+  "height":3.52,"target":[0,0,0.72],"yaw":12,"pitch":21,
+  "fluid_backend":"cuda","depth_sort":true,
+  "paths":{"fall":[[0,-1.5,0,2.1],[0.10,0,0,0.14],[0.14,0,0,0.14]],
+           "orbit":[[0,0,0,0.14],[0.28,0.72,0.08,0.42],[0.54,0.18,0.6,0.88],[0.78,-0.55,0.15,1.12],[1.02,-0.08,-0.28,1.6],[1.34,0.32,0.1,2.2]]},
+  "nodes":[
+    {"id":"needle","path":"fall","layer":{"type":"stroke","life":0.16,"orient":"path","points":[[0,0,0],[-1.7,0,0]],"width":0.076,"draw_out":0.06,"erase_from":"end","colors":["#3425FF","#00F0FF","#FFFFFF"],"glow":2}},
+    {"id":"shock","delay":0.1,"layer":{"type":"arc","origin":[0,0,0.064],"radius":1.38,"growth":1,"width":0.13,"life":0.77,"draw_out":0.48,"jagged":0.038,"colors":["#4137E4","#13E9FF","#D6FFFF"],"glow":1.3}},
+    {"id":"aftershock","after":"shock","delay":0.08,"layer":{"type":"arc","origin":[0,0,0.086],"radius":1.19,"growth":1,"width":0.034,"life":0.67,"draw_out":0.43,"erase_from":"end","angle":180,"colors":["#B7126D","#FF883E","#FFFCCB"],"glow":1.5}},
+    {"id":"burst","after":"shock","layer":{"type":"particles","life":0.27,"origin":[0,0,0.19],"count":4,"speed":0.3,"width":0.081,"star":1,"star_axis":[1,0,0.18],"star_aspect":4.6,"colors":["#00B9FF","#AEFAFF","#FFFFFF"],"glow":2.2}},
+    {"id":"shell","after":"shock","layer":{"type":"shell","life":0.63,"radius":1.04,"growth":0.95,"origin":[0,0,0.45],"stretch":[1,1,0.7],"sector":265,"angle":-37,"rim":0.97,"warp":0.097,"scroll":1.3,"colors":["#285DDD","#28F8FF","#F5FFFF"],"curves":{"cover":[[0,0],[0.18,0.62],[0.46,1]],"dissolve":[[0.13,0],[0.61,1]],"opacity":[[0,0.83],[0.4,0.48],[0.6,0]]}}},
+    {"id":"veins","after":"shock","layer":{"type":"stroke","life":0.92,"rays":9,"points":[[0,0,0.02],[0.55,0,0.02],[1.5,0,0.027]],"branches":4,"width":0.029,"jitter":0.025,"depth":0.09,"draw_in":0.17,"draw_out":0.67,"colors":["#9225ED","#42DCFF","#DEF8FF"],"glow":1.25}},
+    {"id":"cinders","after":"shock","layer":{"type":"particles","count":96,"life":1.05,"emit":0.16,"lift":4.78,"speed":2.1,"origin":[0,0,0.1],"floor":0.018,"bounce":0.39,"trail":6,"star":0.17,"star_velocity":true,"width":0.014,"flow":1.5,"colors":["#FF3074","#FFAF4D","#FFFFEB"],"glow":1.5}},
+    {"id":"plume","after":"shock","layer":{"type":"gas","origin":[0,0,0.84],"span":2.45,"cells":48,"life":1.56,"emit":0.57,"velocity":[0.45,0,4.8],"lift":11,"swirl":21,"turbulence":42,"cooling":2.6,"radius":0.15,"density":4.6,"bands":10,"colors":["#884CDB","#335CFF","#12CCFC","#72F8FF","#FFFCEC"],"glow":1.12,
+      "curves":{"opacity":[[0,0.16],[0.29,0.84],[0.55,0.83],[0.82,0.55],[1.2,0.16],[1.49,0]]},
+      "jets":[{"t":0.14,"duration":0.22,"at":[0.32,0,-0.62],"velocity":[2.2,0.8,3.7],"radius":0.19},{"t":0.32,"duration":0.23,"at":[-0.37,0.05,-0.48],"velocity":[-1.4,-0.4,4.4],"radius":0.14},{"t":0.53,"duration":0.27,"at":[0,0,0.11],"velocity":[-4,0,2],"radius":0.49,"dye":0}]}},
+    {"id":"orbit","path":"orbit","delay":0.2,"layer":{"type":"arc","orient":"path","radius":0.23,"width":0.045,"growth":0.32,"sweep":238,"life":1.13,"draw_in":0.14,"draw_out":0.41,"curves":{"tilt_x":[[0,21],[0.45,172],[1.13,430]]},"colors":["#FF5D6F","#FFE595","#FFFFFF"]}},
+    {"id":"tail","path":"orbit","lag":0.04,"delay":0.2,"layer":{"type":"particles","count":90,"emit":1.06,"speed":0.28,"gravity":[0,0,0.38],"lift":0.24,"width":0.013,"life":0.4,"trail":4,"star":0.26,"colors":["#FF3549","#FFCC5F","#FFFBE9"]}}
+  ]
+}

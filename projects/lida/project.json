@@ -1,0 +1,27 @@
+{
+ "character": {
+  "base": "lida_face",
+  "body": {
+   "skin": "#fdefe9"
+  },
+  "hair": {
+   "style": "none"
+  },
+  "outfit": {
+   "type": "none"
+  }
+ },
+ "look": {
+  "shade_depth": 0.3,
+  "outline_mm": 2.3
+ },
+ "world": {
+  "sky": {
+   "top": "#cfd6e4",
+   "horizon": "#eceef3",
+   "clouds": 0,
+   "sun_color": "#ffffff",
+   "sun_yaw": -30
+  }
+ }
+}

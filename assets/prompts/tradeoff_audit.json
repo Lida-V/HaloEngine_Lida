@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "tradeoff_audit",
+  "title": "コストトレードオフ・引き継ぎ判断テンプレート",
+  "category": "設計・運用・引き継ぎ",
+  "why_not_full_auto": "何を採用し何を見送るか（正確さ＞表現の質＞速さ＞幅）の優先順位判断と他セッションとの競合回避は、機能仕様だけでなくコスト増減と現場状況を見た意思決定が必要なため。",
+  "cost_tradeoff": {
+    "enables": "機能追加・最適化・引き継ぎの提案書で「能力・削減コスト・増加コスト・判断」を必ず揃える",
+    "reduces": "費用対効果の低い過剰最適化や他セッションとのファイル衝突・手戻りコスト",
+    "increases": "着手前の評価・文書更新にかかる短時間の計画コスト"
+  },
+  "tool_bridge": {
+    "module": "halo.prompts",
+    "cli": "python -m halo prompt render tradeoff_audit --preset feature_eval --vars '{\"target_id\":\"D41\",\"proposal\":\"...\"}'",
+    "next_check": "docs/制作Wiki/開発工程.md・作業台帳.md・変更履歴.md へ反映後 python docs/制作Wiki/wiki.py"
+  },
+  "variables": {
+    "target_id": {
+      "type": "str",
+      "required": true,
+      "description": "対象ID（例: ENG-04, D38, MP04）"
+    },
+    "proposal": {
+      "type": "str",
+      "required": true,
+      "description": "検討する変更・最適化・引き継ぎ内容"
+    },
+    "constraints": {
+      "type": "list",
+      "required": false,
+      "default": ["外部3Dソフト禁止", "最小実行プロファイル維持"],
+      "description": "守るべき制約一覧"
+    },
+    "acceptance": {
+      "type": "str",
+      "required": false,
+      "default": "回帰試験全合格＋確認図目視",
+      "description": "完了・合格条件"
+    }
+  },
+  "presets": {
+    "feature_eval": {
+      "label": "機能追加の採否評価",
+      "defaults": {
+        "acceptance": "単体・回帰試験全合格＋4方向/無地の目視確認"
+      },
+      "overrides": {}
+    },
+    "opt_eval": {
+      "label": "最適化の費用対効果評価",
+      "defaults": {
+        "acceptance": "数値一致（ビット一致または誤差上限内）＋交互計測ベンチ改善"
+      },
+      "overrides": {}
+    },
+    "handoff": {
+      "label": "別セッション・別AIへの引き継ぎ",
+      "defaults": {
+        "acceptance": "再現コマンド・変更範囲・未確認事項・控えパスが揃っていること"
+      },
+      "overrides": {}
+    }
+  },
+  "outputs": {
+    "audit_prompt": "【トレードオフ・判断評価】\n対象ID: {target_id}\n提案: {proposal}\n制約:\n{constraints_bullets}\n完了条件: {acceptance}\n\n以下4点を必ず並べて結論（実施 / 条件付き / 選択式維持 / 保留 / 見送り）を出すこと:\n1. できるようになること\n2. 削減できるコスト（時間・メモリ・手動工数・不具合率）\n3. 代わりに増えるコスト（計算・容量・保守・検証・権利・依存）\n4. 安全策・切り戻し手順",
+    "summary_table_template": "| 対象 | できるようになること | 削減できるコスト | 代わりに増えるコスト | 現時点の判断 |\n|---|---|---|---|---|\n| {target_id}: {proposal} |  |  |  |  |"
+  }
+}
