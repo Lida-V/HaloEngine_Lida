@@ -4,29 +4,62 @@ on:
     branches: [build/os10-dist-0102]
 permissions:
   contents: read
-concurrency: halo-mac-26-test
+concurrency:
+  group: halo-v1-release-0102
+  cancel-in-progress: true
 env:
   ENGINE_SHA: da16c112e54e68935cd25eab294df60ef31a0062
 jobs:
-  inspect-mac:
-    runs-on: macos-26
-    timeout-minutes: 10
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 25
     env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
       HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
-      - name: Check arm64 hardware and runtime
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the Apple Silicon build
         run: |
           uname -m
           sw_vers
-          which uv || true
-          brew list --versions sdl3 molten-vk uv || true
+          test "$(uname -m)" = arm64
           command -v uv >/dev/null || brew install uv
-          uv python install 3.13
-          PY=$(uv python find --managed-python 3.13)
-          echo "$PY"
-          "$PY" -c 'import tkinter as t,sys;print(t.Tcl().eval("info library"),sys.version)'
-          "$PY" -c 'import tkinter as t;r=t.Tk();r.withdraw();r.update();r.destroy();print("TK WINDOW OK")'
+          uv python install 3.13.18
+          uv venv --managed-python --python 3.13.18 .venv
+          uv pip install --only-binary :all: -r requirements.txt numpy==2.6.0 scipy==1.18.1 Pillow==13.0.0
+          .venv/bin/python -c 'import sys,tkinter as t; print(sys.version,sys.base_prefix,t.Tcl().eval("info library"))'
           brew install sdl3 molten-vk
-          otool -L "$(brew --prefix sdl3)/lib/libSDL3.dylib"
-          otool -L "$(brew --prefix molten-vk)/lib/libMoltenVK.dylib"
+      - name: Assemble, sign and test the relocated app
+        run: |
+          curl -fsSL -O https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.0.0/LidaHaloEngine-v1.0.0.0-Release.zip
+          .venv/bin/python -u tools/macos_dist/build.py
+          shasum -a 256 LidaHaloEngine-v1.0.0.0-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-studio
+          path: |
+            LidaHaloEngine-v1.0.0.0-macOS-arm64.zip
+            minimum.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: mac
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-studio
+          path: ready
+      - name: Publish verified Mac app ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/macos_dist/publish.py ready/LidaHaloEngine-v1.0.0.0-macOS-arm64.zip
