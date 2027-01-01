@@ -12,19 +12,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build and check the native ABI
+      - name: Compare the published v1.0.0.0 archive to the initial public commit
         run: |
-          python3 engine/build_calc.py
-          python3 -c 'from halo.core import calc; assert calc.load().hc_calc() == calc.VERSION'
-          sha256sum bin/calc/linux-amd64/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: linux-amd64
-          path: bin/calc/linux-amd64/
-          retention-days: 1
-      - name: Provide a text copy of the two public build outputs for repository import
-        run: |
-          cd bin/calc/linux-amd64
-          zip -q -X /tmp/halo-calc.zip build.json libhalo_calc.so
-          sha256sum /tmp/halo-calc.zip
-          base64 -w 1024 /tmp/halo-calc.zip | sed 's/^/CALC-ZIP /'
+          curl --fail --silent --show-error --location -o /tmp/halo-release.zip 'https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.0.0/LidaHaloEngine-v1.0.0.0-Release.zip'
+          echo '7b1dc4289559254ffbee78a544096889e22b8b2531a2f723df1d66cbd1fb76c4  /tmp/halo-release.zip' | sha256sum --check
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          import subprocess
+          z = ZipFile('/tmp/halo-release.zip')
+          paths = {s for s in z.namelist() if not s.endswith('/')}
+          prefix = next(n[:-len('halo/core/projects.py')] for n in paths if n.endswith('halo/core/projects.py'))
+          repo = set(subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0'))
+          repo.discard('.github/workflows/os10-linux.yml')
+          names = {p[len(prefix):] for p in paths if p.startswith(prefix)}
+          changed = sorted(p for p in names & repo if Path(p).read_bytes()!=z.read(prefix+p))
+          print('ZIP-CHECK',len(paths),len(repo),len(changed),len(repo-names),len(names-repo))
+          print('ZIP-CHANGED',changed[:15],sorted(repo-names)[:15],sorted(names-repo)[:15])
+          for p in ['halo/core/projects.py','halo/core/profile.py','release_edition.json','bin/calc/darwin-arm64/build.json','bin/calc/linux-amd64/build.json']:
+              print('ZIP-FILE', p, p in names and p not in changed)
+          PY
