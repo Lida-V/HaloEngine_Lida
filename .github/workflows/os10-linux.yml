@@ -28,6 +28,17 @@ jobs:
           names = {p[len(prefix):] for p in paths if p.startswith(prefix)}
           changed = sorted(p for p in names & repo if Path(p).read_bytes()!=z.read(prefix+p))
           print('ZIP-CHECK',len(paths),len(repo),len(changed),len(repo-names),len(names-repo))
+          changed = [p for p in changed if Path(p).read_bytes().replace(b'\r\n', b'\n')!=z.read(prefix+p).replace(b'\r\n', b'\n')]
+          print('ZIP-NORMALIZED',len(changed))
+          from halo.core import calc
+          import hashlib,json
+          digest = hashlib.sha256()
+          for p in calc.SOURCES:
+              digest.update(p.encode()+b'\0'+z.read(prefix+p).replace(b'\r\n',b'\n')+b'\0')
+          for target, name in calc.FILES.items():
+              root = prefix+'bin/calc/'+target+'/'
+              info = json.loads(z.read(root+'build.json'))
+              print('ZIP-CALC',target, 'source match',digest.hexdigest()==info['source_sha256'],'binary match', hashlib.sha256(z.read(root+name)).hexdigest()==info['library_sha256'])
           print('ZIP-CHANGED',changed[:15],sorted(repo-names)[:15],sorted(names-repo)[:15])
           for p in ['halo/core/projects.py','halo/core/profile.py','release_edition.json','bin/calc/darwin-arm64/build.json','bin/calc/linux-amd64/build.json']:
               print('ZIP-FILE', p, p in names and p not in changed)
