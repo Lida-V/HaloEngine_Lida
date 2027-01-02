@@ -38,6 +38,8 @@
 
 ---
 
+> **Modeling a character?** [One part per session](docs/CHARACTER_MODELING_GUIDE.md) is the default. Run geometry checks, inspect the turntable and simulate movement before signing off each part.
+
 ## Why LidaHaloEngine?
 
 **LidaHaloEngine** (`v1.0.2.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.

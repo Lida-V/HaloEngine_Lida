@@ -35,6 +35,14 @@ Do **NOT** assume a feature is missing, and do **NOT** hand-craft raw meshes, na
 
 ---
 
+## Character modeling · One part per session
+
+Before editing, read `docs/CHARACTER_MODELING_GUIDE.md` or `docs/キャラクターモデリングガイド/README.md` from the repository root. Start from the last handoff. Default to one part per session. Keep other approved parts fixed.
+
+After shape edits, run `python -m halo check <project>`, `python -m halo mesh <project>` and the guide’s part-specific tests. Inspect `python -m halo notes <project> --spin` and four views with clay. Run `python -m halo rehearse <project> --all --build --sheet review --movie` for motion. Verify body motion first. Only record `--ok-body` with the user's actual approval before testing clothes and hair. Never self-approve.
+
+**人物制作は原則1部位1セッション。** 着手前に上記ガイドを読み、変更前後の数値・目視結果・動作シミュレーションの証拠・残件・次の部位を引き継ぐ。必須検査の未実施、失敗、承認待ちを完了扱いにしない。Fix and retest regressions. Report missing checks as pending and leave evidence paths for the next session.
+
 ## First Checks
 
 Before creating or modifying projects, run:

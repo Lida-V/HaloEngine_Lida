@@ -6,6 +6,42 @@ This guide explains LidaHaloEngine's character modeling philosophy, how to use t
 
 ---
 
+## One part per session
+
+Use a separate session for each part by default. For a new character, establish proportions first, then work through the face, mouth, torso, arms, hands, legs, feet, hair, garments and accessories. Split a complex garment by layer. For a repair, start at the affected part. Finish with a whole-character session.
+
+1. Read the last handoff and compare the current revision with its evidence. Name the part, reference views, files to change, neighboring parts to preserve and acceptance criteria. Capture a baseline before editing an existing model.
+2. Rebuild the edited character. Replace `projects/my_character` with your project folder and choose a fresh output directory per revision. Run these checks after shape changes.
+
+```sh
+python -m halo check projects/my_character
+python -m halo mesh projects/my_character
+python -m halo notes projects/my_character --spin
+python -m halo rehearse projects/my_character --stage 体 --all --build --sheet review/body01 --movie
+```
+
+Inspect the spin, front, three-quarter, side, back and clay views. Compare the full-body shaded, grayscale and wireframe motion views with the baseline. Zoom in on the worst frame. Record numerical results and visual findings separately.
+
+| Part | Additional required evidence |
+|---|---|
+| Face and mouth | Run `python -m halo faces projects/my_character --show 口 --mix あ い う え お --yaw 0 45 90` for mouth edits. Use `python -m halo review projects/my_character --expression blink a smile_a_half` for expressions. Inspect eyelid closure, teeth and lip gaps as applicable. |
+| Torso, arms, hands, legs and feet | Run `python -m halo bends projects/my_character`. Add `joints` for elbows and knees, `hips` for hips and `loops` for shoulders. Check the affected joint at full bend and in motion. Look for collapse, stretch, finger overlap and foot slip. |
+| Hair, clothing and accessories | After body approval, run the clothing stage below. Check attachments, lag, settling and penetration during walking, squatting and the intended action. For skirts run `python -m halo sew projects/my_character --sway 歩く 走る しゃがむ`. For configured layered cloth run `python -m halo overlap projects/my_character --move 歩く しゃがむ --every 1` and compare neighboring layers. |
+| Integration | Repeat applicable checks with all parts visible. Recheck dependent parts after upstream edits, including sleeves after shoulder edits. |
+
+Only after the user has seen and approved body motion, record their exact words with `python -m halo rehearse projects/my_character --ok-body "USER_WORDS"`. Never run this placeholder or approve on their behalf. If approval is still valid, reuse it. Run `python -m halo rehearse projects/my_character --stage 服 --all --build --sheet review/cloth01 --movie` for clothing and hair.
+
+**Handoff required.** Save a short note in the project folder as `引継.md` and read it at the start of the next session.
+
+```text
+Part / revision / changed files / preserved neighbors
+Commands / motion and worst frame / measurements before and after
+Image and movie paths / visual findings / body approval status
+Pass or pending / reason / next part and first check
+```
+
+Fix regressions and rerun the same checks. A missing dependency, unbuilt rig, skipped simulation or missing approval leaves the affected stage pending. Explain any inapplicable check. Do not sign off dependent work until the required evidence is available.
+
 ## Core Modeling Philosophy
 
 1. **Always prioritize the target character design (reference sheet).**
@@ -188,7 +224,7 @@ python -m halo morph projects/my_character --reset                          # De
 
 ## Recommended Modeling & Inspection Workflow
 
-This workflow is a flexible guideline — adapt or reorder steps to suit your project.
+Adapt the construction sequence to your project. The per-part inspections, motion checks and handoff above remain required.
 
 1. **Choose a Starting Base:** Start with `lida_base` via `halo charagen` for original characters. Consult canonical **Lida** (`projects/lida`, 72 parts) ONLY for topology reference and missing-angle volume cues (do NOT use Elyse as a modeling/topology/structural reference).
 2. **Block Body Proportions & Joints:** Check and tune `body.json`, `form.json`, and `outline.json`. Inspect elbow/knee/hip deformation and loop flow:
