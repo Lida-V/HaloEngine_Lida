@@ -81,7 +81,7 @@ python -m halo doctor --run     # 检测当前系统就绪状态与可选功能
 
 ### macOS（Apple Silicon）
 
-[下载 HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip)（支持 Apple Silicon，macOS 15.0 及以上）。解压后将 `HaloStudio.app` 拖入「应用程序」打开。已内置 Python、Tk、NumPy、SciPy、Pillow、SDL3 与 MoltenVK；MP4 导出与检验需另行安装 FFmpeg 与 ffprobe。
+[下载 HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.2.0.0/LidaHaloEngine-v1.2.0.0-macOS-arm64.zip)（支持 Apple Silicon，macOS 15.0 及以上）。解压后将 `HaloStudio.app` 拖入「应用程序」打开。已内置 Python、Tk、NumPy、SciPy、Pillow、SDL3 与 MoltenVK；MP4 导出与检验需另行安装 FFmpeg 与 ffprobe。
 
 应用采用 ad-hoc 签名，未包含 Developer ID 签名与 Apple 公证，首次启动时 macOS 可能会拦截，可参考 [Apple 支持说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)。新建项目默认保存在「文稿」下的 `LidaHaloProjects` 文件夹；删除旧版安装目录前，请先备份其中的项目文件。
 

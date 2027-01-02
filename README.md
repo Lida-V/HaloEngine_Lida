@@ -82,7 +82,7 @@ Double-click **`HaloStudio.cmd`** (or run `python -m halo.ui.hub`) to open the m
 
 ### macOS (Apple Silicon)
 
-[Download HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip) for Apple Silicon running macOS 15.0 or later. Unzip, move `HaloStudio.app` to Applications and open it. Python, Tk, NumPy, SciPy, Pillow, SDL3 and MoltenVK are included. MP4 export and verification require external FFmpeg and ffprobe.
+[Download HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.2.0.0/LidaHaloEngine-v1.2.0.0-macOS-arm64.zip) for Apple Silicon running macOS 15.0 or later. Unzip, move `HaloStudio.app` to Applications and open it. Python, Tk, NumPy, SciPy, Pillow, SDL3 and MoltenVK are included. MP4 export and verification require external FFmpeg and ffprobe.
 
 The app carries an ad-hoc signature. It has no Developer ID signature or Apple notarization, so macOS may block the first launch. See [Apple Support](https://support.apple.com/guide/mac-help/mh40616/mac). New projects normally go to `LidaHaloProjects` in Documents. Back up any projects saved inside an older installation before removing it.
 

@@ -82,7 +82,7 @@ python -m halo doctor --run     # OS ごとの利用可能機能・不足項目�
 
 ### macOS（Apple Silicon）
 
-[HaloStudio.app をダウンロード](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip)（macOS 15.0 以降、Apple Silicon）。ZIP を展開し、`HaloStudio.app` を「アプリケーション」に移して開きます。Python・Tk・NumPy・SciPy・Pillow・SDL3・MoltenVK は同梱しています。MP4 の出力・検査には別途 FFmpeg と ffprobe が必要です。
+[HaloStudio.app をダウンロード](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.2.0.0/LidaHaloEngine-v1.2.0.0-macOS-arm64.zip)（macOS 15.0 以降、Apple Silicon）。ZIP を展開し、`HaloStudio.app` を「アプリケーション」に移して開きます。Python・Tk・NumPy・SciPy・Pillow・SDL3・MoltenVK は同梱しています。MP4 の出力・検査には別途 FFmpeg と ffprobe が必要です。
 
 アドホック署名済みです。Apple の Developer ID 署名と公証は未実施のため、初回起動時に macOS がブロックする場合があります。[Apple の案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)もご確認ください。新規作品の既定の保存先は書類フォルダ内の `LidaHaloProjects` です。旧版で作った作品は旧フォルダを削除する前に別の場所に保管してください。
 
