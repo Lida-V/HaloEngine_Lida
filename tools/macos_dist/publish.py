@@ -77,4 +77,8 @@ This patch fixes native library loading on macOS and Linux, project storage and 
     print("PUBLISHED", live["html_url"])
 
 if __name__ == "__main__":
-    publish(Path(sys.argv[1]))
+    # Existing tag. Validate artifacts only, leaving the live assets untouched.
+    folder = Path(sys.argv[1])
+    assert digest(folder/SOURCE) == (folder/"source.sha256").read_text().strip()
+    assert (folder/"minimum.txt").read_text().strip() == "15.0"
+    print("Rebuild for manual release review", digest(folder/MAC))

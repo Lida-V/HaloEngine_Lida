@@ -5,12 +5,17 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-COMMIT = "4b3596556d124c923eb4ac9b9eb6089c60260585"
+BASE = "4b3596556d124c923eb4ac9b9eb6089c60260585"
+COMMIT = "bb526671dc4170aa9fae69cf6f35a5af470ab0bd"
 NAME = "LidaHaloEngine-v1.0.2.0"
 root = Path("engine-src")
 def git(*args):
     return subprocess.check_output(["git", "-C", root, *args])
 
+assert git("rev-parse", "HEAD").decode().strip() == BASE
+assert not git("status", "--porcelain")
+git("fetch", "--depth=1", "origin", COMMIT)
+git("checkout", "--detach", COMMIT)
 assert git("rev-parse", "HEAD").decode().strip() == COMMIT
 assert not git("status", "--porcelain")
 version = NAME.split("-v")[1]
