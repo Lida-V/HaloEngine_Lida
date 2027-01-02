@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "LidaHaloEngine v1.0.2.0 public release manifest",
+  "description": "LidaHaloEngine v1.1.0.0 public release manifest",
   "allow_globs": [
     ".gitignore",
     "VERSION",
@@ -15,6 +15,7 @@
     "THIRD_PARTY_LICENSES.txt",
     "README.md",
     "README.ja.md",
+    "README.zh-CN.md",
     "release_edition.json",
     "*.cmd",
     "ModelKit.sh",

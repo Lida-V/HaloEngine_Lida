@@ -65,15 +65,15 @@ def _i18n():
         return None
 
 
-def _t(ja, en):
+def _t(ja, en, zh=None):
     m = _i18n()
     if m is not None and hasattr(m, "t"):
-        return m.t(ja, en=en)
+        return m.t(ja, en=en, zh=zh)
     return ja
 
 
 def _extract_lang_flag(argv):
-    """Apply --lang en|ja before building parsers so --help is localized immediately."""
+    """Apply --lang en|ja|zh before building parsers so --help is localized immediately."""
     items = list(sys.argv[1:] if argv is None else argv)
     lang = None
     for i, tok in enumerate(items):
@@ -85,8 +85,10 @@ def _extract_lang_flag(argv):
             lang = tok.split("=", 1)[1]
     if lang is not None:
         m = _i18n()
-        if m is not None and lang in getattr(m, "ACTIVE_LANGS", ("en", "ja")):
-            m.set_lang(lang, persist=False)
+        if m is not None:
+            norm = m.normalize_lang(lang) if hasattr(m, "normalize_lang") else lang
+            if norm in getattr(m, "ACTIVE_LANGS", ("en", "ja", "zh")):
+                m.set_lang(norm, persist=False)
 
 
 def cmd_lang(a):
@@ -174,9 +176,6 @@ def cmd_sim_policy(a):
 
 def cmd_test(a):
     """試験をまとめて回す（halo/regress.py）"""
-    if not (ROOT / "tests/suite.json").is_file():
-        raise SpecError(_t("配布版に開発用試験は含まれません。python -m halo doctor --run で診断できます。",
-                           "Development tests are not bundled. Run python -m halo doctor --run for diagnostics."))
     from . import regress
     if a.list:
         return dict(ok=True, tests=regress.table(first_release=a.first_release))
@@ -994,13 +993,14 @@ def main(argv=None):
         description=_t(
             "LidaHaloEngine — 3Dキャラクター・映像・ワールド統合エンジン",
             "LidaHaloEngine — Standalone 3D Character, Film & World Engine",
+            "LidaHaloEngine — 独立 3D 角色・影视・世界一体化引擎",
         ),
     )
     p.add_argument(
         "--lang",
-        choices=("en", "ja"),
+        choices=("en", "ja", "zh"),
         default=None,
-        help=_t("表示言語を切り替え（en / ja）", "Override display language (en / ja)"),
+        help=_t("表示言語を切り替え（en / ja / zh）", "Override display language (en / ja / zh)", "切换显示语言（en / ja / zh）"),
     )
     q = p.add_subparsers(dest="cmd", required=True)
     commands = {}
@@ -1009,9 +1009,9 @@ def main(argv=None):
         commands[n] = (h, x)
         if project: x.add_argument("project")
         return x
-    x = add("lang", cmd_lang, _t("表示言語（en / ja）を確認・切替", "Show or switch display language (en / ja)"), False)
-    x.add_argument("code", nargs="?", choices=("en", "ja"), help=_t("設定する言語コード（en / ja）", "Language code to set (en / ja)"))
-    x.add_argument("--save", action="store_true", help=_t("ユーザー設定ファイルに保存", "Persist language to user config"))
+    x = add("lang", cmd_lang, _t("表示言語（en / ja / zh）を確認・切替", "Show or switch display language (en / ja / zh)", "查看或切换显示语言（en / ja / zh）"), False)
+    x.add_argument("code", nargs="?", choices=("en", "ja", "zh"), help=_t("設定する言語コード（en / ja / zh）", "Language code to set (en / ja / zh)", "要设置的语言代码（en / ja / zh）"))
+    x.add_argument("--save", action="store_true", help=_t("ユーザー設定ファイルに保存", "Persist language to user config", "保存到用户配置文件"))
     from . import capabilities as _cap
     _cap.register(add("capabilities", _cap.run, _t("エンジン全13領域の機能・9スタジオ・CLI・収録アセット一覧（AI初回確認用）", "Complete 13-domain capability map, 9 studios, CLI & live inventory (run first)"), False))
     _cap.register(add("features", _cap.run, _t("capabilities の別名", "Alias for capabilities"), False))

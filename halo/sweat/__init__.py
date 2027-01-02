@@ -6,6 +6,7 @@ import math
 import sys
 import numpy as np
 from .physics import Physics, water, muscle_heat, bind_heat
+from .glands import Detail
 
 LIB = Path(__file__).resolve().parents[2] / "work/Sweat/lib"
 PARTS = "head neck chest back pelvis left_shoulder left_arm left_hand right_shoulder right_arm right_hand left_thigh left_leg left_foot right_thigh right_leg right_foot".split()
@@ -62,7 +63,7 @@ class Body:
         self.history = []
 
     def advance(self, climate, seconds):
-        if not math.isfinite(seconds) or not 0 < seconds <= 7200:
+        if not math.isfinite(seconds) or not 1.e-12 < seconds <= 7200:
             raise ValueError("区間は0秒超〜7200秒")
         while seconds>1e-12:
             dt = min(seconds, self.physics.step)
@@ -139,7 +140,7 @@ class Body:
 
 
 def simulate(settings):
-    unknown = set(settings) - {"body", "climate", "phases", "physics", "art"}
+    unknown = set(settings) - {"body", "climate", "phases", "physics", "art", "detail", "materials"}
     if unknown:
         raise ValueError(f"不明な項目 {unknown}")
     c = Climate(**settings.get("climate", {}))
@@ -149,13 +150,16 @@ def simulate(settings):
     body = Body(**settings.get("body", {}),physics=Physics(**settings.get("physics",{})))
     from .art import Track
     body.track = Track(**settings.get("art",{}))
+    body.detail = Detail(**settings.get("detail",{}))
+    from .fabric import overrides
+    body.materials = overrides(body.detail,settings.get("materials",{}))
     for phase in phases:
         args = dict(phase)
         duration = args.pop("seconds")
         watts = args.pop("muscle_W",{})
         if set(watts)-set(PARTS): raise ValueError("筋発熱の部位名を確認してください")
         body.load = np.array([watts.get(name,0.) for name in PARTS],float)
-        if not np.all(body.load>=0) or body.load.sum()>1200:
+        if body.load.shape!=(17,) or not np.all(body.load>=0) or body.load.sum()>1200:
             raise ValueError("筋の追加発熱は合計0〜1200 W")
         if body.load.any():
             if args.get("par",1.)!=1.: raise ValueError("筋発熱と活動倍率は重ねられません")

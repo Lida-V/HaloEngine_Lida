@@ -46,10 +46,22 @@ def dispatch(argv):
                 print(str(exc),file=sys.stderr)
                 return 2
         if argv[1:] in (["--help"],["-h"]):
-            print("人物物理　produce 作品 「物理演算 頬と二の腕の接触だけ、弱め」 [--ai] (--plan | --apply | --out 新規先)")
-            print("演出評価と再制作　produce 作品 --request 依頼.json --intent 演出 --improve --out 新規先")
-            print("  --cue greeting で笑顔・会釈・右手・重心の挨拶を比較")
-            print("  produce 初稿 (--revise 修正指示 | --feedback 回答.json) (--plan | --out 新規先)")
+            from . import i18n as _i18n
+            if _i18n.is_zh():
+                print("人物物理　produce 作品 「物理演算 頬と二の腕の接触だけ、弱め」 [--ai] (--plan | --apply | --out 输出目录)")
+                print("演出评估与重制　produce 作品 --request 需求.json --intent 演出 --improve --out 输出目录")
+                print("  --cue greeting 比较微笑、点头、右手与重心的问候动作")
+                print("  produce 初稿 (--revise 修改指令 | --feedback 反馈.json) (--plan | --out 输出目录)")
+            elif _i18n.is_en():
+                print("Actor physics: produce <project> <instruction> [--ai] (--plan | --apply | --out <new_dir>)")
+                print("Film review & revise: produce <project> --request req.json --intent ... --improve --out <new_dir>")
+                print("  --cue greeting compares smile, bow, right hand, and COM greeting")
+                print("  produce <draft> (--revise <note> | --feedback feedback.json) (--plan | --out <new_dir>)")
+            else:
+                print("人物物理　produce 作品 「物理演算 頬と二の腕の接触だけ、弱め」 [--ai] (--plan | --apply | --out 新規先)")
+                print("演出評価と再制作　produce 作品 --request 依頼.json --intent 演出 --improve --out 新規先")
+                print("  --cue greeting で笑顔・会釈・右手・重心の挨拶を比較")
+                print("  produce 初稿 (--revise 修正指示 | --feedback 回答.json) (--plan | --out 新規先)")
     from .cli import main
     return main(argv)
 

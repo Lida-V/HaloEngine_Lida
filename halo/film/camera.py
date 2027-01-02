@@ -26,7 +26,7 @@ TYPES = {
     "over_shoulder": {"target": "ahead", "from": dict(of="face", back=.62, side=.30, up=.06), "lens": 38, "x": .42, "y": .45},
     "pov": {"target": "ahead", "from": dict(of="face", back=-.16, side=0, up=0), "lens": 24}, "close_eyes": dict(target="face", size=1.25, lens=85, y=.5),
 }
-KEYS = {"type", "target", "from", "to", "ease", "follow", "lag", "shake", "lock", "yaw_from", "keep_clear", *NUM}
+KEYS = {"reframe", "type", "target", "from", "to", "ease", "follow", "lag", "shake", "lock", "yaw_from", "keep_clear", *NUM}
 
 
 @dataclass
@@ -94,6 +94,9 @@ def noise(n, fps, hz, seed):
 def _merge(cam):
     cam = dict(cam or {}); bad = set(cam) - KEYS
     if bad: raise ValueError(f"camera: 知らない項目 {', '.join(sorted(bad))}。使えるのは {', '.join(sorted(KEYS))}")
+    if "reframe" in cam:
+        from .reframe import validate
+        validate(cam["reframe"])
     ty = cam.pop("type", None)
     if ty is not None and ty not in TYPES: raise ValueError(f"camera.type: {ty!r} は使えません。使えるのは {', '.join(TYPES)}")
     base = TYPES.get(ty, {}); out = {**base, **cam}
@@ -165,6 +168,9 @@ def _blend(keys, u, kind):
 def _solve(s, n, start, fps, A, height, aspect, seed):
     cam = _merge(s.get("camera")); keys = _keys(cam); F = n; at = slice(start, start + n); u = np.arange(n) / max(n - 1, 1); notes = []; sc = float(A.get("scale", 1.))
     B = {k: (v if k in SCALARS or np.ndim(v) == 0 else np.asarray(v, float)[at] if len(v) > 1 else np.broadcast_to(np.asarray(v, float), (n,) + np.shape(v)[1:])) for k, v in A.items()}; i, j, w = _blend(keys, u, cam.get("ease", "smooth")); K = [k for _, k in keys]
+    if "reframe" in cam:
+        from .reframe import original_space
+        B = original_space(s, B, height)
     follow = cam.get("follow", True); fo = 1. if follow is True else 0. if follow is False else float(follow); lag = float(cam.get("lag", .12)) * fps
     face = np.broadcast_to(np.asarray(B.get("facing", 0.), float), (n,)); fr = cam.get("yaw_from", "start"); base = dict(start=np.full(n, face[0]), body=smooth(face, .3 * fps), world=np.zeros(n)).get(fr)
     if base is None: raise ValueError("camera.yaw_from: start（カットの頭の体の向き）, body（いつも体の向き）, world のどれか")
@@ -251,6 +257,12 @@ def cameras(shots, fps, anchors, height=lambda x, y: 0., aspect=16 / 9, seed=1):
         if k not in SCALARS and len(v) not in (1,) and len(v) < F: raise ValueError(f"anchors.{k}: {len(v)} コマしかありません（必要なのは {F}）")
     out = []
     for q, (s, (a, n)) in enumerate(zip(shots, fr)):
-        try: out.append(_solve(s, n, a, fps, A, height, aspect, seed + q))
+        try:
+            result = _solve(s, n, a, fps, A, height, aspect, seed + q)
+            if "reframe" in result.spec:
+                from .reframe import active, apply
+                if layer := active(s):
+                    apply(result, layer, height)
+            out.append(result)
         except (ValueError, KeyError) as e: raise ValueError(f"movie.shots[{q}]（{s.get('name', q + 1)}）: {e}") from e
     return out

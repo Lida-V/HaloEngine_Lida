@@ -207,7 +207,25 @@ def balls(base, D, P):
     o = _legs(base); rig, f, key = base.rig, base.face, base.drive(D); all_ = np.unique(np.concatenate([q[1] for q in o])); X = posed(f, base, D, P, all_, key); pel = D[rig.i["Pelvis"]]; C, R = [], []
     for i, m, less, _, ax in o:
         Y = np.einsum("fji,fnj->fni", D[i], X[:, np.searchsorted(all_, m)] - P[i][:, None]); c, r = _ring(Y[..., ax]); z = np.median(Y[..., ax[2]], 1); at = np.zeros((len(c), 3)); at[:, ax[:2]] = c; at[:, ax[2]] = z; axis = np.einsum("fij,j->fi", D[i], [0., 0., -1.]); lift = np.degrees(np.arccos(np.clip(-np.einsum("fij,fi->fj", pel, axis)[:, 2], -1, 1))); C.append(np.einsum("fij,fj->fi", D[i], at) + P[i]); R.append(r + ROOM - (less if less < 0 else less * np.clip(1 - lift / 35, 0, 1)))
-    return np.stack(C, 1), np.stack(R, 1), np.array([q[3] for q in o])
+    outward = [q[3] for q in o]
+    # 事前計算だけ、肌の外へ出るかかと・靴底も当てる。足とつま先は別に曲がる。
+    for part in getattr(base, "skirt_footwear", ()):
+        for side in ("L", "R"):
+            weight = sum((np.asarray(v) for k, v in part.W.items()
+                          if k in (f"Foot.{side}", f"Toes.{side}")), np.zeros(len(part.V)))
+            ids = np.flatnonzero(weight > .5)
+            if not len(ids):
+                continue
+            # 立ち姿で約3cmの升に分け、スキニング後の各升を包む球を足す。
+            _, cell = np.unique(np.floor(part.V[ids] / .03), axis=0, return_inverse=True)
+            V = posed(part, base, D, P, ids, key)
+            for j in range(cell.max() + 1):
+                points = V[:, cell.ravel() == j]
+                center = (points.min(1) + points.max(1)) / 2
+                C.append(center)
+                R.append(np.linalg.norm(points - center[:, None], axis=2).max(1) + .012)
+                outward.append(.5)
+    return np.stack(C, 1), np.stack(R, 1), np.array(outward)
 
 
 def attach(base, folder, rows=None):

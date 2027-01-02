@@ -205,13 +205,19 @@ class Stage:
 
     def plan(s, shots, fps, size):
         """カットの列から、全コマの姿勢・カメラ・表情・演出を決める"""
+        if any("reframe" in (q.get("camera") or {}) for q in shots):
+            from .film.reframe import placed
+            shots = [placed(q) for q in shots]
         footsteps.reset(s.world)
         if getattr(s,"damage",None):
             s.damage.detach(s)
             s.damage = None
         P = Plan(); P.shots, P.fps, P.size = shots, fps, size; fr = film.shot_frames(shots, fps); F = P.F = fr[-1][0] + fr[-1][1]; P.report = {}; asp = size[0] / size[1]
         from .core import sim_policy
-        P.sim_plan = getattr(s, "sim_override", None) or sim_policy.runtime("film")
+        P.sim_plan = dict(getattr(s, "sim_override", None) or sim_policy.runtime("film"))
+        P.sim_plan["film_cache"] = dict(P.sim_plan["film_cache"])
+        if not cache.enabled():
+            P.sim_plan["film_cache"]["reuse_physics_bake"] = False
         P.impacts = [item | dict(t=a/fps+item.get("t",0)) for q,(a,_) in zip(shots,fr)
                      for item in q.get("vfx",[]) if "crater" in item or "demolition" in item]
         if P.impacts:
@@ -253,15 +259,15 @@ class Stage:
         extra_resway = _pick_kwargs(move.resway, floor_z=floor_z)
         if phys_custom is not None and has_dict_physics:
             extra_resway["physics"] = dict(phys_custom, enabled=True)
-        cache = None
+        sway_cache = None
         if P.sim_plan["film_cache"]["reuse_physics_bake"] and s.base.chains and not resume:
             from .move.sway import CutCache
             limit = min(128, P.sim_plan["vfx"]["cache_mb"] // 4) * 1024**2
             if getattr(getattr(s, "_sway_cache", None), "limit", None) != limit:
-                s._sway_cache = CutCache(limit)
-            cache = s._sway_cache
-            before = cache.hits, cache.misses
-            extra_resway["cut_cache"] = cache
+                s._sway_cache = CutCache(limit, persist=True)
+            sway_cache = s._sway_cache
+            before = sway_cache.hits, sway_cache.misses, sway_cache.disk_hits
+            extra_resway["cut_cache"] = sway_cache
         else:
             s._sway_cache = None
         heading = D if turned else m.D
@@ -269,9 +275,9 @@ class Stage:
             return move.resway(rig, s.base.chains if enabled else [], m, heading, fps, s.scale, wind, base=body, **extra_resway)
         m = resume.step("sway", s, body, fr, sway, heading) if resume and enabled else sway()
         P.report = m.report
-        if cache is not None:
-            P.sim_plan["film_cache"].update(hits=cache.hits-before[0], misses=cache.misses-before[1],
-                                            bytes=cache.size)
+        if sway_cache is not None:
+            P.sim_plan["film_cache"].update(hits=sway_cache.hits-before[0], misses=sway_cache.misses-before[1],
+                                            disk_hits=sway_cache.disk_hits-before[2], bytes=sway_cache.size)
         # 手を、揺れないスカートの布の外へ。踊りは拍と決めの時刻に合わせた腕なので動かさない（開く間に、決めが数コマ遅れる）
         from .bends import arms; dances = [isinstance(x.get("motion"), dict) and x["motion"].get("type") == "dance" for x in shots]; fixed = [True if on else (m.props[k] if len(m.props) else None) for k, on in enumerate(dances)]
         m.D, m.P, opened = arms.clear(s.base, m.D, m.P, fr and [(a, a + n) for a, n in fr], fps, fixed)
@@ -468,7 +474,9 @@ class Stage:
                 r = film.write(path, (cap.draw(a, f) for f, a in enumerate(edited)), fps, au)
         from .move.packs import write_credits
         write_credits(path, P.report)
-        return dict(movie=str(path), frames=P.F, plan_seconds=round(t1 - t, 1), render_seconds=round(time.time() - t1, 1), motion=P.report, notes=[f"{c.name}: {n}" for c in P.cams for n in c.notes]), P
+        return dict(movie=str(path), frames=P.F, plan_seconds=round(t1 - t, 1), render_seconds=round(time.time() - t1, 1),
+                    film_cache=getattr(P,"sim_plan",{}).get("film_cache",{}),
+                    motion=P.report, notes=[f"{c.name}: {n}" for c in P.cams for n in c.notes]), P
 
 
 class Plan:

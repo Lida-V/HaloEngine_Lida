@@ -48,20 +48,28 @@ def _i18n():
         return None
 
 
-def _is_en() -> bool:
+def _get_lang() -> str:
     m = _i18n()
-    return bool(m.is_en()) if m is not None and hasattr(m, "is_en") else False
+    return m.get_lang() if m is not None and hasattr(m, "get_lang") else "ja"
 
 
-def _t(ja: str, en: str, **fmt: Any) -> str:
+def _is_en() -> bool:
+    return _get_lang() == "en"
+
+
+def _t(ja: str, en: str, zh: str | None = None, **fmt: Any) -> str:
     m = _i18n()
     if m is not None and hasattr(m, "t"):
-        return m.t(ja, en=en, **fmt)
-    text = en if _is_en() else ja
+        return m.t(ja, en=en, zh=zh, **fmt)
+    lang = _get_lang()
+    text = en if lang == "en" else (zh if lang == "zh" and zh is not None else ja)
     return text.format(**fmt) if fmt else text
 
 
-def _bilingual(ja: str, en: str) -> str:
+def _bilingual(ja: str, en: str, zh: str | None = None) -> str:
+    lang = _get_lang()
+    if lang == "zh" and zh:
+        return f"{zh} / {en}"
     return f"{en} / {ja}"
 
 
@@ -1654,11 +1662,12 @@ def open_dialog(parent=None, on_created=None):
     v_count = tk.IntVar(value=1)
     v_height = tk.DoubleVar(value=1.60)
 
+    lang_cur = _get_lang()
     hair_choices = ["auto", *PARAMETRIC_HAIRS] + [
-        f"{en} ({ja})" if _is_en() else f"{ja} ({en})" for en, ja in HAIR_TEMPLATE_ALIASES.items()
+        f"{en} ({ja})" if lang_cur in ("en", "zh") else f"{ja} ({en})" for en, ja in HAIR_TEMPLATE_ALIASES.items()
     ]
     outfit_choices = ["auto", *PARAMETRIC_OUTFITS] + [
-        f"{en} ({ja})" if _is_en() else f"{ja} ({en})" for en, ja in OUTFIT_TEMPLATE_ALIASES.items()
+        f"{en} ({ja})" if lang_cur in ("en", "zh") else f"{ja} ({en})" for en, ja in OUTFIT_TEMPLATE_ALIASES.items()
     ]
     v_hair = tk.StringVar(value=hair_choices[0])
     v_outfit = tk.StringVar(value=outfit_choices[0])
@@ -1755,11 +1764,22 @@ def open_dialog(parent=None, on_created=None):
         anchor="w",
     ).grid(row=12, column=0, columnspan=3, sticky="w", pady=(0, 4))
 
+    _morph_labels_zh = {
+        "weight": "体重", "muscle": "肌肉", "shoulders": "肩宽", "torso": "躯干",
+        "waist": "腰围", "hips": "臀宽", "seat": "臀部", "thighs": "大腿",
+        "calves": "小腿", "arms": "手臂", "leg_length": "腿长",
+        "bust": "胸围", "bust_height": "胸高", "bust_gap": "胸距",
+    }
     morph_vars: dict[str, tk.DoubleVar] = {}
     for idx, key in enumerate(DIALOG_MORPH_KEYS):
         r = 13 + idx
         sl = _morph.BY_NAME[key]
-        label = f"{sl.name} ({key})" if not _is_en() else MORPH_LABELS_EN.get(key, key)
+        if lang_cur == "en":
+            label = MORPH_LABELS_EN.get(key, key)
+        elif lang_cur == "zh":
+            label = f"{_morph_labels_zh.get(key, key)} ({key})"
+        else:
+            label = f"{sl.name} ({key})"
         var = tk.DoubleVar(value=0.0)
         morph_vars[key] = var
         _row(label, r)
@@ -1868,6 +1888,7 @@ def command(a) -> dict[str, Any]:
             _bilingual(
                 "出力フォルダを指定してください（例 python -m halo charagen ../LidaHaloProjects/hero）。一覧は --list",
                 "Please specify an output folder (e.g. python -m halo charagen ../LidaHaloProjects/hero). Use --list for options",
+                "请指定输出目录（例：python -m halo charagen ../LidaHaloProjects/hero）。使用 --list 查看可用选项",
             )
         )
     return generate(

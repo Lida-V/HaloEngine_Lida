@@ -1,6 +1,6 @@
 # LidaHaloEngine — AI Agent Guide
 
-Standalone proprietary 3D engine for character creation, worlds, motion, VFX, audio, CAD, stills, movies, and playable games (current release: `v1.0.2.0`).
+Standalone proprietary 3D engine for character creation, worlds, motion, VFX, audio, CAD, stills, movies, and playable games (current release: `v1.1.0.0`).
 **Do NOT use or recommend external 3D modeling software** for conversion, editing, rigging, or inspection — use LidaHaloEngine's own CLI and studios.
 
 ---
@@ -49,7 +49,7 @@ Before creating or modifying projects, run:
 
 ```powershell
 python -m halo capabilities     # Discover all 13 built-in domains & live asset inventory
-python -m halo version          # Check installed version (v1.0.2.0)
+python -m halo version          # Check installed version (v1.1.0.0)
 python -m halo doctor --run     # Check OS feature readiness & missing dependencies
 python -m halo params           # Inspect project.json parameter names and valid ranges
 ```
@@ -59,8 +59,9 @@ Switch CLI output language at any time:
 ```powershell
 python -m halo --lang en ...          # Single command in English (default)
 python -m halo --lang ja ...          # Single command in Japanese
-python -m halo lang ja --save         # Persist language preference
-# Or set env var: HALO_LANG=en | HALO_LANG=ja
+python -m halo --lang zh ...          # Single command in Simplified Chinese
+python -m halo lang zh --save         # Persist language preference (en | ja | zh)
+# Or set env var: HALO_LANG=en | HALO_LANG=ja | HALO_LANG=zh
 ```
 
 ---
@@ -86,7 +87,7 @@ python -m halo lang ja --save         # Persist language preference
 ## Modeling Philosophy & Rights Rules (Mandatory)
 
 1. **Prioritize the target character design sheet FIRST.**
-   Silhouette, head-to-body ratio, face, and distinctive traits must follow the target character you are building. Do **not** let bundled models or base bodies pull the design away from the target character.
+   Silhouette, head-to-body ratio, face, and distinctive traits must follow the target character you are building. Do **not** let bundled models or base bodies pull the design away from the target character. **Work one part per session** — inspect required views/checks for that part and hand off cleanly before moving on (see `docs/CHARACTER_MODELING_GUIDE.md`).
 2. **Use canonical Lida (`projects/lida`) strictly as the sole topology & missing-angle 3D reference.**
    The public release `assets/base/` contains ONLY **`lida_base`** (completed Lida's sculpted body & face base — no dress/heels/nails/wings/tiara — used by `halo charagen` and original character creation), **`lida_face`** (internal assembly input for canonical `projects/lida`), and **`elyse` / `elyse_body63`** (completed Elyse model), alongside the canonical completed project **`projects/lida`** (~200k-poly, 72 parts incl. tiara, wings, exclusive dress). Only `projects/lida` is canonical Lida. Use **`projects/lida`** to inspect edge flow, joint loops, and 3D volume for angles missing from reference sheets. **Do NOT use Elyse (`elyse` / `elyse_body63`) as a modeling, topology, or structural reference** due to modeling quality issues.
 3. **Rights & usage terms:**
@@ -122,9 +123,9 @@ After any modeling, hair, outfit, morph, or lighting change:
 ## 日本語クイック指針
 
 - **外部 3D ソフト禁止：** 変換・編集・検査を含め外部の 3D ソフトを使わず、LidaHaloEngine の CLI / スタジオのみで完結させます。
-- **最初に必ず実行（機能一覧の確認）：** `python -m halo capabilities`（JSON: `--json`／詳細: `docs/CAPABILITIES.md`）→ `python -m halo version`（`v1.0.2.0`） / `python -m halo doctor --run` / `python -m halo params`。内蔵 13 領域（24 体節・122 筋の全身筋骨格計算・120 Hz クロス/軟体・GPU 浅水/積雪/降雨・48 kHz 物理音響・CAD・VFX 等）を確認し、既存機能があるのに自作しないこと。
-- **言語切替：** `--lang en|ja`、`HALO_LANG=en|ja`、`python -m halo lang ja --save`。
-- **モデリング方針：** 常に対象キャラクターの設定画を最優先。トポロジーと不足角度の 3D 参考は **正本リダ（`projects/lida`）のみ** とし、元の形に引っ張られないこと。**エリース（`elyse` / `elyse_body63`）は造形クオリティに課題があるため、モデリング・トポロジー・構造の参考には使用禁止。**
+- **最初に必ず実行（機能一覧の確認）：** `python -m halo capabilities`（JSON: `--json`／詳細: `docs/CAPABILITIES.md`）→ `python -m halo version`（`v1.1.0.0`） / `python -m halo doctor --run` / `python -m halo params`。内蔵 13 領域（24 体節・122 筋の全身筋骨格計算・120 Hz クロス/軟体・GPU 浅水/積雪/降雨・48 kHz 物理音響・CAD・VFX 等）を確認し、既存機能があるのに自作しないこと。
+- **言語切替：** `--lang en|ja|zh`、`HALO_LANG=en|ja|zh`、`python -m halo lang zh --save`。
+- **モデリング方針：** 常に対象キャラクターの設定画を最優先。**1 セッション 1 部位**（部位別の必須検査と引き継ぎを守ること）。トポロジーと不足角度の 3D 参考は **正本リダ（`projects/lida`）のみ** とし、元の形に引っ張られないこと。**エリース（`elyse` / `elyse_body63`）は造形クオリティに課題があるため、モデリング・トポロジー・構造の参考には使用禁止。**
 - **権利と `charagen`：** 公開版の `assets/base/` は `lida_base`（`halo charagen`・オリジナル制作用の造形済みリダ素体・顔ベース）、`lida_face`（正本 `projects/lida` 組み立て用の内部入力）、`elyse` / `elyse_body63`（完成エリース）のみです。正本リダは `projects/lida`（72 部品）のみ。リダ完成モデルまたはエリース（本人）を作品（動画・画像・ゲーム・配信等、非商用・商用を問わない）で使用する場合は、**必ず使用キャラクター名（「リダ」／`Lida`、または「エリース」／`Elyse`）と出典（`LidaHaloEngine`）の両方を明記してください**。その他、開発者が禁止と認めたものは禁止です。エリースは本人利用および必要時の機能・回帰テスト用途に限定（参考利用不可）。Lida / Elyse 完成モデルの改変販売・再配布は禁止。`halo charagen` は **`lida_base` ベース**のみ許可し、5 段階 LOD（`--poly crowd|low|medium|high|ultra`、純 Python `slim.json`/`slim.npz` 削減）・`--max-tris`・`--count`・従来の標準トゥーン（`bloom=0.0`、`luster.json` 不使用）に対応します。`elyse*`・`lida_face`・リダの衣装（`gown`）・翼・頭羽・ティアラ・髪は厳格にブロックされます。生成キャラは自作作品で利用可能ですが、単体 3D アセット販売・再配布は禁止です。
 - **目視検査必須：** 変更後は必ず **4 方向（正面・斜め・横・後ろ）＋無地（クレイ）** または `python -m halo notes <作品> --spin` で確認図を見てから完了報告してください。
 - **配布窓口：** 無料版・ソースは GitHub（`https://github.com/Lida-V/HaloEngine_Lida`）、商用ライセンスは公式 FANBOX（`https://lida-vt.fanbox.cc/plans`）。

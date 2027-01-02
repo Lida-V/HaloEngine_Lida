@@ -9,6 +9,7 @@ from .mesh import rotz
 
 
 ASSET_ALIASES = {
+    # English aliases
     "lantern.json": "ランタン.json",
     "treasure_chest.json": "宝箱.json",
     "carved_sword.json": "彫りの剣.json",
@@ -18,13 +19,26 @@ ASSET_ALIASES = {
     "water_lily.json": "睡蓮.json",
     "stone_pillar.json": "石柱.json",
     "longsword.json": "長剣.json",
+    # Simplified Chinese aliases
+    "灯笼.json": "ランタン.json",
+    "宝箱.json": "宝箱.json",
+    "雕纹剑.json": "彫りの剣.json",
+    "雕纹柱头.json": "彫りの柱頭.json",
+    "雕纹护肩.json": "彫りの肩当て.json",
+    "齿轮.json": "歯車.json",
+    "睡莲.json": "睡蓮.json",
+    "石柱.json": "石柱.json",
+    "长剑.json": "長剣.json",
 }
 
 
 def asset_path(name, folder):
     """読み込みとキャッシュで同じファイルを選ぶ。"""
     if not isinstance(name, str) or not name.strip() or "\0" in name:
-        raise SpecError("world.items（asset）.file: モデルの JSON または GLB のパスが必要です")
+        raise SpecError(
+            "world.items（asset）.file: モデルの JSON または GLB のパスが必要です / "
+            "Model JSON or GLB path required / 需要模型 JSON 或 GLB 路径"
+        )
     path = Path(name)
     if path.is_absolute():
         if path.is_file():

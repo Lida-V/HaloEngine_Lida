@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageTk
 
 from ..core import mac_tk
-from ..i18n import t as _t, is_en as _is_en
+from ..i18n import t as _t, get_lang as _get_lang
 from ..land_tools import Sketch
 from . import PRESETS
 from .model import Studio, catalog, parse
@@ -172,7 +172,7 @@ class Window:
         self.wall = combo(f, [_t("なし", "None"), _t("左岸", "Left"), _t("右岸", "Right"), _t("両岸", "Both")], 6)
         self.wall.current(catalog()["wall"].index(ed.raw["world"].get("river", {}).get("wall", "none")))
         f = line(controls, _t("02    季節・時刻", "02    SEASON & TIME"))
-        self.season = combo(f, [_t("春", "Spring"), _t("夏", "Summer"), _t("秋", "Autumn"), _t("冬", "Winter")], 6 if _is_en() else 4)
+        self.season = combo(f, [_t("春", "Spring"), _t("夏", "Summer"), _t("秋", "Autumn"), _t("冬", "Winter")], 6 if _get_lang() == "en" else 4)
         self.weather = combo(f, [_t("晴れ", "Clear"), _t("雨", "Rain"), _t("雪", "Snow")], 6)
         f = line(controls, _t("開始時刻", "Start Hour"))
         self.hour = entry(f, (ed.weather or {}).get("start", 12))

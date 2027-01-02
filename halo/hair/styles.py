@@ -30,6 +30,7 @@ def files():
 
 
 STYLE_ALIASES = {
+    # English aliases
     "short_bob": "ショートボブ",
     "wolf_cut": "ウルフ",
     "mash_short": "マッシュショート",
@@ -46,6 +47,26 @@ STYLE_ALIASES = {
     "drill_twin": "縦ロールツイン",
     "twin_buns": "ツイン団子",
     "twin_braids": "三つ編みおさげ",
+    # Simplified Chinese aliases
+    "短波波头": "ショートボブ",
+    "狼尾短发": "ウルフ",
+    "狼尾": "ウルフ",
+    "蘑菇头": "マッシュショート",
+    "中分长发": "センター分けロング",
+    "柔和波浪": "ゆるふわウェーブ",
+    "波浪长发": "ゆるふわウェーブ",
+    "公主切": "姫カット",
+    "遮眼长发": "片目隠しロング",
+    "外翘中发": "外ハネミディアム",
+    "马尾": "ポニーテール",
+    "高马尾": "ポニーテール",
+    "侧马尾": "サイドテール",
+    "半扎发": "ハーフアップ",
+    "低发髻": "ローシニヨン",
+    "双马尾": "ツインテール",
+    "螺旋双马尾": "縦ロールツイン",
+    "双丸子头": "ツイン団子",
+    "双麻花辫": "三つ編みおさげ",
 }
 LENGTH_ALIASES = {
     "eye": "目",
@@ -53,11 +74,24 @@ LENGTH_ALIASES = {
     "shoulder": "肩",
     "chest": "胸",
     "waist": "腰",
+    # Simplified Chinese aliases
+    "眼": "目",
+    "眼睛": "目",
+    "下巴": "あご",
+    "肩": "肩",
+    "胸": "胸",
+    "腰": "腰",
 }
 WAY_ALIASES = {
     "fixed": "固定",
     "tie": "結ぶ",
     "untie": "下ろす",
+    # Simplified Chinese aliases
+    "固定": "固定",
+    "扎起": "結ぶ",
+    "绑起": "結ぶ",
+    "放下": "下ろす",
+    "散开": "下ろす",
 }
 
 
@@ -65,21 +99,36 @@ def find(name):
     S = files()
     if isinstance(name, str):
         key = name.strip().lower().replace("-", "_").replace(" ", "_")
-        name = STYLE_ALIASES.get(key, name)
+        name = STYLE_ALIASES.get(key, STYLE_ALIASES.get(name.strip(), name))
     if name in S: return S[name]
     hit = [d for n, d in S.items() if name in n or name in d.get("tags", ())]
     if len(hit) == 1: return hit[0]
-    raise ValueError(f"髪型「{name}」が" + ("いくつもあります" if hit else "ありません") + f"。使えるのは {'、'.join(d['name'] for d in hit) if hit else '、'.join(S)}")
+    choices = "、".join(d["name"] for d in hit) if hit else "、".join(S)
+    if hit:
+        raise ValueError(
+            f"髪型「{name}」がいくつもあります / Ambiguous hairstyle {name!r} / 发型「{name}」存在多个匹配。候補: {choices}"
+        )
+    raise ValueError(
+        f"髪型「{name}」がありません / Unknown hairstyle {name!r} / 未找到发型「{name}」。使えるのは: {choices}"
+    )
 
 
 def height(v):
     """長さの名前か数 → 標準の頭での高さ mm"""
     if isinstance(v, str):
-        v = LENGTH_ALIASES.get(v.strip().lower(), v)
+        raw = v.strip()
+        v = LENGTH_ALIASES.get(raw.lower(), LENGTH_ALIASES.get(raw, v))
         if v in STD: return STD[v]
         try: v = float(v)
-        except ValueError: raise ValueError(f"長さは {'・'.join(STD)} ({'/'.join(LENGTH_ALIASES)}) か、高さ mm（頭の中心が 0、下が負）で書いてください（今は {v!r}）") from None
-    if not -1400 <= v <= -30: raise ValueError(f"長さは -30〜-1400 の mm です（今は {v}）")
+        except ValueError:
+            raise ValueError(
+                f"長さは {'・'.join(STD)} ({'/'.join(k for k in LENGTH_ALIASES if k.isascii())} / 眼・下巴・肩・胸・腰) "
+                f"か高さ mm（頭の中心が 0、下が負）で指定してください / Invalid length {v!r} / 长度参数无效：{v!r}"
+            ) from None
+    if not -1400 <= v <= -30:
+        raise ValueError(
+            f"長さは -30〜-1400 の mm です（今は {v}） / Length must be -30..-1400 mm (got {v}) / 长度须为 -30～-1400 mm（当前 {v}）"
+        )
     return float(v)
 
 
@@ -133,8 +182,13 @@ def _swing(rows, way):
 def build(hair, name, length=None, color=None, seed=None, way=None):
     """見本 → 髪の設計値（doc）。hair は頭と体の入れ物（Hair か desk._bare）。way は作り方：固定（結んだ形をそのまま作る）・結ぶ（通しの束を結ぶ）・下ろす（同じ通しの束を下ろす）"""
     if isinstance(way, str):
-        way = WAY_ALIASES.get(way.strip().lower(), way)
-    if way not in (None, *WAYS): raise ValueError(f"way は {'・'.join(WAYS)} ({'/'.join(WAY_ALIASES)}) のどれかです（今は {way!r}）")
+        raw_way = way.strip()
+        way = WAY_ALIASES.get(raw_way.lower(), WAY_ALIASES.get(raw_way, way))
+    if way not in (None, *WAYS):
+        raise ValueError(
+            f"way は {'・'.join(WAYS)} (fixed/tie/untie / 固定・扎起・放下) のどれかです（今は {way!r}） / "
+            f"Invalid way {way!r} / 制作方式 way 无效：{way!r}"
+        )
     from . import ops as O
     t = find(name) if isinstance(name, str) else name; x = set(t) - KEYS
     if x: raise ValueError(f"見本「{t.get('name')}」に知らない項目があります：{'、'.join(sorted(x))}")

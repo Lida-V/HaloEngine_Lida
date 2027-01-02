@@ -10,15 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.2.0"><img src="https://img.shields.io/badge/release-v1.0.2.0-e2b86b?style=flat-square" alt="Release v1.0.2.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.1.0.0"><img src="https://img.shields.io/badge/release-v1.1.0.0-e2b86b?style=flat-square" alt="Release v1.1.0.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
+  <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev"><img src="https://img.shields.io/badge/Official%20LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
   <a href="https://lida-vt.fanbox.cc/plans"><img src="https://img.shields.io/badge/Commercial%20License-FANBOX-ff675c?style=flat-square" alt="FANBOX Commercial License" /></a>
   <a href="https://discord.gg/JdCBCNhVcc"><img src="https://img.shields.io/badge/Community-Discord-5865F2?style=flat-square" alt="Official Discord" /></a>
 </p>
 
 <p align="center">
-  <strong>English</strong> &nbsp;|&nbsp; <a href="README.ja.md">日本語 (Japanese)</a>
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.ja.md">日本語 (Japanese)</a> &nbsp;|&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 ---
@@ -27,7 +28,7 @@
   <tr>
     <td width="50%" align="center">
       <img src="docs/images/studio-hub.png" alt="HaloStudio unified launcher" width="100%" /><br />
-      <sub><strong>HaloStudio</strong> — Unified hub for every studio, character generator &amp; live EN / JA switching</sub>
+      <sub><strong>HaloStudio</strong> — Unified hub for every studio, character generator &amp; live EN / JA / 中文 switching</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/images/world-landscape.png" alt="Natural world and lighting landscape" width="100%" /><br />
@@ -42,7 +43,7 @@
 
 ## Why LidaHaloEngine?
 
-**LidaHaloEngine** (`v1.0.2.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
+**LidaHaloEngine** (`v1.1.0.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
 
 - **Zero External 3D App Dependencies** — Native C++ / Direct3D 11 on Windows, SDL_GPU on Linux &amp; macOS, and Python / NumPy / SciPy orchestration.
 - **Unified Coordinate Space** — Characters, multi-layer cloth, rigid-body destruction, GPU fluids, weather, optics, and 48 kHz acoustics all run together inside one consistent world.
@@ -73,7 +74,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # First step: list all 13 built-in domains & live inventory (zero deps!)
 python -m pip install -r requirements.txt
-python -m halo version          # Check installed version (1.0.2.0)
+python -m halo version          # Check installed version (1.1.0.0)
 python -m halo doctor --run     # Diagnose OS readiness & optional features
 ```
 
@@ -81,13 +82,13 @@ Double-click **`HaloStudio.cmd`** (or run `python -m halo.ui.hub`) to open the m
 
 ### macOS (Apple Silicon)
 
-[Download HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip) for Apple Silicon running macOS 15.0 or later. Unzip, move HaloStudio.app to Applications and open it. Python, Tk, NumPy, SciPy, Pillow, SDL3 and MoltenVK are included. MP4 export and verification require external FFmpeg and ffprobe.
+[Download HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip) for Apple Silicon running macOS 15.0 or later. Unzip, move `HaloStudio.app` to Applications and open it. Python, Tk, NumPy, SciPy, Pillow, SDL3 and MoltenVK are included. MP4 export and verification require external FFmpeg and ffprobe.
 
-The app carries an ad-hoc signature. It has no Developer ID signature or Apple notarization, so macOS may block the first launch. See [Apple Support](https://support.apple.com/guide/mac-help/mh40616/mac). New projects normally go to LidaHaloProjects in Documents. Back up any projects saved inside an older installation before removing it.
+The app carries an ad-hoc signature. It has no Developer ID signature or Apple notarization, so macOS may block the first launch. See [Apple Support](https://support.apple.com/guide/mac-help/mh40616/mac). New projects normally go to `LidaHaloProjects` in Documents. Back up any projects saved inside an older installation before removing it.
 
 #### Run from source
 
-Native compute and rendering libraries target arm64. If you have the original v1.0.0.0 ZIP, preserve your projects separately and unpack the [v1.0.2.0 source ZIP](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-Release.zip) or the latest main into a new directory. Run these commands from its root with arm64 Python 3.13 including Tk and Homebrew available.
+Native compute and rendering libraries target arm64. Run these commands from the repository root with arm64 Python 3.13 including Tk and Homebrew available.
 
 ```sh
 brew install sdl3 molten-vk ffmpeg
@@ -99,13 +100,11 @@ sh engine/HaloStudio.sh --check
 sh engine/HaloStudio.sh
 ```
 
-Rendering uses SDL3 (3.4+) and MoltenVK in a logged-in desktop session. MP4 export and verification use FFmpeg and ffprobe. To package a game as a standalone `.app`, use a relocatable Python build such as uv-managed CPython 3.13 and check the minimum OS with `python -m halo doctor --only package --run`.
-
 ### Linux (x86_64)
 
 Install Python 3.13 with Tk, SDL3, Vulkan and FFmpeg for video. Prepare the virtual environment and Python dependencies as above. Run `sh engine/HaloStudio.sh --check` and `sh engine/HaloStudio.sh`. To rebuild the compute library if needed, install g++ with C++17 support and run `sh engine/HaloStudio.sh --build-calc`.
 
-Save new projects outside the engine. `python -m halo new MyProject` uses the default external folder (override with `HALO_PROJECTS_DIR`). The examples below explicitly use a sibling `LidaHaloProjects` directory.
+Save new projects outside the engine. `python -m halo new MyProject` uses the default external folder (override with `HALO_PROJECTS_DIR`). The examples below explicitly use a sibling `../LidaHaloProjects` directory.
 
 ### Integrated Studios &amp; Tools
 
@@ -129,10 +128,10 @@ python -m halo review ../LidaHaloProjects/my_character       # Render multi-view
 python -m halo check ../LidaHaloProjects/my_character        # Check geometry, weights & cloth clearance
 python -m halo render ../LidaHaloProjects/my_character       # Render still images (renders/)
 python -m halo movie ../LidaHaloProjects/my_character        # Render animated movie (mp4)
-python -m halo play projects/treasure             # Real-time playable demo (WASD, drag, scroll)
+python -m halo play projects/treasure                        # Real-time playable demo (WASD, drag, scroll)
 python -m halo export ../LidaHaloProjects/my_character       # Export rigged GLB (--motion, --scene, --mode standard|replay)
 python -m halo package ../LidaHaloProjects/my_character      # Package into a standalone executable app
-python -m halo params                             # Print all project.json parameters & ranges
+python -m halo params                                        # Print all project.json parameters & ranges
 ```
 
 ---
@@ -186,7 +185,7 @@ Adjust proportions non-destructively at any time in `morph.json` (`-1.0` to `+1.
 
 ```powershell
 python -m halo morph ../LidaHaloProjects/my_character                               # Show current values
-python -m halo morph ../LidaHaloProjects/my_character --set hips=0.4 bust=-0.3      # Apply sliders (EN or JP)
+python -m halo morph ../LidaHaloProjects/my_character --set hips=0.4 bust=-0.3      # Apply sliders (EN / JA / ZH)
 python -m halo morph ../LidaHaloProjects/my_character --look                        # 360° before/after sheet
 python -m halo morph ../LidaHaloProjects/my_character --sheet hips bust waist       # -1 / 0 / +1 grid
 python -m halo morph ../LidaHaloProjects/my_character --glb out.glb --sliders       # Export 28 morph targets
@@ -212,18 +211,18 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 
 ---
 
-## Language Switching (EN / JA)
+## Language Switching (EN / JA / 中文)
 
-The release defaults to **English** (`release_edition.json`). Switch anytime:
+The release defaults to **English** (`release_edition.json`) and supports **English**, **Japanese**, and **Simplified Chinese**. Switch anytime:
 
 | Method | Example | Scope |
 | :--- | :--- | :--- |
-| **Environment variable** | `HALO_LANG=ja python -m halo --help` | Current shell / process |
-| **Global CLI flag** | `python -m halo --lang ja license` | Single invocation |
-| **Persistent CLI command** | `python -m halo lang ja --save` | Saved to user config |
-| **GUI Header Button** | Click **`EN / JA`** in HaloStudio or Studio headers | Persists &amp; refreshes UI |
+| **Environment variable** | `HALO_LANG=zh python -m halo --help` (or `ja` / `en`) | Current shell / process |
+| **Global CLI flag** | `python -m halo --lang zh license` | Single invocation |
+| **Persistent CLI command** | `python -m halo lang zh --save` | Saved to user config |
+| **GUI Header Button** | Click **`EN / JA / 中文`** in HaloStudio or Studio headers | Persists &amp; refreshes UI |
 
-*Priority:* `--lang` / `HALO_LANG` → user config (`lang.json`) → `release_edition.json` → OS locale. *(Chinese `zh` is planned separately and not included in this initial release.)*
+*Priority:* `--lang` / `HALO_LANG` → user config (`lang.json`) → `release_edition.json` → OS locale.
 
 ---
 
@@ -231,7 +230,7 @@ The release defaults to **English** (`release_edition.json`). Switch anytime:
 
 The repository ships ready for AI coding agents such as **Claude Code**, **Codex**, **Cursor**, and **GitHub Copilot**:
 
-- **`python -m halo capabilities`** ([docs/CAPABILITIES.md](docs/CAPABILITIES.md)) — Zero-dependency first-contact command returning all **13 built-in domains**, **9 studios**, anti-patterns, and live asset inventory (`--json`, `--lang en|ja`, `--check`).
+- **`python -m halo capabilities`** ([docs/CAPABILITIES.md](docs/CAPABILITIES.md)) — Zero-dependency first-contact command returning all **13 built-in domains**, **9 studios**, anti-patterns, and live asset inventory (`--json`, `--lang en|ja|zh`, `--check`).
 - **`AGENTS.md` / `CLAUDE.md` / `.cursorrules` / `.github/copilot-instructions.md`** — Playbooks directing agents to check `halo capabilities` first, covering standalone rules, core CLI commands, modeling philosophy, rights guardrails, and mandatory 4-view + clay visual checks.
 - **`.agents/skills/lida-halo-engine/SKILL.md`** — Auto-discoverable skill definition for agent tools that load `.agents/skills/`.
 

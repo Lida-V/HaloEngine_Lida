@@ -1,7 +1,7 @@
 # LidaHaloEngine — AI Agent First-Contact Instructions
 
 MANDATORY STEP 0 — Before planning, coding, editing, or creating assets:
-1. Run `python -m halo capabilities` (or `--json` / `--lang ja`). Zero external packages required; prints all 13 built-in domains, 9 studios, CLI commands, and live inventory.
+1. Run `python -m halo capabilities` (or `--json` / `--lang en|ja|zh`). Zero external packages required; prints all 13 built-in domains, 9 studios, CLI commands, and live inventory.
 2. Read `AGENTS.md` and `docs/CAPABILITIES.md`.
 3. Run `python -m halo doctor` and `python -m halo params` to inspect OS readiness and project schema.
 

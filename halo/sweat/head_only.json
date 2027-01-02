@@ -1,0 +1,16 @@
+{
+  "climate": {"air": 34, "rh": 82, "par": 4.8},
+  "phases": [{"seconds": 1380}],
+  "detail": {"wet_hair": 0, "wet_cloth": 0, "accel_ms": 34, "sweep": 1},
+  "physics": {"retention": 1.35},
+  "art": {
+    "style": 0.52, "gain": 1.8,
+    "regions": {
+      "head": 1, "neck": 0, "chest": 0, "back": 0, "pelvis": 0,
+      "left_shoulder": 0, "left_arm": 0, "left_hand": 0,
+      "right_shoulder": 0, "right_arm": 0, "right_hand": 0,
+      "left_thigh": 0, "left_leg": 0, "left_foot": 0,
+      "right_thigh": 0, "right_leg": 0, "right_foot": 0
+    }
+  }
+}

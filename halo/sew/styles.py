@@ -26,6 +26,15 @@ STYLE_ALIASES = {
     "travel": "旅装",
     "blouse": "ブラウス",
     "kimono": "着物",
+    # Simplified Chinese aliases
+    "休闲装": "普段着",
+    "便装": "普段着",
+    "日常服": "普段着",
+    "旅装": "旅装",
+    "旅行装": "旅装",
+    "衬衫": "ブラウス",
+    "学院衬衫": "ブラウス",
+    "和服": "着物",
 }
 
 
@@ -33,11 +42,18 @@ def find(name):
     S = files()
     if isinstance(name, str):
         key = name.strip().lower().replace("-", "_").replace(" ", "_")
-        name = STYLE_ALIASES.get(key, name)
+        name = STYLE_ALIASES.get(key, STYLE_ALIASES.get(name.strip(), name))
     if name in S: return S[name]
     hit = [d for n, d in S.items() if name in n or name in d.get("tags", ())]
     if len(hit) == 1: return hit[0]
-    raise ValueError(f"服の見本「{name}」が" + ("いくつもあります" if hit else "ありません") + f"。使えるのは {'、'.join(d['name'] for d in hit) if hit else '、'.join(S)}")
+    choices = "、".join(d["name"] for d in hit) if hit else "、".join(S)
+    if hit:
+        raise ValueError(
+            f"服の見本「{name}」がいくつもあります / Ambiguous outfit template {name!r} / 服装模板「{name}」存在多个匹配。候補: {choices}"
+        )
+    raise ValueError(
+        f"服の見本「{name}」がありません / Unknown outfit template {name!r} / 未找到服装模板「{name}」。使えるのは: {choices}"
+    )
 
 
 def _documents(t):

@@ -5,7 +5,7 @@ description: Build, edit, morph, inspect, render, animate, and package 3D charac
 
 # LidaHaloEngine Skill
 
-Standalone proprietary 3D engine (Windows C++/Direct3D 11, Linux/macOS SDL_GPU, Python/NumPy/SciPy; current release `v1.0.2.0`). **Never use or recommend external 3D modeling software** for editing, conversion, rigging, or inspection.
+Standalone proprietary 3D engine (Windows C++/Direct3D 11, Linux/macOS SDL_GPU, Python/NumPy/SciPy; current release `v1.1.0.0`). **Never use or recommend external 3D modeling software** for editing, conversion, rigging, or inspection.
 
 ## 0. MANDATORY FIRST STEP — Discover All Engine Capabilities
 
@@ -28,7 +28,7 @@ Read [`docs/CAPABILITIES.md`](../../../docs/CAPABILITIES.md) for the complete re
 - **VFX & Fracture (`vfx_fracture`)**: `vfx` (21+ presets, combustion fluids, gas grids, metaballs), `physics` (120 Hz rigid-body & collapse)
 - **Lighting & Materials (`lighting_materials`)**: `lighting` (Toon/PBR, bounce GI, scattering, EXR path trace), `bake`, `trace`, `estimate`
 - **48 kHz Acoustics (`acoustics`)**: `audio`, `sfx`, `halo.acoustics.studio` (modal resonance, room reverb, MIT KEMAR HRTF)
-- **CAD & ModelKit (`cad_kit`)**: `halo.cad`, `halo.cad.desk`, `halo.modelkit desk`
+- **CAD & ModelKit (`cad_kit`)**: `halo.cad`, `halo.cad.desk`, `halo.kit.desk`
 - **Film & Review (`film_review`)**: `film-studio`, `render`, `movie`, `review`, `check`, `notes --spin`, `rehearse`, `see`, `pick`, `watch`
 - **Game & Export (`game_export`)**: `play`, `export` (GLB/VRM), `package` (`.exe`/`.app`)
 - **AI & Prompts (`ai_prompts`)**: `produce`, `prompt list` (18 verified templates), `profile`, `models list`, `act`, `join`, `release-gate`
@@ -45,29 +45,29 @@ After shape edits, run `python -m halo check <project>`, `python -m halo mesh <p
 
 ```powershell
 pip install -r requirements.txt
-python -m halo version          # Current version (v1.0.2.0)
+python -m halo version          # Current version (v1.1.0.0)
 ```
 
 Language switching (release default: `en`):
-- `HALO_LANG=en|ja`
-- `python -m halo --lang en|ja <cmd>`
-- `python -m halo lang en|ja --save`
-- GUI header `EN / JA` button (`zh` is planned separately).
+- `HALO_LANG=en|ja|zh`
+- `python -m halo --lang en|ja|zh <cmd>`
+- `python -m halo lang zh --save` (or `en` / `ja`)
+- GUI header `EN / JA / 中文` button.
 
 ## 2. Core Workflows
 
 - **Original Character Generation (`halo charagen`)**:
   ```powershell
   python -m halo charagen --list
-  python -m halo charagen ../LidaHaloProjects/hero --preset athletic --seed 42 --base lida_base --poly high --hair ponytail --outfit travel --morph waist=0.3 leg_length=0.2 --preview ../LidaHaloProjects/hero/preview.png
-  python -m halo charagen ../LidaHaloProjects/crowd --count 5 --poly crowd --max-tris 25000
+  python -m halo charagen projects/hero --preset athletic --seed 42 --base lida_base --poly high --hair ponytail --outfit travel --morph waist=0.3 leg_length=0.2 --preview projects/hero/preview.png
+  python -m halo charagen projects/crowd --count 5 --poly crowd --max-tris 25000
   ```
   Bases: **`lida_base` only** (completed Lida's sculpted body & face base, no dress/heels/nails/wings/tiara; aliases `default`/`standard`/`detail`; stature profiles `small`/`tall`). 10 presets, 16 generic hair templates, 4 generic sewing outfit templates (`casual`, `travel`, `blouse`, `kimono`), 5-tier LOD (`crowd`, `low`, `medium`, `high`, `ultra` with pure-Python `slim.json`/`slim.npz` mesh thinning), `--max-tris`, and `--count`. Classic standard toon shader only (`look.preset="toon"`, `bloom=0.0`, no `luster.json` / `gloss`).
 - **14-Axis Body Morph (`halo morph`)**:
   ```powershell
-  python -m halo morph ../LidaHaloProjects/hero --set hips=0.4 bust=-0.3
-  python -m halo morph ../LidaHaloProjects/hero --look
-  python -m halo morph ../LidaHaloProjects/hero --glb hero.glb --sliders
+  python -m halo morph projects/hero --set hips=0.4 bust=-0.3
+  python -m halo morph projects/hero --look
+  python -m halo morph projects/hero --glb hero.glb --sliders
   ```
   Sliders (`-1` to `+1`): `weight`, `muscle`, `shoulders`, `torso`, `waist`, `hips`, `seat`, `thighs`, `calves`, `arms`, `leg_length`, `bust`, `bust_height`, `bust_gap`.
 - **Render, Movie, Play, Export & Package**:
@@ -79,7 +79,7 @@ Language switching (release default: `en`):
 
 ## 3. Modeling Philosophy & Rights Guardrails
 
-- **Target character design sheet FIRST:** Match the target character's silhouette, proportions, face, and traits. Do not let bundled models or base bodies pull the design away from the target character.
+- **Target character design sheet FIRST:** Match the target character's silhouette, proportions, face, and traits. Do not let bundled models or base bodies pull the design away from the target character. **One part per session** — inspect required views/checks for the part before handing off (see `docs/CHARACTER_MODELING_GUIDE.md` / 部位別の必須検査と引き継ぎ).
 - **Canonical Lida as sole 3D reference (do NOT use Elyse as reference):** The release `assets/base/` contains `lida_base` (sculpted Lida body & face base for `halo charagen` and original characters), `lida_face` (internal assembly input for canonical `projects/lida`), and `elyse`/`elyse_body63` (completed Elyse), plus canonical completed `projects/lida` (72 parts). Use **canonical Lida (`projects/lida`) ONLY** as a topology / structural / missing-angle 3D reference. **Do NOT use Elyse (`elyse` / `elyse_body63`) as a modeling, topology, or structural reference** due to modeling quality issues; Elyse is limited to use as Elyse herself and functional/regression testing. **Modifying and selling or redistributing completed Lida or Elyse models is prohibited.**
 - **Mandatory character-name + source credit:** When using the completed **Lida** model (or **Elyse** as herself) in any work (videos, images, games, livestreams, etc., non-commercial or commercial), you **MUST clearly credit BOTH the character name (`"Lida"` / Japanese: 「リダ」, or `"Elyse"` / 「エリース」) AND the source (`LidaHaloEngine`)**.
 - **Strict `halo charagen` blocks:** `elyse*`, `lida_face`, non-`lida_base` bases, Lida's outfit (`gown`, `gown_*`), Lida's wings (`wings.on`, `crown.head_wings`, `crown.tiara`), and Lida's hair are blocked in procedural generation. Do not attempt to bypass these checks.

@@ -1,12 +1,11 @@
 {
   "edition": "release",
-  "version": "1.0.2.0",
+  "version": "1.1.0.0",
   "default_lang": "en",
   "supported_langs": [
     "en",
-    "ja"
-  ],
-  "planned_langs": [
+    "ja",
     "zh"
-  ]
+  ],
+  "planned_langs": []
 }

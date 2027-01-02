@@ -1,0 +1,4 @@
+material,label,split,advancing,receding,volume_ul,width_mm,onset_deg,tilt_deg,speed_mm_s,rho,sigma_mnm,mu_mpas,source
+demo,模擬試験,fit,95,71,20,4,23.3135546173,,,997,72,0.89,synthetic
+demo,模擬試験,fit,97,73,20,4,,28.8893498024,30,997,72,0.89,synthetic
+demo,模擬試験,test,100,70,20,4,,38.9553390031,82,997,72,0.89,synthetic

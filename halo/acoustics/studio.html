@@ -12,7 +12,7 @@
 }
 *{box-sizing:border-box}
 body{
-  margin:0;color:var(--ink);font:13.5px/1.6 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif;
+  margin:0;color:var(--ink);font:13.5px/1.6 "Yu Gothic UI","Hiragino Sans","Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
   background:radial-gradient(900px 340px at 85% -80px,rgba(143,184,248,.10),transparent 65%),
              radial-gradient(700px 260px at 18% -60px,rgba(226,184,107,.08),transparent 65%),
              radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,
@@ -117,55 +117,58 @@ video[hidden]{display:none}
 <script>
 const S=@STATE@, D=S.design, $=id=>document.getElementById(id);
 const urlLang=new URLSearchParams(location.search).get("lang");
-let LANG=(urlLang==="en"||urlLang==="ja")?urlLang:((navigator.language||"ja").toLowerCase().startsWith("ja")?"ja":"en");
-const T=(ja,en)=>LANG==="en"?en:ja;
+const normLang=v=>{if(!v)return null;const s=String(v).toLowerCase();if(s.startsWith("zh")||s==="cn")return"zh";if(s.startsWith("ja"))return"ja";if(s.startsWith("en"))return"en";return null};
+let LANG=normLang(urlLang)||normLang(S.lang)||normLang(navigator.language)||"ja";
+const T=(ja,en,zh)=>LANG==="en"?en:LANG==="zh"?(zh??en):ja;
 let selected=0,bus="physics",url,videoURL,origin=0;
 const msg=s=>$("status").textContent=s;
 const make=(tag,text)=>{let e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
 const NAMES={
  ja:{hit:"打撃",step:"足音",land:"着地",slide:"摩擦",roll:"転がり",cloth:"衣擦れ",gear:"金具",splash:"水音",blast:"爆発",debris:"破片",clip:"録音"},
- en:{hit:"Hit",step:"Step",land:"Land",slide:"Slide",roll:"Roll",cloth:"Cloth",gear:"Gear",splash:"Splash",blast:"Blast",debris:"Debris",clip:"Clip"}
+ en:{hit:"Hit",step:"Step",land:"Land",slide:"Slide",roll:"Roll",cloth:"Cloth",gear:"Gear",splash:"Splash",blast:"Blast",debris:"Debris",clip:"Clip"},
+ zh:{hit:"撞击",step:"脚步",land:"着地",slide:"摩擦",roll:"滚动",cloth:"衣擦",gear:"金属件",splash:"水声",blast:"爆炸",debris:"碎片",clip:"录音"}
 };
 const LABELS={
  ja:{master:"全体",physics:"物理",actor:"人物",environment:"環境",game:"ゲーム",effects:"効果音",bgm:"BGM"},
- en:{master:"Master",physics:"Physics",actor:"Actor",environment:"Environment",game:"Game",effects:"Effects",bgm:"BGM"}
+ en:{master:"Master",physics:"Physics",actor:"Actor",environment:"Environment",game:"Game",effects:"Effects",bgm:"BGM"},
+ zh:{master:"总音量",physics:"物理",actor:"角色",environment:"环境",game:"游戏",effects:"音效",bgm:"BGM"}
 };
 const applyStaticText=()=>{
- document.documentElement.lang=LANG;
- $("lang").textContent=LANG==="en"?"JA / EN":"EN / JA";
- $("auto").textContent=T("自動設定を補う","Fill Auto Defaults");
- $("save").textContent=T("作品に保存","Save to Project");
- $("lbl-seek").textContent=T("開始秒","Start (s)");
- $("listen").textContent=T("▶ 予約音を試聴","▶ Preview Events");
- $("lbl-film").textContent=T("映像を選択","Select Video");
- $("toggle").textContent=T("一時停止・再開","Pause / Resume");
- $("rewind").textContent=T("1秒戻る","Back 1s");
- $("hint-preview").textContent=T("開始位置から12秒間に始まる予約音を固定の耳で試聴。映像は端末内で同期再生します。","Previews scheduled events within 12s from start using a fixed listener. Video syncs locally.");
- $("h-timeline").textContent=T("タイムライン","TIMELINE");
- $("add").textContent=T("＋ 発音","＋ Event");
- $("copy").textContent=T("複製","Duplicate");
- $("remove").textContent=T("削除","Delete");
- $("h-map").textContent=T("音源位置","SOURCE POSITION");
- $("h-map-sub").textContent=T("XY平面・1目盛り 1 m","XY plane · 1 grid = 1 m");
- $("hint-map").textContent=T("クリックで位置を変更。白い点は試聴時の耳（0, −2, 1.5 m）","Click to move source. White diamond is listener (0, −2, 1.5 m).");
- $("h-editor").textContent=T("発音の設定","EVENT INSPECTOR");
- $("sum-lib").textContent=T("材質ライブラリ","Material Library");
- $("export").textContent=T("書き出し","Export");
- $("lbl-import").textContent=T("読み込み","Import");
- $("sum-astra").textContent=T("Astra　候補の比較と追加依頼","Astra  Candidate Comparison & Requests");
- $("lbl-prompt").textContent=T("効果音の説明","SFX Prompt");
- $("lbl-seconds").textContent=T("長さ（秒）","Duration (s)");
- $("request").textContent=T("新しい依頼を追加","Add Request");
- $("hint-astra").textContent=T("保存後に --requests で未登録分を確認し、--import-wav で取り込みます。生成済みの候補は保持します。","After saving, run --requests to list pending prompts and --import-wav to import.");
- $("h-mixer").textContent=T("ミキサー","MIXER");
- $("h-fx").textContent=T("単発音の処理と空間","PROCESSING & SPACE");
+ document.documentElement.lang=LANG==="zh"?"zh-CN":LANG;
+ $("lang").textContent=LANG==="en"?"EN → JA":LANG==="ja"?"JA → 中文":"中文 → EN";
+ $("auto").textContent=T("自動設定を補う","Fill Auto Defaults","补充自动设置");
+ $("save").textContent=T("作品に保存","Save to Project","保存到项目");
+ $("lbl-seek").textContent=T("開始秒","Start (s)","开始秒数");
+ $("listen").textContent=T("▶ 予約音を試聴","▶ Preview Events","▶ 试听预约音");
+ $("lbl-film").textContent=T("映像を選択","Select Video","选择视频");
+ $("toggle").textContent=T("一時停止・再開","Pause / Resume","暂停 / 继续");
+ $("rewind").textContent=T("1秒戻る","Back 1s","后退 1 秒");
+ $("hint-preview").textContent=T("開始位置から12秒間に始まる予約音を固定の耳で試聴。映像は端末内で同期再生します。","Previews scheduled events within 12s from start using a fixed listener. Video syncs locally.","以固定听点试听开始后 12 秒内的预约音；视频仅在本地同步播放。");
+ $("h-timeline").textContent=T("タイムライン","TIMELINE","时间线");
+ $("add").textContent=T("＋ 発音","＋ Event","＋ 添加音效");
+ $("copy").textContent=T("複製","Duplicate","复制");
+ $("remove").textContent=T("削除","Delete","删除");
+ $("h-map").textContent=T("音源位置","SOURCE POSITION","声源位置");
+ $("h-map-sub").textContent=T("XY平面・1目盛り 1 m","XY plane · 1 grid = 1 m","XY 平面 · 每格 1 m");
+ $("hint-map").textContent=T("クリックで位置を変更。白い点は試聴時の耳（0, −2, 1.5 m）","Click to move source. White diamond is listener (0, −2, 1.5 m).","点击移动声源位置。白点为试听听点（0, −2, 1.5 m）。");
+ $("h-editor").textContent=T("発音の設定","EVENT INSPECTOR","音效参数");
+ $("sum-lib").textContent=T("材質ライブラリ","Material Library","材质库");
+ $("export").textContent=T("書き出し","Export","导出");
+ $("lbl-import").textContent=T("読み込み","Import","导入");
+ $("sum-astra").textContent=T("Astra　候補の比較と追加依頼","Astra  Candidate Comparison & Requests","Astra  候选对比与追加请求");
+ $("lbl-prompt").textContent=T("効果音の説明","SFX Prompt","音效描述");
+ $("lbl-seconds").textContent=T("長さ（秒）","Duration (s)","时长（秒）");
+ $("request").textContent=T("新しい依頼を追加","Add Request","添加新请求");
+ $("hint-astra").textContent=T("保存後に --requests で未登録分を確認し、--import-wav で取り込みます。生成済みの候補は保持します。","After saving, run --requests to list pending prompts and --import-wav to import.","保存后可用 --requests 查看未登记项，并通过 --import-wav 导入。");
+ $("h-mixer").textContent=T("ミキサー","MIXER","混音器");
+ $("h-fx").textContent=T("単発音の処理と空間","PROCESSING & SPACE","单音处理与空间");
 };
 $("name").textContent=S.project;
-msg(S.exists?T("作品の設計を読み込みました","Loaded project sound design"):T("初期案を表示中。保存するまで作品は変わりません","Showing initial suggestion. Project unchanged until saved."));
+msg(S.exists?T("作品の設計を読み込みました","Loaded project sound design","已加载项目声音设计"):T("初期案を表示中。保存するまで作品は変わりません","Showing initial suggestion. Project unchanged until saved.","当前显示初始方案，保存前不会修改项目"));
 for(let k of ["mix","space","resonators","processors","clips"])D[k]??={};
 D.events??=[];
 let edits=0;
-function changed(){edits++;msg(T("未保存の変更があります","Unsaved changes"))}
+function changed(){edits++;msg(T("未保存の変更があります","Unsaved changes","有未保存的更改"))}
 function field(box,title,value,fn,options=null,min=-1000,max=1000,step="any"){
  const label=make("label",title),input=make(options?"select":"input");
  if(options){for(let [key,text] of Object.entries(options)){let o=make("option",text);o.value=key;input.append(o)}}
@@ -207,7 +210,7 @@ function draw(){
  applyStaticText();
  const names=NAMES[LANG], labels=LABELS[LANG];
  let events=D.events,e=events[selected],max=Math.max(5,...events.map(v=>Math.ceil(v.t+(v.duration||1))));
- $("scale").textContent=T("0 – "+max+" 秒　/　"+events.length+" 音","0 – "+max+" s  /  "+events.length+" events");$("tracks").replaceChildren();
+ $("scale").textContent=T("0 – "+max+" 秒　/　"+events.length+" 音","0 – "+max+" s  /  "+events.length+" events","0 – "+max+" 秒  /  "+events.length+" 个音效");$("tracks").replaceChildren();
  let canvas=$("map"),ctx=canvas.getContext("2d");ctx.clearRect(0,0,600,240);
  ctx.fillStyle="#090A0D";ctx.fillRect(0,0,600,240);
  ctx.strokeStyle="#161B26";ctx.lineWidth=1;
@@ -286,7 +289,7 @@ function draw(){
  if(c.prompt){let again=make("button",T("再依頼の準備","Re-prompt"));again.onclick=()=>{$("prompt").value=c.prompt;$("seconds").value=c.seconds};$("candidates").append(again)}
  }
 }
-$("lang").onclick=()=>{LANG=LANG==="en"?"ja":"en";draw();msg(T("表示言語を日本語に切り替えました","Switched display language to English"))};
+$("lang").onclick=()=>{const order=["en","ja","zh"];LANG=order[(order.indexOf(LANG)+1)%order.length];draw();msg(T("表示言語を日本語に切り替えました","Switched display language to English","显示语言已切换为简体中文"))};
 $("map").onclick=ev=>{let e=D.events[selected];if(!e)return;let b=$("map").getBoundingClientRect();e.pos=[+(ev.offsetX/b.width*20-10).toFixed(2),+(4-ev.offsetY/b.height*8).toFixed(2),e.pos?.[2]||0];changed();draw()};
 $("add").onclick=()=>{selected=D.events.push({kind:"hit",t:+$("seek").value,pos:[0,0,1]})-1;changed();draw()};
 $("copy").onclick=()=>{let e=structuredClone(D.events[selected]);e.t+=.5;selected=D.events.push(e)-1;changed();draw()};
@@ -304,7 +307,7 @@ $("save").onclick=async()=>{
  try{
   const result=await (await post("/save",D,0)).json();
   S.revision=result.revision;
-  msg(sent===edits?"sound.json を保存しました":"保存中に加えた変更が未保存です");
+  msg(sent===edits?T("sound.json を保存しました","Saved sound.json","已保存 sound.json"):T("保存中に加えた変更が未保存です","Changes made while saving are unsaved","保存期间所做的更改尚未保存"));
  }catch(e){msg(e.message)}
  finally{$("save").disabled=false}
 };
@@ -362,6 +365,6 @@ player.onplaying=follow;
 player.onpause=player.onwaiting=()=>{video.pause();if(frameId)video.cancelVideoFrameCallback(frameId);report()};
 player.ontimeupdate=()=>{if(videoURL&&!video.requestVideoFrameCallback&&Math.abs(video.currentTime-origin-player.currentTime)>.08)position()};
 $("tone").onclick=()=>{let a=hearing().adjust??={},k=H.targets.find(t=>!(t in a));if(k){a[k]="はっきり";changed();draw()}};
-$("space").onclick=async()=>{try{hearing().place="シミュレーション";draw();msg("場面から響きを計算しています…");msg(await (await post("/space",D,0)).text())}catch(e){msg(e.message)}};
+$("space").onclick=async()=>{try{hearing().place="シミュレーション";draw();msg(T("場面から響きを計算しています…","Simulating room acoustics…","正在根据场景计算混响…"));msg(await (await post("/space",D,0)).text())}catch(e){msg(e.message)}};
 $("listen").onclick=()=>play(D,+$("seek").value);draw()
 </script></html>

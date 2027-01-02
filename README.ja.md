@@ -10,15 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.2.0"><img src="https://img.shields.io/badge/release-v1.0.2.0-e2b86b?style=flat-square" alt="Release v1.0.2.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.1.0.0"><img src="https://img.shields.io/badge/release-v1.1.0.0-e2b86b?style=flat-square" alt="Release v1.1.0.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
+  <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev/?lang=ja"><img src="https://img.shields.io/badge/%E5%85%AC%E5%BC%8FLP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
   <a href="https://lida-vt.fanbox.cc/plans"><img src="https://img.shields.io/badge/%E5%95%86%E7%94%A8%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-FANBOX-ff675c?style=flat-square" alt="FANBOX Commercial License" /></a>
   <a href="https://discord.gg/JdCBCNhVcc"><img src="https://img.shields.io/badge/%E5%85%AC%E5%BC%8F-Discord-5865F2?style=flat-square" alt="Official Discord" /></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> &nbsp;|&nbsp; <strong>日本語 (Japanese)</strong>
+  <a href="README.md">English</a> &nbsp;|&nbsp; <strong>日本語 (Japanese)</strong> &nbsp;|&nbsp; <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 ---
@@ -27,7 +28,7 @@
   <tr>
     <td width="50%" align="center">
       <img src="docs/images/studio-hub.png" alt="HaloStudio 統合ランチャー" width="100%" /><br />
-      <sub><strong>HaloStudio</strong> — 全スタジオ・キャラ自動生成・EN / JA ライブ切替の統合ハブ</sub>
+      <sub><strong>HaloStudio</strong> — 全スタジオ・キャラ自動生成・EN / JA / 中文 ライブ切替の統合ハブ</sub>
     </td>
     <td width="50%" align="center">
       <img src="docs/images/world-landscape.png" alt="自然環境とライティング" width="100%" /><br />
@@ -42,7 +43,7 @@
 
 ## LidaHaloEngine とは
 
-**LidaHaloEngine**（`v1.0.2.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
+**LidaHaloEngine**（`v1.1.0.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
 
 - **外部 3D ソフト不要** — Windows は C++ / Direct3D 11、Linux・macOS は SDL_GPU、制御・計算は Python / NumPy / SciPy で動作します。
 - **同一座標空間での一貫計算** — キャラクター、多層衣装、剛体破壊、GPU 流体、気象、光学、48 kHz 音響をすべて同じ空間で連動させます。
@@ -73,7 +74,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # 最初に実行：全13領域の機能・収録アセット一覧（依存不要）
 python -m pip install -r requirements.txt
-python -m halo version          # 現在のバージョン確認 (1.0.2.0)
+python -m halo version          # 現在のバージョン確認 (1.1.0.0)
 python -m halo doctor --run     # OS ごとの利用可能機能・不足項目を診断
 ```
 
@@ -81,13 +82,13 @@ python -m halo doctor --run     # OS ごとの利用可能機能・不足項目�
 
 ### macOS（Apple Silicon）
 
-[HaloStudio.app をダウンロード](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip)（macOS 15.0 以降、Apple Silicon）。ZIP を展開し、HaloStudio.app を「アプリケーション」に移して開きます。Python・Tk・NumPy・SciPy・Pillow・SDL3・MoltenVK は同梱しています。MP4 の出力・検査には別途 FFmpeg と ffprobe が必要です。
+[HaloStudio.app をダウンロード](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip)（macOS 15.0 以降、Apple Silicon）。ZIP を展開し、`HaloStudio.app` を「アプリケーション」に移して開きます。Python・Tk・NumPy・SciPy・Pillow・SDL3・MoltenVK は同梱しています。MP4 の出力・検査には別途 FFmpeg と ffprobe が必要です。
 
-アドホック署名済みです。Apple の Developer ID 署名と公証は未実施のため、初回起動時に macOS がブロックする場合があります。[Apple の案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)もご確認ください。新規作品の既定の保存先は書類フォルダ内の LidaHaloProjects です。旧版で作った作品は旧フォルダを削除する前に別の場所に保管してください。
+アドホック署名済みです。Apple の Developer ID 署名と公証は未実施のため、初回起動時に macOS がブロックする場合があります。[Apple の案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)もご確認ください。新規作品の既定の保存先は書類フォルダ内の `LidaHaloProjects` です。旧版で作った作品は旧フォルダを削除する前に別の場所に保管してください。
 
 #### ソース版を使う場合
 
-Intel Mac 用の計算・描画ライブラリは含みません。修正前の v1.0.0.0 ZIP をお持ちの場合は、作品を別の場所に保管し、[v1.0.2.0 のソース ZIP](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-Release.zip) または最新の main を新しいフォルダに展開してください。以下はその直下から実行します。Python 3.13（arm64、Tk 付き）と Homebrew がある場合の例です。
+Intel Mac 用の計算・描画ライブラリは含みません。Python 3.13（arm64、Tk 付き）と Homebrew がある環境で、リポジトリ直下から実行します。
 
 ```sh
 brew install sdl3 molten-vk ffmpeg
@@ -99,13 +100,11 @@ sh engine/HaloStudio.sh --check
 sh engine/HaloStudio.sh
 ```
 
-描画には SDL3（3.4 以降）と MoltenVK、動画の出力・検査には FFmpeg と ffprobe を使います。デスクトップにログインして実行してください。作品を単体の `.app` にする場合は、再配布可能な構成の Python（例として uv 管理の CPython 3.13）を使い、`python -m halo doctor --only package --run` で最低 OS を確認します。
-
 ### Linux (x86_64)
 
 Python 3.13、Tk、SDL3、Vulkan、動画用の FFmpeg を用意し、上と同じ仮想環境と依存パッケージを準備します。`sh engine/HaloStudio.sh --check` で確認し、`sh engine/HaloStudio.sh` で起動します。計算ライブラリの再ビルドが必要な場合は C++17 対応の g++ を用意し、`sh engine/HaloStudio.sh --build-calc` を実行してください。
 
-新規作品はエンジンの外に保存します。`python -m halo new MyProject` は既定の外部フォルダ（`HALO_PROJECTS_DIR` で変更可）を使います。以下の例はエンジンと同じ階層の `LidaHaloProjects` を明示しています。
+新規作品はエンジンの外に保存します。`python -m halo new MyProject` は既定の外部フォルダ（`HALO_PROJECTS_DIR` で変更可）を使います。以下の例はエンジンと同じ階層の `../LidaHaloProjects` を明示しています。
 
 ### 統合スタジオ・ツール一覧
 
@@ -129,10 +128,10 @@ python -m halo review ../LidaHaloProjects/my_character       # 多方向・無�
 python -m halo check ../LidaHaloProjects/my_character        # 形状・ウェイト・貫通検査
 python -m halo render ../LidaHaloProjects/my_character       # 静止画レンダリング（renders/）
 python -m halo movie ../LidaHaloProjects/my_character        # 動画レンダリング（mp4）
-python -m halo play projects/treasure             # プレイ可能デモ（WASD・ドラッグ・ホイール）
+python -m halo play projects/treasure                        # プレイ可能デモ（WASD・ドラッグ・ホイール）
 python -m halo export ../LidaHaloProjects/my_character       # 骨・表情付き GLB 出力（--motion, --scene, --mode standard|replay）
 python -m halo package ../LidaHaloProjects/my_character      # 単体ゲームアプリにパッケージ化
-python -m halo params                             # project.json の設計値一覧と範囲
+python -m halo params                                        # project.json の設計値一覧と範囲
 ```
 
 ---
@@ -186,7 +185,7 @@ python -m halo charagen ../LidaHaloProjects/heroine_02 --preset classic --seed 7
 
 ```powershell
 python -m halo morph ../LidaHaloProjects/my_character                               # 現在値の一覧
-python -m halo morph ../LidaHaloProjects/my_character --set hips=0.4 bust=-0.3      # 値の設定（英語・日本語対応）
+python -m halo morph ../LidaHaloProjects/my_character --set hips=0.4 bust=-0.3      # 値の設定（英語・日本語・中国語対応）
 python -m halo morph ../LidaHaloProjects/my_character --look                        # 元形と比較した一周図
 python -m halo morph ../LidaHaloProjects/my_character --sheet hips bust waist       # -1 / 0 / +1 比較シート
 python -m halo morph ../LidaHaloProjects/my_character --glb out.glb --sliders       # 28モーフ付き GLB 出力
@@ -212,18 +211,18 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 
 ---
 
-## 言語切替（EN / JA）
+## 言語切替（EN / JA / 中文）
 
-公開版の初期言語は **英語** です（`release_edition.json`）。いつでも日本語・英語を切り替えられます。
+公開版の初期言語は **英語** です（`release_edition.json`）。**English・日本語・简体中文** の 3 言語をいつでも切り替えられます。
 
 | 方法 | 例 | 適用範囲 |
 | :--- | :--- | :--- |
-| **環境変数** | `$env:HALO_LANG="ja"; python -m halo --help` | 現在のシェル・プロセス |
-| **CLI グローバル引数** | `python -m halo --lang ja license` | その 1 回のみ |
-| **CLI 永続切替** | `python -m halo lang ja --save` | ユーザー設定に保存 |
-| **GUI ヘッダーボタン** | HaloStudio・各スタジオ右上の **`EN / JA`** ボタン | 保存して UI を即時切替 |
+| **環境変数** | `$env:HALO_LANG="zh"; python -m halo --help`（`ja` / `en` 可） | 現在のシェル・プロセス |
+| **CLI グローバル引数** | `python -m halo --lang zh license` | その 1 回のみ |
+| **CLI 永続切替** | `python -m halo lang zh --save` | ユーザー設定に保存 |
+| **GUI ヘッダーボタン** | HaloStudio・各スタジオ右上の **`EN / JA / 中文`** ボタン | 保存して UI を即時切替 |
 
-*優先順位：* `--lang` / `HALO_LANG` → ユーザー設定（`lang.json`）→ `release_edition.json` → OS ロケール。*（中国語 `zh` は別途対応予定で、初回公開版には含まれていません。）*
+*優先順位：* `--lang` / `HALO_LANG` → ユーザー設定（`lang.json`）→ `release_edition.json` → OS ロケール。
 
 ---
 
@@ -231,7 +230,7 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 
 **Claude Code**・**Codex**・**Cursor**・**GitHub Copilot** などからすぐに使える構成を標準同梱しています。
 
-- **`python -m halo capabilities`**（[docs/CAPABILITIES.md](docs/CAPABILITIES.md)） — 外部パッケージ不要の初回確認コマンド。**内蔵 13 領域・9 スタジオ・車輪の再発明防止ルール・動的アセット一覧**を一括表示します（`--json`・`--lang en|ja`・`--check`）。
+- **`python -m halo capabilities`**（[docs/CAPABILITIES.md](docs/CAPABILITIES.md)） — 外部パッケージ不要の初回確認コマンド。**内蔵 13 領域・9 スタジオ・車輪の再発明防止ルール・動的アセット一覧**を一括表示します（`--json`・`--lang en|ja|zh`・`--check`）。
 - **`AGENTS.md` / `CLAUDE.md` / `.cursorrules` / `.github/copilot-instructions.md`** — 初回に必ず `halo capabilities` を実行させる指示書に加え、外部 3D ソフト不要ルール、主要 CLI、モデリング方針、権利ガード、4 方向＋無地目視チェック手順を収録。
 - **`.agents/skills/lida-halo-engine/SKILL.md`** — `.agents/skills/` 自動読込ツール向けのスキル定義。
 

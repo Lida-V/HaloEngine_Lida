@@ -377,6 +377,10 @@ class Game:
         if REQUIRED.issubset(s.st.base.parts):
             from .shade.cloth_live import on_load
             on_load(s)
+        s.action_cloth = None
+        if s.clips.acts and not s.dress and s._allow_local:
+            from .overlap.action import load
+            s.action_cloth = load(s)
         s.contacts = s.st.world.contacts
         if s.contacts:
             if spawn is not None: s.time = 0.
@@ -678,6 +682,8 @@ class Game:
         """髪とスカート等を、場所と向き・動的床高さ・腕回避も含めて1固定ステップ進める。D・P を書き換える"""
         s.sole_fit.apply(s,D,P,dt)
         guard = getattr(s,"ipc_guard",None)
+        baked = getattr(s, "action_cloth", None)
+        use = baked and s.clips.acts and s.clips.acts.on and not getattr(s, "network", None)
         budget = getattr(s, "sim_budget", None)
         if budget and (s.hang or guard or s.local_physics) and getattr(s, "network", None) is None and s._allow_local:
             if not budget.live(s._cam_dist or s.cam["dist"]):
@@ -690,6 +696,8 @@ class Game:
                     guard.reset()
                 s.was = s.pos.copy()
                 s._arm_deg = {}
+                if use:
+                    baked.apply(s.clips, D, P)
                 return
             started = time.perf_counter()
         else:
@@ -698,6 +706,8 @@ class Game:
             guard.reset()
         if s.hang:
             s._swing_chains(D,P,dt)
+        if use:
+            baked.apply(s.clips, D, P)
         if guard:
             s.was = s.pos.copy()
             guard.apply(D,P,dt)

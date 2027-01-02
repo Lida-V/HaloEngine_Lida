@@ -26,6 +26,10 @@ PLANS_EN = {
     "personal": "Personal Commercial License",
     "corporate": "Corporate Commercial License",
 }
+PLANS_ZH = {
+    "personal": "个人商用许可证",
+    "corporate": "企业商用许可证",
+}
 _ROOT = Path(__file__).resolve().parents[1]
 
 TRIPO_REGISTER_JA = (
@@ -46,6 +50,16 @@ TRIPO_REGISTER_EN = (
 )
 TRIPO_TOPUP_EN = (
     "Top up additional API credits with 10% OFF here!\n"
+    f"{TRIPO_TOPUP_URL}"
+)
+TRIPO_REGISTER_ZH = (
+    "点击此处注册 Tripo！\n"
+    "即可获得 500 积分✨\n"
+    "此外，Pro 或 Max 方案首月享 60% OFF，并赠送 1000 API 积分✨\n"
+    f"{TRIPO_REGISTER_URL}"
+)
+TRIPO_TOPUP_ZH = (
+    "此外，API 积分追加充值点击此处可享 10% OFF 优惠！\n"
     f"{TRIPO_TOPUP_URL}"
 )
 
@@ -104,6 +118,8 @@ def _tripo_info(show, lang):
         )
     if lang == "en":
         reg, top = TRIPO_REGISTER_EN, TRIPO_TOPUP_EN
+    elif lang == "zh":
+        reg, top = TRIPO_REGISTER_ZH, TRIPO_TOPUP_ZH
     else:
         reg, top = TRIPO_REGISTER_JA, TRIPO_TOPUP_JA
     return dict(
@@ -128,6 +144,13 @@ def status(root=None, version=None, lang=None):
         free_notice = (
             f"[{PRODUCT}] Running in free non-commercial mode. "
             f"For commercial use, obtain a Personal or Corporate Commercial License (v{em}.x included) with a single contribution on {STORE}. {url}\n"
+            f"{tripo_on['message']}"
+        )
+    elif cur_lang == "zh":
+        free_badge = "免费版（非商用）"
+        free_notice = (
+            f"[{PRODUCT}] 当前以免费非商用模式运行。"
+            f"如需商用，请在官方 {STORE} 单次支持即可获取个人/企业商用许可证（含 v{em}.x 更新）。{url}\n"
             f"{tripo_on['message']}"
         )
     else:
@@ -170,7 +193,12 @@ def status(root=None, version=None, lang=None):
         or major < 1
     ):
         return base
-    label = PLANS_EN[plan] if cur_lang == "en" else PLANS[plan]
+    if cur_lang == "en":
+        label = PLANS_EN[plan]
+    elif cur_lang == "zh":
+        label = PLANS_ZH[plan]
+    else:
+        label = PLANS[plan]
     if major >= em:
         badge = f"{label} (v{major}.x)" if cur_lang == "en" else f"{label}（v{major}.x）"
         return dict(
@@ -189,6 +217,13 @@ def status(root=None, version=None, lang=None):
         up_notice = (
             f"[{PRODUCT}] Applied v{major} commercial license does not cover v{em}. "
             f"Please obtain an upgrade license on {STORE}: {url}\n"
+            f"{tripo_on['message']}"
+        )
+    elif cur_lang == "zh":
+        up_badge = f"v{em} 升级许可证通知"
+        up_notice = (
+            f"[{PRODUCT}] 当前已应用的 v{major} 商用许可证不适用于 v{em}。"
+            f"请在官方 {STORE} 获取升级许可证：{url}\n"
             f"{tripo_on['message']}"
         )
     else:

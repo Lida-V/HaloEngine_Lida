@@ -52,12 +52,53 @@ def _beach(s):
 
 
 PLACES = {"花の丘": _hill, "神社の参道": _shrine, "石造りの広場": _plaza, "湖畔": _lake, "雪の村": _snow, "砂浜の遺跡": _beach}
-ALIAS = {"flower_hill": "花の丘", "shrine": "神社の参道", "plaza": "石造りの広場", "lakeside": "湖畔", "night_lakeside": "夜の湖畔", "夜の湖畔": "湖畔", "snow_village": "雪の村", "beach": "砂浜の遺跡"}
+ALIAS = {
+    "flower_hill": "花の丘",
+    "shrine": "神社の参道",
+    "plaza": "石造りの広場",
+    "lakeside": "湖畔",
+    "night_lakeside": "夜の湖畔",
+    "夜の湖畔": "湖畔",
+    "snow_village": "雪の村",
+    "beach": "砂浜の遺跡",
+    # Simplified Chinese aliases
+    "花海之丘": "花の丘",
+    "花丘": "花の丘",
+    "神社参道": "神社の参道",
+    "石造广场": "石造りの広場",
+    "石广场": "石造りの広場",
+    "湖边": "湖畔",
+    "夜晚湖畔": "夜の湖畔",
+    "夜湖畔": "夜の湖畔",
+    "雪村": "雪の村",
+    "雪之村": "雪の村",
+    "沙滩遗迹": "砂浜の遺跡",
+    "海滩遗迹": "砂浜の遺跡",
+}
+TIME_ALIASES = {
+    "朝": "morning",
+    "昼": "day",
+    "夕方": "evening",
+    "夜": "night",
+    # Simplified Chinese aliases
+    "早晨": "morning",
+    "早上": "morning",
+    "上午": "morning",
+    "白天": "day",
+    "中午": "day",
+    "傍晚": "evening",
+    "黄昏": "evening",
+    "夜晚": "night",
+    "晚上": "night",
+}
 
 
 def get(name, time="day", seed=0):
     """場所の一式 {"sky", "ground", "items"}。time は morning / day / evening / night"""
     raw_name = name
+    raw_time = time
+    if isinstance(time, str):
+        time = TIME_ALIASES.get(time.strip(), TIME_ALIASES.get(time.strip().lower(), time))
     k = ALIAS.get(name, name)
     seen = {name}
     while k in ALIAS and k not in PLACES and k not in seen:
@@ -65,12 +106,12 @@ def get(name, time="day", seed=0):
         k = ALIAS[k]
     if k not in PLACES:
         raise KeyError(
-            f"場所 {raw_name!r} はありません / Unknown place {raw_name!r}. "
+            f"場所 {raw_name!r} はありません / Unknown place {raw_name!r} / 未找到场景 {raw_name!r}. "
             f"使えるのは {', '.join(PLACES)}（英字名 {', '.join(a for a in ALIAS if a.isascii())}）"
         )
     if time not in SKIES:
         raise KeyError(
-            f"時刻 {time!r} はありません / Unknown time {time!r}. "
+            f"時刻 {raw_time!r} はありません / Unknown time {raw_time!r} / 未知时段 {raw_time!r}. "
             f"使えるのは {', '.join(SKIES)}"
         )
     if (raw_name == "夜の湖畔" or ALIAS.get(raw_name) == "夜の湖畔") and time == "day":

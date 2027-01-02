@@ -47,9 +47,9 @@ def concentration(delta,n,plane,light,tri,radius):
     return np.clip(gather(flux)/np.maximum(gather(dst_area),1.e-16)-1,0,4)*lit
 
 
-def liquid(part, centers, axis, radii, vp, eye, sky, image, art):
+def liquid(part, centers, axis, radii, vp, eye, sky, image, art, normal=None,*,contact=False):
     v = part.V
-    normal = normals(v,part.T)
+    if normal is None: normal = normals(v,part.T)
     count = len(v)//len(centers)
     plane = np.repeat(axis,count,axis=0)
     delta = v-np.repeat(centers,count,axis=0)
@@ -70,9 +70,18 @@ def liquid(part, centers, axis, radii, vp, eye, sky, image, art):
     focus = concentration(delta,normal,plane,light,part.T,radius)*.24*art.shine
     trans = base*(.43+.46*rim)[:,None]+focus[:,None]*[.42,.48,.49]
     trans = trans*(1-.34*style)+style*np.array([.025,.16,.24])
+    if contact:
+        # 薄い縁に肌色を残し、反射は変形面で連続させる。
+        trans = base*(.72+.19*rim)[:,None]+focus[:,None]*[.37,.48,.53]
+        trans = trans*(1-.14*style)+style*np.array([.018,.059,.082])
+        fresnel *= .56+.44*np.sqrt(rim)
     color = trans*(1-fresnel[:,None])+env*fresnel[:,None]
     spec = np.maximum(0,reflect@light)**50
     soft = np.maximum(0,reflect@unit([-.5,-.65,.65]))**16
+    if contact:
+        half = unit(view+unit([-.5,-.65,.65]))
+        strip = np.maximum(0,dot(half,normal))**75
+        soft = .48*soft+.88*strip
     color += art.shine*(spec*3.5+soft*1.55)[:,None]*[.96,.99,1.]
     return np.clip(color,0,4)
 

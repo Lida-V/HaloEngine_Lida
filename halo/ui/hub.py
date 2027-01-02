@@ -24,12 +24,21 @@ from .widgets import HaloButton, HaloSection, crystal_divider, telemetry_pill
 DISCORD_URL = "https://discord.gg/JdCBCNhVcc"
 
 
-def _t(ja, en=None):
+def _t(ja, en=None, zh=None):
     try:
         from .. import i18n
-        return i18n.t(ja, en)
+        return i18n.t(ja, en, zh)
     except Exception:
         return ja
+
+
+def _tr(ja, en, zh):
+    lang = _get_lang()
+    if lang == "en":
+        return en
+    if lang == "zh":
+        return zh
+    return ja
 
 
 def _get_lang():
@@ -133,13 +142,26 @@ _STUDIO_DESC_EN = {
     "wiki": "Docs, guides & test reference",
 }
 
+_STUDIO_DESC_ZH = {
+    "motion": "动作设计、表演与 3D 直接编辑",
+    "film": "时间线剪辑、拉伸与作画演出",
+    "cad": "精密 NURBS 与实体工作台",
+    "modelkit": "网格、UV、骨骼与 GLB 制作台",
+    "layout": "场景布置、地形、道路与河流",
+    "notes": "3D 标注、理想线与多角度审阅",
+    "sound": "物理声学与空间音频 DAW",
+    "vfx": "斩击、火焰与流体 VFX 编辑器",
+    "wiki": "文档、建模指南与回归参考",
+}
+
 
 def _localized_studios():
-    en = _get_lang() == "en"
-    return [
-        (title, _STUDIO_DESC_EN.get(key, desc_ja) if en else desc_ja, key, tag)
-        for title, desc_ja, key, tag in STUDIOS
-    ]
+    lang = _get_lang()
+    if lang == "en":
+        return [(title, _STUDIO_DESC_EN.get(key, desc_ja), key, tag) for title, desc_ja, key, tag in STUDIOS]
+    if lang == "zh":
+        return [(title, _STUDIO_DESC_ZH.get(key, desc_ja), key, tag) for title, desc_ja, key, tag in STUDIOS]
+    return list(STUDIOS)
 
 
 class Hub:
@@ -160,9 +182,10 @@ class Hub:
         self._build_ui()
 
     def _default_status(self):
-        return _t(
+        return _tr(
             "準備完了  ◆  CLI / JSON ワークフロー非干渉",
             "Ready  ◆  Non-intrusive CLI / JSON workflow",
+            "就绪  ◆  与 CLI / JSON 工作流无干扰",
         )
 
     def _build_ui(self):
@@ -211,9 +234,10 @@ class Hub:
                 f"Language switch failed: {exc}",
             ))
             return None
-        self.status_var.set(_t(
+        self.status_var.set(_tr(
             "表示言語を日本語に切り替えました  ◆  新規起動スタジオにも反映されます",
             "Switched display language to English  ◆  New studio windows will use English",
+            "显示语言已切换为简体中文  ◆  新启动的工作室窗口将使用简体中文",
         ))
         self._build_ui()
         return new_lang
@@ -259,7 +283,7 @@ class Hub:
         self._proj_meta_lbl.pack(fill="x", pady=(1, 6))
 
         # プロジェクト一覧
-        tk.Label(self.rail, text=_t("◆  作品一覧", "◆  PROJECTS"), bg=T.SURFACE, fg=T.CRYSTAL,
+        tk.Label(self.rail, text=_tr("◆  作品一覧", "◆  PROJECTS", "◆  项目列表"), bg=T.SURFACE, fg=T.CRYSTAL,
                  font=T.brand_font(8, "bold"), anchor="w", padx=14).pack(fill="x", pady=(4, 4))
         list_frame = tk.Frame(self.rail, bg=T.SURFACE, padx=14)
         list_frame.pack(fill="both", expand=True)
@@ -271,26 +295,26 @@ class Hub:
         # 下部アクション
         foot = tk.Frame(self.rail, bg=T.SURFACE, padx=14, pady=10)
         foot.pack(fill="x", side="bottom")
-        HaloButton(foot, text=_t("新規プロジェクト", "New Project"), icon="folder", command=self._new_project,
+        HaloButton(foot, text=_tr("新規プロジェクト", "New Project", "新建项目"), icon="folder", command=self._new_project,
                    parent_bg=T.SURFACE, padx=8, pady=3).pack(fill="x", pady=(0, 4))
         HaloButton(
-            foot, text=_t("キャラ自動生成", "Chara Generator"), icon="spark", variant="primary",
+            foot, text=_tr("キャラ自動生成", "Chara Generator", "角色自动生成"), icon="spark", variant="primary",
             command=self.open_charagen, parent_bg=T.SURFACE, padx=8, pady=4,
         ).pack(fill="x", pady=(0, 4))
         HaloButton(
-            foot, text=_t("フォルダを開く", "Open Folder"), icon="folder", command=self._browse,
+            foot, text=_tr("フォルダを開く", "Open Folder", "打开文件夹"), icon="folder", command=self._browse,
             parent_bg=T.SURFACE, padx=8, pady=3,
         ).pack(fill="x", pady=(0, 4))
         HaloButton(
-            foot, text=_t("doctor 環境診断", "Run doctor"), icon="doctor", variant="crystal",
+            foot, text=_tr("doctor 環境診断", "Run doctor", "doctor 环境诊断"), icon="doctor", variant="crystal",
             command=self._run_doctor, parent_bg=T.SURFACE, padx=8, pady=3,
         ).pack(fill="x", pady=(0, 4))
         HaloButton(
-            foot, text=_t("外部ツール導入案内", "External Tool Guide"),
+            foot, text=_tr("外部ツール導入案内", "External Tool Guide", "外部工具安装指南"),
             command=self._show_install_guide, parent_bg=T.SURFACE, padx=8, pady=3,
         ).pack(fill="x", pady=(0, 4))
         HaloButton(
-            foot, text=_t("公式 Discord", "Discord"),
+            foot, text=_tr("公式 Discord", "Discord", "官方 Discord"),
             command=lambda url=DISCORD_URL: webbrowser.open(url),
             variant="crystal", parent_bg=T.SURFACE, padx=8, pady=3,
         ).pack(fill="x")
@@ -362,7 +386,7 @@ class Hub:
         c.create_text(W / 2, H / 2, text=name[:1].upper() or "H", fill=T.HALO, font=T.brand_font(28, "bold"))
         c.create_text(
             12, H - 14,
-            text=_t("◆ プレビュー画像なし", "◆ NO PREVIEW IMAGE"),
+            text=_tr("◆ プレビュー画像なし", "◆ NO PREVIEW IMAGE", "◆ 无预览图"),
             anchor="w", fill=T.INK_MUTED, font=T.mono_font(8),
         )
 
@@ -391,15 +415,16 @@ class Hub:
                        fill=T.INK, font=T.brand_font(30, "bold"))
         hc.create_text(
             32, 114,
-            text=_t(
+            text=_tr(
                 "精密モデリング・物理アニメーション・光学描画・音響を統合",
                 "Precision modeling, physics animation, optical rendering & acoustics",
+                "集精密建模、物理动画、光学渲染与物理声学于一体",
             ),
             anchor="w", fill=T.INK_DIM, font=T.ui_font(10),
         )
 
-        # 右上ライブ言語切替ボタン（EN / JA）
-        lang_label = "JA / EN" if _get_lang() == "en" else "EN / JA"
+        # 右上ライブ言語切替ボタン（EN → JA → 中文 → EN）
+        lang_label = {"en": "EN → JA", "ja": "JA → 中文", "zh": "中文 → EN"}.get(_get_lang(), "EN → JA")
         lang_wrap = tk.Frame(hc, bg=T.VOID)
         HaloButton(
             lang_wrap, text=lang_label, variant="crystal",
@@ -410,19 +435,19 @@ class Hub:
         # ヒーロー上のクイック起動ボタン
         qb = tk.Frame(hc, bg=T.VOID)
         HaloButton(
-            qb, text=_t("Motion Studio を開く", "Open Motion Studio"), icon="play", variant="primary",
+            qb, text=_tr("Motion Studio を開く", "Open Motion Studio", "打开 Motion Studio"), icon="play", variant="primary",
             command=lambda: self.launch("motion"), parent_bg=T.VOID, padx=12, pady=5,
         ).pack(side="left", padx=(0, 8))
         HaloButton(
-            qb, text=_t("キャラ自動生成", "CHARA GENERATOR"), icon="spark", variant="crystal",
+            qb, text=_tr("キャラ自動生成", "CHARA GENERATOR", "角色自动生成"), icon="spark", variant="crystal",
             command=self.open_charagen, parent_bg=T.VOID, padx=12, pady=5,
         ).pack(side="left", padx=(0, 8))
         HaloButton(
-            qb, text=_t("3D Notes で確認", "Review in 3D Notes"), icon="pin",
+            qb, text=_tr("3D Notes で確認", "Review in 3D Notes", "在 3D Notes 中审阅"), icon="pin",
             command=lambda: self.launch("notes"), parent_bg=T.VOID, padx=11, pady=5,
         ).pack(side="left", padx=(0, 8))
         HaloButton(
-            qb, text=_t("PC環境最適化", "Optimize PC"), icon="doctor",
+            qb, text=_tr("PC環境最適化", "Optimize PC", "优化 PC 环境"), icon="doctor",
             command=self._tune_profile, parent_bg=T.VOID, padx=11, pady=5,
         ).pack(side="left")
         hc.create_window(32, 156, window=qb, anchor="w")
@@ -441,7 +466,7 @@ class Hub:
         tk.Label(sec, text="PRODUCTION WORKSPACES", bg=T.BG, fg=T.HALO,
                  font=T.brand_font(9, "bold")).pack(side="left", padx=(0, 10))
         tk.Label(
-            sec, text=_t("起動したい制作スタジオを選択", "Select a studio workspace to launch"),
+            sec, text=_tr("起動したい制作スタジオを選択", "Select a studio workspace to launch", "选择要启动的制作工作室"),
             bg=T.BG, fg=T.INK_DIM, font=T.ui_font(9),
         ).pack(side="left")
         pill_text = lic["badge"] if lic.get("commercial") else "9 STUDIOS  READY"
@@ -491,14 +516,16 @@ class Hub:
         row1 = tk.Frame(bar, bg=T.SURFACE, padx=12, pady=5)
         row1.pack(fill="x")
         if st.get("state") == "upgrade_required":
-            msg = _t(
+            msg = _tr(
                 f"◆ {st['badge']}  │  公式 FANBOX で v{major} 更新ライセンスをご確認ください",
                 f"◆ {st['badge']}  │  Renew your v{major} commercial license on official FANBOX",
+                f"◆ {st['badge']}  │  请前往官方 FANBOX 了解 v{major} 升级授权方案",
             )
         else:
-            msg = _t(
+            msg = _tr(
                 f"◆ {st['badge']}  │  商用利用には公式 FANBOX（個人/法人・v{major}.x込み）をご利用ください",
                 f"◆ {st['badge']}  │  Commercial use requires a Personal/Corporate plan on FANBOX (incl. v{major}.x)",
+                f"◆ {st['badge']}  │  商业使用请在官方 FANBOX 选择个人/企业方案（含 v{major}.x 更新）",
             )
         tk.Label(row1, text=msg, bg=T.SURFACE, fg=T.HALO,
                  font=T.ui_font(9), anchor="w").pack(side="left", fill="x", expand=True)
@@ -514,7 +541,7 @@ class Hub:
             cursor="hand2", font=T.ui_font(9),
         ).pack(side="right", padx=(6, 0))
         HaloButton(
-            row1, text=_t("FANBOX", "FANBOX Plans"), variant="primary",
+            row1, text=_tr("FANBOX", "FANBOX Plans", "FANBOX 方案"), variant="primary",
             command=lambda url=fanbox_url: webbrowser.open(url),
             parent_bg=T.SURFACE, padx=10, pady=2, font_size=8,
         ).pack(side="right")
@@ -526,13 +553,15 @@ class Hub:
             row2.pack(fill="x")
             texts = tk.Frame(row2, bg=T.VOID)
             texts.pack(side="left", fill="x", expand=True)
-            reg_copy = _t(
+            reg_copy = _tr(
                 "Tripoのご登録はこちら！ 500クレジットを獲得できます✨ さらに、ProまたはMaxプランの初月料金が60%OFF＋1000APIクレジット付与✨",
                 "Sign up for Tripo: get 500 credits + 60% OFF 1st mo Pro/Max + 1000 API credits!",
+                "注册 Tripo 即可获得 500 积分✨ Pro 或 Max 套餐首月 6 折＋额外赠送 1000 API 积分✨",
             )
-            top_copy = _t(
+            top_copy = _tr(
                 "また、APIクレジットの追加購入はこちらから10% OFFでチャージ可能です！",
                 "Top up Tripo API credits here with 10% OFF!",
+                "另外，通过此链接追加购买 API 积分可享 9 折优惠！",
             )
             tk.Label(texts, text=f"◆ {reg_copy}", bg=T.VOID, fg=T.CRYSTAL_BRIGHT,
                      font=T.ui_font(8), anchor="w").pack(fill="x")
@@ -541,12 +570,12 @@ class Hub:
             btns = tk.Frame(row2, bg=T.VOID)
             btns.pack(side="right", padx=(8, 0))
             HaloButton(
-                btns, text=_t("Tripo 登録", "Tripo Sign-up"), variant="crystal",
+                btns, text=_tr("Tripo 登録", "Tripo Sign-up", "注册 Tripo"), variant="crystal",
                 command=lambda url=reg_url: webbrowser.open(url),
                 parent_bg=T.VOID, padx=9, pady=2, font_size=8,
             ).pack(side="left", padx=(0, 5))
             HaloButton(
-                btns, text=_t("API 10% OFF", "API 10% OFF"), variant="normal",
+                btns, text=_tr("API 10% OFF", "API 10% OFF", "API 9折"), variant="normal",
                 command=lambda url=topup_url: webbrowser.open(url),
                 parent_bg=T.VOID, padx=9, pady=2, font_size=8,
             ).pack(side="left")
@@ -590,7 +619,7 @@ class Hub:
                             font=T.ui_font(9), anchor="w", justify="left", wraplength=180)
         desc_lbl.pack(fill="x", pady=(4, 2))
 
-        open_lbl = tk.Label(right, text=_t("起動  ◆→", "OPEN  ◆→"), bg=T.SURFACE, fg=T.HALO,
+        open_lbl = tk.Label(right, text=_tr("起動  ◆→", "OPEN  ◆→", "启动  ◆→"), bg=T.SURFACE, fg=T.HALO,
                             font=T.ui_font(8, "bold"), anchor="e")
         open_lbl.pack(side="right", anchor="s")
 
@@ -791,12 +820,20 @@ class Hub:
                 "Opened in browser  ◆  Engine Wiki",
             ))
             return
-        if _get_lang() == "en":
+        lang = _get_lang()
+        if lang == "en":
             candidates = (
                 ROOT / "docs" / "CHARACTER_MODELING_GUIDE.md",
                 ROOT / "README_EN.md",
                 ROOT / "README.md",
                 ROOT / "docs" / "キャラクターモデリングガイド" / "README.md",
+            )
+        elif lang == "zh":
+            candidates = (
+                ROOT / "README.zh-CN.md",
+                ROOT / "docs" / "README_ZH.md",
+                ROOT / "docs" / "CHARACTER_MODELING_GUIDE.md",
+                ROOT / "README.md",
             )
         else:
             candidates = (

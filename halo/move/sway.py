@@ -110,10 +110,12 @@ class Args(ctypes.Structure):
 
 class CutCache:
     """同じStageでの再試写用。生の計算結果を手直し前に控え、使用量を制限する。"""
-    def __init__(self, limit):
+    def __init__(self, limit, *, persist=False):
         from collections import OrderedDict
         self.entries = OrderedDict()
         self.limit = limit
+        self.persist = persist
+        self.disk_hits = 0
         self.size = self.hits = self.misses = 0
 
     @staticmethod
@@ -127,9 +129,10 @@ class CutCache:
         return h.digest()
 
     def solve(self, ints, arrays, g9, out, *, shared=None):
+        from ..core import cache, film_bake
         section = out[:, :, ints["s0"]:ints["s1"]]
         fixed, signature = shared or ({}, b"")
-        if section.nbytes > self.limit:
+        if section.nbytes > self.limit or not cache.enabled():
             return _native(ints, fixed | arrays, g9, out)
         # 実際の入力で照合する。視線に伴う首の向き、腕の再補正、風や床も含む。
         key = (tuple(sorted(ints.items())), float(g9), signature, self.fingerprint(arrays))
@@ -138,11 +141,26 @@ class CutCache:
             self.entries.move_to_end(key)
             section[:] = self.entries[key]
             return
-        self.misses += 1
-        _native(ints, fixed | arrays, g9, out)
+        name = None
+        layout = [(section.shape, section.dtype.str)]
+        if self.persist:
+            lib = dll()
+            binary = getattr(getattr(lib, "base", lib), "_name", None)
+            if binary:
+                version = film_bake.signature("sway", None, [__file__, binary])
+                name = film_bake.key(version, key, layout)
+        saved = film_bake.load(name, layout)
+        if saved is None:
+            self.misses += 1
+            _native(ints, fixed | arrays, g9, out)
+            film_bake.save(name, [section])
+        else:
+            self.hits += 1
+            self.disk_hits += 1
+            section[:] = saved[0]
         while self.size + section.nbytes > self.limit:
             self.size -= self.entries.popitem(last=False)[1].nbytes
-        self.entries[key] = section.copy()
+        self.entries[key] = section.copy() if saved is None else saved[0]
         self.size += section.nbytes
 
 

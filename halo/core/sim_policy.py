@@ -395,7 +395,11 @@ def resolve(
         vfx=vfx,
         rigid=rigid,
         lighting=lighting,
-        film_cache=dict(reuse_physics_bake=(purpose == "film" and eff in ("bake", "hybrid")), camera_invariant=True),
+        # 高性能機の自動設定でも、確定した数値列は再利用。明示した live は毎回解く。
+        film_cache=dict(reuse_physics_bake=(purpose == "film" and eff != "off" and
+                        (eff != "live" or (mode == "auto" and
+                         os.environ.get("HALO_SIM_MODE", "").strip().lower() != "live"))),
+                        camera_invariant=True),
         reasons=reasons,
     )
 
@@ -581,7 +585,7 @@ def format_report(plan):
         f"・剛体/破壊         : {r.get('rigid', '')}",
         f"・光学              : {r.get('lighting', '')}",
         f"・AnimeFX 親和性    : {plan['animefx_affinity']['level']}（伸縮倍率 {plan['animefx_affinity']['stretch_scale']}x）",
-        f"・カット物理cache   : {'再利用（カメラ不変）' if plan['film_cache']['reuse_physics_bake'] else '不使用'}",
+        f"・映像の物理ベイク  : {'計算入力が同じ揺れ・粒子・気体を再利用' if plan['film_cache']['reuse_physics_bake'] else '不使用'}",
     ]
     return "\n".join(lines)
 
@@ -597,6 +601,10 @@ def main(argv=None):
     ap.add_argument("--list-styles", action="store_true", help="キャラクター物理スタイル一覧を表示")
     ap.add_argument("--json", action="store_true", help="JSON形式で出力")
     args = ap.parse_args(argv)
+    if args.json:
+        import sys
+        if hasattr(sys.stdout, "reconfigure") and not sys.stdout.isatty():
+            sys.stdout.reconfigure(encoding="utf-8")
 
     if args.list_styles:
         rows = {k: dict(label=v["label"], description=v["description"]) for k, v in CHARACTER_STYLES.items()}

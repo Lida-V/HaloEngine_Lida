@@ -271,12 +271,118 @@ def _english_to_ja(text: str) -> str | None:
     return prefix + "→".join(segments)
 
 
+def _chinese_to_ja(text: str) -> str | None:
+    """ひらがな・カタカナを含まない簡体字中国語プロンプトを既存の人物文法（日本語）へ正規化する。"""
+    if re.search(r"[ぁ-んァ-ヶ]", text):
+        return None
+    s = unicodedata.normalize("NFKC", text).strip()
+    if not s or not re.search(r"[\u4e00-\u9fff]", s):
+        return None
+    if not re.search(
+        r"(?:走|跑|挥|摆|点头|鞠躬|转身|旋转|跳跃|跳|待机|站立|站|微笑|笑|"
+        r"发型|头发|短发|波波头|双马尾|马尾|长发|连体衣|礼服|裙子|服装|"
+        r"厘米|毫米|肩宽|腰宽|臀宽|臂长|腿粗|臂粗|眼高|嘴宽|耳大小|检查|穿模|莉达|然后|并|跟随|视频|视图)",
+        s,
+    ):
+        return None
+    if re.search(r"不要|别|禁止|删除|移除|取消|不含|\?", s):
+        return None
+
+    s = re.sub(r"[。！!]+$", "", s).strip()
+    prefix = ""
+    m_name = re.match(r"^(?:让|给)?莉达(?:模型)?(?:[，,、的\s]+)?", s)
+    if m_name:
+        prefix = "リダに"
+        s = s[m_name.end():].strip()
+
+    s = re.sub(r"\s*(?:;|->|→|然后|接着|再)\s*", "→", s)
+    s = re.sub(r"\s*(?:,|，|、)\s*", "、", s)
+
+    def _conv_zh_clause(c: str) -> str:
+        c = c.strip()
+        if not c:
+            return ""
+        # "并且/并/同时/和" を分解し、末尾の秒数を共通化できるようにする
+        c = re.sub(r"(?:并且|同时|并|以及|而且|和)", "、", c)
+        c = re.sub(r"厘米", "cm", c)
+        c = re.sub(r"毫米", "mm", c)
+        c = re.sub(r"米(?!/s)", "m", c)
+        c = re.sub(r"(\d+(?:\.\d+)?)秒钟?", r"\1秒", c)
+        c = re.sub(r"带视频|导出视频|输出视频|视频", "動画付き", c)
+        c = re.sub(r"4视图|四视图|确认图", "確認図", c)
+        c = re.sub(r"正面全身|正面视角|正面", "正面から全身", c)
+        c = re.sub(r"跟随镜头|追随镜头|跟随相机", "追従カメラ", c)
+        c = re.sub(r"固定镜头|固定相机|保持相机", "固定カメラ", c)
+        c = re.sub(r"保持服装|服装不变", "衣装はそのまま", c)
+        c = re.sub(r"保持发型|发型不变", "髪型はそのまま", c)
+        c = re.sub(r"保持体型|体型不变", "体型はそのまま", c)
+        c = re.sub(r"保持脸型|保持五官|脸型不变", "顔立ちはそのまま", c)
+        c = re.sub(r"检查穿模|穿模检查|检查碰撞", "貫通検査", c)
+        c = re.sub(r"身高(?:设为|调到|改为|为|到|=|:)?(\d+(?:\.\d+)?)(cm|mm|m)", r"身長\1\2", c)
+        c = re.sub(r"肩宽(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"肩幅\1倍", c)
+        c = re.sub(r"(?:手臂长度|臂长)(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"腕の長さ\1倍", c)
+        c = re.sub(r"(?:手部大小|手大小)(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"手の大きさ\1倍", c)
+        c = re.sub(r"臀宽(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"腰幅\1倍", c)
+        c = re.sub(r"腰宽(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"ウエスト幅\1倍", c)
+        c = re.sub(r"(?:手臂粗细|臂粗)(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"腕の太さ\1倍", c)
+        c = re.sub(r"(?:腿部粗细|腿粗)(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"脚の太さ\1倍", c)
+        c = re.sub(r"(?:眼睛大小|眼大小)(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"目の大きさ\1倍", c)
+        c = re.sub(r"(?:眼睛高度|眼高)(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"目の縦幅\1倍", c)
+        c = re.sub(r"嘴宽(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"口幅\1倍", c)
+        c = re.sub(r"耳朵大小(?:设为|为|=|:)?(\d+(?:\.\d+)?)倍?", r"耳の大きさ\1倍", c)
+        c = re.sub(r"(?:速度)?(\d+(?:\.\d+)?)m/s", r"秒速\1m", c)
+        c = re.sub(r"(?:发型)?(?:设为|改为|换成)?(波波头|短发|长发|双马尾|马尾)",
+                   lambda m: "髪型を" + {
+                       "波波头": "ボブ", "短发": "ボブ", "长发": "ロングヘア",
+                       "双马尾": "ツインテール", "马尾": "ポニーテール",
+                   }[m[1]], c)
+        c = re.sub(r"(?:服装)?(?:设为|改为|换成)?(礼服裙|连体衣|礼服|裙子)",
+                   lambda m: "衣装を" + {
+                       "礼服裙": "ガウン", "礼服": "ガウン",
+                       "连体衣": "ボディスーツ", "裙子": "ドレス",
+                   }[m[1]], c)
+        # "微笑挥右手3秒" -> "3秒、笑顔で、右手を振って"
+        c = re.sub(r"挥(?:动)?右手|右手挥(?:动|手)?", "、右手を振って", c)
+        c = re.sub(r"挥(?:动)?左手|左手挥(?:动|手)?", "、左手を振って", c)
+        c = re.sub(r"挥(?:动)?手|摆手", "、手を振って", c)
+        c = re.sub(r"微笑着?|笑著|笑容", "、笑顔で", c)
+        c = re.sub(r"鞠躬|点头|行礼", "、会釈", c)
+        c = re.sub(r"行走|走路|走动|走", "歩いて", c)
+        c = re.sub(r"奔跑|跑步|跑动|跑", "走って", c)
+        c = re.sub(r"待机|站立|站姿|站", "待機", c)
+        c = re.sub(r"跳跃|跳", "ジャンプ", c)
+        c = re.sub(r"转身|转向", "ターン", c)
+        c = re.sub(r"旋转|转圈", "スピン", c)
+        c = re.sub(r"\s+", "", c)
+        # 節の末尾に付いた秒数を先頭へ移す（例: "笑顔で、右手を振って3秒" -> "3秒、笑顔で、右手を振って"）
+        m_tail = re.search(r"(\d+(?:\.\d+)?秒)$", c)
+        if m_tail and not c.startswith(m_tail[1]):
+            body = c[:m_tail.start()].strip("、")
+            c = f"{m_tail[1]}、{body}" if body else m_tail[1]
+        c = re.sub(r"、+", "、", c).strip("、")
+        return c
+
+    segments = []
+    for seq_part in s.split("→"):
+        clauses = [_conv_zh_clause(c) for c in seq_part.split("、")]
+        clauses = [c for c in clauses if c]
+        if clauses:
+            segments.append("、".join(clauses))
+    if not segments:
+        return None
+    return prefix + "→".join(segments)
+
+
 def normalize(text: str) -> str:
     """否定、固定、数量の限定、未対応の語句は残して各操作の文法に渡す。"""
     s = unicodedata.normalize("NFKC",text).strip()
     en = _english_to_ja(s)
     if en is not None:
         s = en
+    else:
+        zh = _chinese_to_ja(s)
+        if zh is not None:
+            s = zh
     if re.search(r"[\d〇零一二三四五六七八九十百千]\s+[\d〇零一二三四五六七八九十百千]",s):
         return s  # 既存の寸法・人物文法がエラーにする。「1 2秒」を12秒にしない。
     s = _units(re.sub(r"\s+","",s))

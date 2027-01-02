@@ -207,10 +207,176 @@ def _interpret_en(text):
     return rows[0] if len(rows) == 1 else rows
 
 
+ZH_FORBID = re.compile(r"不要|别|禁止|避免|删除|移除|清除|撤销|重做|保存|取消|代替|除了|[?？]")
+ZH_TRIGGER = re.compile(
+    r"抬高|升高|垫高|降低|挖低|挖出|挖掘|整平|压平|平整|种树|种植|撒布|散布|散落|"
+    r"树木|灌木|小树|石头|岩石|建筑|房屋|房子|石板路|道路|路宽|河宽|堤岸|护岸|"
+    r"天气|气候|傍晚|黄昏|早晨|早上|夜晚|晚上|晴天|下雨|下雪|推进|生长|成长|经过|厘米|毫米|进深|层"
+)
+ZH_SPECIES = {
+    "树木": "tree", "树": "tree", "木": "tree",
+    "灌木": "bush", "小树": "bush",
+    "草地": "grass", "草": "grass",
+    "石头": "rock", "岩石": "rock", "石": "rock",
+}
+ZH_SEASONS = {"春": "spring", "夏": "summer", "秋": "autumn", "冬": "winter"}
+ZH_TIMES = {"早晨": 8, "早上": 8, "上午": 9, "白天": 12, "中午": 12, "下午": 15, "傍晚": 18, "黄昏": 18, "夜晚": 22, "晚上": 22}
+
+
+def _clause_zh(part, pts):
+    def reject():
+        raise ValueError("无法唯一确定目标与数值 / 対象と数値を一意に決められません: " + part[:80])
+
+    s = re.sub(r"[ \t　]+", "", part)
+    # 生长/推进 N 天
+    m = re.fullmatch(r"(?:生长|成长|推进|经过)?(\d+)天(?:生长|成长|推进|经过)?", s)
+    if m and re.search(r"生长|成长|推进|经过", s):
+        if pts:
+            reject()
+        return dict(op="grow", days=int(m[1]))
+
+    # 天气 / 气候
+    if re.search(r"天气|气候|春|夏|秋|冬|早晨|早上|上午|白天|中午|下午|傍晚|黄昏|夜晚|晚上|晴|雨|雪|\d{1,2}点", s):
+        body = re.sub(r"^(?:天气|气候)(?:设为|改为|变为|:)?", "", s)
+        hours = re.findall(r"(\d{1,2})(?:点|:00)", body)
+        seasons = re.findall(r"[春夏秋冬]", body)
+        weather = re.findall(r"晴天|下雨|下雪|晴|雨|雪", body)
+        times = [k for k in ZH_TIMES if k in body]
+        if pts or max(len(hours), len(seasons), len(weather)) > 1:
+            reject()
+        out = dict(op="climate")
+        if hours:
+            h = int(hours[0])
+            if re.search(r"下午|晚上|夜晚", body) and h < 12:
+                h += 12
+            out["start"] = h
+        elif times:
+            out["start"] = ZH_TIMES[times[0]]
+        if seasons:
+            out["season"] = ZH_SEASONS[seasons[0]]
+        if weather:
+            w = weather[0]
+            if "晴" in w:
+                out.update(events=[], clouds=.15, snow_cm=0)
+            elif "雪" in w:
+                out.update(events=[{"type": "snow", "from": 0, "to": 24}], clouds=.75, snow_cm=3)
+            else:
+                out.update(events=[{"type": "rain", "from": 0, "to": 24}], clouds=.75, snow_cm=0)
+        if len(out) == 1:
+            reject()
+        return out
+
+    dims = {}
+
+    def measure(m):
+        label = m[1]
+        key = {
+            "半径": "radius",
+            "路宽": "width", "河宽": "width", "宽": "width", "宽度": "width", "面宽": "width",
+            "进深": "depth", "深": "depth", "深度": "depth",
+            "高度": "value", "高": "value",
+            None: "value",
+        }[label]
+        if key in dims:
+            reject()
+        dims[key] = float(m[2])
+        return ""
+
+    rest = re.sub(rf"(?:(半径|路宽|河宽|宽度|宽|面宽|进深|深度|深|高度|高)(?:设为|为|是|=|:)?)?({NUM})m", measure, s)
+    rest = rest.replace("@", "")
+    floors = re.findall(r"(\d+)层", rest)
+    if len(floors) > 1:
+        reject()
+
+    # 道路 / 河流
+    is_stone = "石板路" in rest or "石板" in rest
+    m_way = re.search(r"石板路|道路|河流|路|河|道", rest)
+    if m_way and not re.search(r"建筑|房屋|房子|小屋|仓库", rest):
+        if len(pts) < 2 or set(dims) - {"width"}:
+            reject()
+        is_river = m_way[0] in ("河流", "河")
+        out = dict(op="river" if is_river else "road", points=pts, **dims)
+        if is_stone and not is_river:
+            out["kind"] = "stone"
+        if re.search(r"护岸|堤岸", rest):
+            if not is_river:
+                reject()
+            out["wall"] = "left" if "左岸" in rest else "right" if "右岸" in rest else "both"
+        return out
+
+    if len(pts) != 1:
+        reject()
+
+    # 建筑
+    m_bld = re.search(r"建筑|房屋|房子|小屋|仓库", rest)
+    if m_bld:
+        if set(dims) - {"width", "depth"}:
+            reject()
+        out = dict(op="building", origin=pts[0], **dims)
+        if floors:
+            out["floors"] = int(floors[0])
+        if m_bld[0] in ("小屋", "仓库"):
+            out["style"] = "cottage" if m_bld[0] == "小屋" else "storehouse"
+        return out
+
+    # 散布 / 种植
+    m_sp = re.search(r"树木|灌木|小树|草地|石头|岩石|树|木|草|石", rest)
+    if m_sp:
+        if set(dims) != {"radius"}:
+            reject()
+        return dict(op="scatter", kind=ZH_SPECIES[m_sp[0]], points=pts, **dims)
+
+    # 地形抬高 / 降低 / 整平
+    raising = re.search(r"抬高|升高|垫高|隆起", rest)
+    sinking = re.search(r"降低|挖低|挖出|挖掘|挖", rest)
+    flat = re.search(r"整平|压平|平整|平坦", rest)
+    if sum(bool(x) for x in (raising, sinking, flat)) == 1:
+        if set(dims) != {"radius", "value"} or (not flat and dims["value"] < 0):
+            reject()
+        if sinking:
+            dims["value"] *= -1
+        return dict(op="terrain", points=pts, mode="level" if flat else "lift", **dims)
+
+    reject()
+
+
+def _interpret_zh(text):
+    s = unicodedata.normalize("NFKC", text).strip()
+    if not s or len(s) > 1000 or ZH_FORBID.search(s) or "@" in s:
+        raise ValueError("请仅指定正向编辑指令 / 変更する内容だけを指定してください")
+    s = s.replace("毫米", "mm").replace("厘米", "cm").replace("米", "m")
+    coords = []
+
+    def mark(m):
+        coords.append([float(m[1]), float(m[2])])
+        return "@"
+
+    s = XY.sub(mark, s.replace("原点", "(0,0)"))
+    s = re.sub(rf"({NUM})\s*(mm|cm|m)", _meters, s)
+    rows = []
+    previous = None
+    for part in re.split(r"[。；;！!\n]|然后|接着", s):
+        part = part.strip(" 、,，")
+        if not part:
+            continue
+        pts = coords[:part.count("@")]
+        del coords[:len(pts)]
+        if previous and not pts and re.search(r"那里|同位置|同一位置", part):
+            pts = [previous]
+        rows.append(_clause_zh(part, pts))
+        if pts:
+            previous = pts[-1]
+    if not rows or len(rows) > 32:
+        raise ValueError("请指定 1～32 个操作 / 1〜32操作を指定してください")
+    return rows[0] if len(rows) == 1 else rows
+
+
 def interpret(text):
     raw_text = unicodedata.normalize("NFKC", text)
     if raw_text.strip() and not re.search(r"[ぁ-んァ-ヶ一-龥]", raw_text) and re.search(r"[a-zA-Z]", raw_text):
         return _interpret_en(raw_text)
+    if raw_text.strip() and not re.search(r"[ぁ-んァ-ヶ]", raw_text) and ZH_TRIGGER.search(raw_text):
+        return _interpret_zh(raw_text)
     text = raw_text.lower()
     s = re.sub(r"[ \t　]+","",text).replace("ミリメートル","mm").replace("センチメートル","cm")
     s = s.replace("メートル","m").replace("センチ","cm").replace("ミリ","mm")

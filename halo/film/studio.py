@@ -228,14 +228,10 @@ class TimelineModel:
     def shot_spans(self):
         """[(index, start_s, end_s, start_f, count_f), ...]"""
         fps = self.fps
-        out = []
-        cur_f = 0
-        for idx, sh in enumerate(self.shots):
-            sec = max(1.0 / fps, float(sh.get("seconds", 1.0)))
-            nf = max(1, int(round(sec * fps)))
-            out.append((idx, cur_f / fps, (cur_f + nf) / fps, cur_f, nf))
-            cur_f += nf
-        return out
+        from .camera import shot_frames
+        spans = shot_frames([{"seconds": max(1/fps, float(q.get("seconds", 1)))}
+                             for q in self.shots], fps)
+        return [(i, f/fps, (f+n)/fps, f, n) for i, (f, n) in enumerate(spans)]
 
     def total_frames(self):
         spans = self.shot_spans()
@@ -431,6 +427,8 @@ class TimelineModel:
                     "speed": float(sh.get("speed", 1.0)),
                     "stretch": sh.get("stretch"),
                     "smear": sh.get("smear"),
+                    **({"camera": sh["camera"], "place": sh.get("place", [0, 0]),
+                        "turn": sh.get("turn", 0)} if "reframe" in (sh.get("camera") or {}) else {}),
                     "caption": sh.get("caption"),
                 }
                 for (idx, start_s, end_s, _sf, nf), sh in zip(self.shot_spans(), self.shots)
@@ -797,6 +795,8 @@ class FilmStudioDesk:
         cb = ttk.Combobox(sub, state="readonly", width=8, values=ANALOG_CHOICES, textvariable=self.analog_style)
         cb.pack(side="left", padx=(0, 8))
         cb.bind("<<ComboboxSelected>>", lambda e: self.refresh_preview())
+        from .reframe import open_editor
+        self.HaloButton(sub, text=_t("構図メモ", "Reframe"), command=lambda: open_editor(self), parent_bg=T.SURFACE, padx=9, pady=2).pack(side="right")
         self.HaloButton(sub, text=_t("実描画プレビュー", "Render Frame"), command=self.render_live_frame, parent_bg=T.SURFACE, padx=9, pady=2).pack(side="right")
 
     # ---- 右：カットインスペクタ（4 タブ） ----

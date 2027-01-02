@@ -88,7 +88,7 @@ def serve(folder,video=None):
         clips=[p.stem for p in (folder/"sounds/cues").glob("*.wav") if p.is_file()]
         state=dict(project=folder.name,design=config,suggest=initial,buses=BUSES,film=bool(video),
                    hearing=listening(config.get("hearing")),presets=list(PRESETS),available=clips,token=token,exists=original is not None,
-                   revision=revision(original))
+                   revision=revision(original),lang=_get_lang())
         return template.replace("@STATE@",json.dumps(state,ensure_ascii=False).replace("<","\\u003c")).encode()
 
     def save(design,expected):
@@ -167,7 +167,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("project",type=Path)
     p.add_argument("--open",action="store_true")
-    p.add_argument("--video",type=Path,help=_t("同期確認に使うMP4またはWebM","MP4 or WebM video for sync preview"))
+    p.add_argument("--video",type=Path,help=_t("同期確認に使うMP4またはWebM","MP4 or WebM video for sync preview","用于同步预览的 MP4 或 WebM 视频"))
     args=p.parse_args()
     with serve(args.project,args.video) as server:
         lang = _get_lang()

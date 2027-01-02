@@ -1,0 +1,12 @@
+{
+  "climate": {"air": 34, "rh": 82, "par": 4.8, "wind": 0.4, "clo": 0.35},
+  "phases": [{"seconds": 1380}],
+  "detail": {"free": 6, "density": 1, "adhesion": 1.25, "clump": 1.4},
+  "materials": {
+    "胴着": {"capacity": 95, "thickness_mm": 0.75, "warp": [0,0,1], "ratio": 2, "stain": 0.58},
+    "長手袋": {"capacity": 42, "thickness_mm": 0.36, "ratio": 1.2, "diffusion": 0.75},
+    "襟": {"capacity": 70, "thickness_mm": 0.52, "diffusion": 1.3, "stain": 0.72},
+    "Halo_Hair": {"adhesion": 1.35, "clump": 1.6, "diffusion": 0.8, "stain": 0.56}
+  },
+  "art": {"gain": 1.85, "style": 0.18}
+}

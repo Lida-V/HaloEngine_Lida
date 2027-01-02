@@ -7,12 +7,33 @@ Check the active version anytime with `python -m halo version`.
 
 ---
 
+## 1.1.0.0 (2027-01-02)
+
+- **Full Simplified Chinese (`zh`) Localization:** Added trilingual support (`EN` / `JA` / `简体中文`) across CLI, `halo.i18n`, `halo.license`, `halo capabilities`, Studios (`EN / JA / 中文` toggle), hair/outfit/world aliases, natural-language parsers, `LICENSE`, `README.zh-CN.md`, `CHANGELOG.md`, and `docs/CAPABILITIES.md`.
+- **AI First-Contact Capability Discovery:** Bundled `python -m halo capabilities` (zero external deps, 13 domains / 9 studios), `docs/CAPABILITIES.md`, `.cursorrules`, and `.github/copilot-instructions.md`.
+
+- **簡体字中国語（`zh`）フル対応：** CLI・`halo.i18n`・`halo.license`・`halo capabilities`・各スタジオ（`EN / JA / 中文` 切替）・髪型/衣装/背景エイリアス・自然言語入力・`LICENSE`・`README.zh-CN.md`・`CHANGELOG.md`・`docs/CAPABILITIES.md` を英日中の 3 言語に対応しました。
+- **AI 向け初回機能発見：** 外部パッケージ不要の `python -m halo capabilities`（13 領域・9 スタジオ）、`docs/CAPABILITIES.md`、`.cursorrules`、`.github/copilot-instructions.md` を同梱しました。
+
+- **完整简体中文（`zh`）本地化：** CLI、`halo.i18n`、`halo.license`、`halo capabilities`、全部工作室（`EN / JA / 中文` 切换）、发型/服装/场景别名、自然语言解析、`LICENSE`、`README.zh-CN.md`、`CHANGELOG.md` 与 `docs/CAPABILITIES.md` 现已全面支持英 / 日 / 简体中文三语。
+- **AI 智能体零依赖能力发现：** 内置 `python -m halo capabilities`（无需额外依赖，13 大领域 / 9 个工作室）、`docs/CAPABILITIES.md`、`.cursorrules` 与 `.github/copilot-instructions.md`。
+
 ## 1.0.2.0 (2027-01-02)
 
 - Corrected native library loading on macOS and Linux, project storage outside the engine, and detection of external tools.
 - Added the Apple Silicon HaloStudio.app download. Back up projects kept inside older installations before updating.
 - macOS・Linux の計算ライブラリの読み込み、作品の外部保存、ツール検出を修正しました。
 - Apple Silicon 用の HaloStudio.app を追加しました。旧版のフォルダ内にある作品は更新前に保全してください。
+
+## 1.0.1.0 (2027-01-01)
+
+- The three-shot demo preserves Elyse Body63 and her original outfit. The demo now changes only the motion and expressions.
+- Random character generation uses updated hair colors and reserves the Japanese name リダ. Reusing an output folder with conflicting hair or clothing now stops before writing.
+- For an existing installation, extract the update into a new folder. Existing projects and generated previews are preserved.
+
+- 3カットの動作見本では、エリース Body63 の髪と衣装を維持し、動作と表情だけを変更します。
+- 自動生成の髪色を更新し、リダ名義での別人物の生成を防ぎました。出力先に異なる髪や衣装が残っている場合は、書き込み前に停止します。
+- 更新時は新しいフォルダに展開してください。既存の作品や生成済みのプレビューはそのまま残ります。
 
 ## 1.0.0.0 (2027-01-01)
 

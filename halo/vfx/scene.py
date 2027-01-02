@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Lida
 """実時間窓とカットで共通の立体レイヤー。カメラに依存しない位置と密度だけ先に解ける。"""
 from functools import lru_cache
+from collections import OrderedDict
 from pathlib import Path
 import sys
 import numpy as np
@@ -18,12 +19,63 @@ from . import skin
 from . import tie
 from . import land
 from ..core.geom import lin
+from ..core import cache, film_bake
 
 
 def density(gas):
     if hasattr(gas, "pixels"):
         return gas.pixels()
-    return np.rint(np.clip(gas.d,0,1)*255).astype(np.uint8)
+    return _pixels(gas.d)
+
+
+def _pixels(field):
+    return np.rint(np.clip(field,0,1)*255).astype(np.uint8)
+
+
+class _Film:
+    """配置と照明を掛ける前の計算結果。流体は実際に描く時刻だけを控える。"""
+    def __init__(self, sim, stats):
+        self.stats = stats
+        self.history = OrderedDict()
+        self.tick = 0
+        self.size = self.limit = 0
+        files = ("scene", "sim", "shape", "figure", "motion", "drift", "emit", "__init__")
+        self.version = film_bake.signature("vfx", sim.design,
+                    [Path(__file__).with_name(f+".py") for f in files])
+
+    def count(self, action):
+        key = "vfx_" + action
+        self.stats[key] = self.stats.get(key, 0) + 1
+
+    def sample(self, sim, tick):
+        self.tick = tick
+        if tick in self.history:
+            self.count("memory_hits")
+            self.history.move_to_end(tick)
+            return self.history[tick]
+        d = sim.gas.d
+        layout = [(d.shape, d.dtype.str)]
+        for c in sim.clouds.values():
+            n = 1 + min(tick, c.q.get("trail", 0))
+            layout.append(((n, *c.p.shape), "<f4"))
+        size = sum(int(np.prod(s))*np.dtype(t).itemsize for s,t in layout)
+        if size > self.limit:
+            return None
+        while self.size + size > self.limit:
+            self.size -= sum(a.nbytes for a in self.history.popitem(last=False)[1])
+        name = film_bake.key(self.version, tick, layout)
+        arrays = film_bake.load(name, layout)
+        if arrays is None:
+            # 既存の解法をそのまま進める。保存した密度から物理を再開しない。
+            sim.seek(tick/HZ)
+            arrays = [sim.gas.d.copy(), *(np.stack(c.history).astype(np.float32) for c in sim.clouds.values())]
+            film_bake.save(name, arrays)
+            self.count("misses")
+        else:
+            self.count("disk_hits")
+        self.history[tick] = arrays
+        self.size += size
+        return arrays
 
 
 @lru_cache
@@ -64,6 +116,7 @@ class Clip:
         self.fields = None
         self.cached = False
         self.backend = "cpu"
+        self.film = None
 
     def prepare(self, available, *, sim_mode=None, distance_m=None, visible=True, policy=None):
         # 長尺や大きな格子でメモリを使い切らない。上限を超えた場合は逐次計算。
@@ -112,6 +165,16 @@ class Clip:
                 self.backend = "cuda"
                 self.cached = True
                 return size
+        layout = [((n,*c.p.shape), "<f4") for c in s.clouds.values()]
+        name = film_bake.key(self.film.version, "paths", layout) if self.film else None
+        paths = film_bake.load(name, layout)
+        if paths is not None:
+            self.film.count("disk_hits")
+            self.paths = dict(zip(s.clouds, paths))
+            self.cached = True
+            if eff_mode == "bake":
+                self.backend = "bake"
+            return size
         self.paths = {i:np.empty((n,*c.p.shape),np.float32) for i,c in s.clouds.items()}
         self.heads = {i:np.empty((n,*c.p.shape),np.float32) for i,c in s.clouds.items() if solid.needs_heading(c.q)}
         if s.gas:
@@ -124,6 +187,9 @@ class Clip:
                     self.heads[i][k] = c.head
             if s.gas and k%4==1:
                 self.fields.append(density(s.gas))
+        if name:
+            self.film.count("misses")
+            film_bake.save(name, self.paths.values())
         if eff_mode == "bake":
             self.backend = "bake"
         self.cached = True
@@ -134,6 +200,11 @@ class Clip:
         gas = self.sim.gas
         if not gas or self.cached:
             return False
+        if self.film:
+            # 風を操作した後は、それまでの映像用の記録と混ぜない。
+            self.sim.seek(self.film.tick/HZ)
+            self.film = None
+            gas = self.sim.gas
         start = ((self.sim.tick+3)//4)*4/HZ-gas.q.get("start",0)
         if not 0<=start<gas.q.get("life",1):
             return False
@@ -151,7 +222,10 @@ class Clip:
         real = t
         t = play_time(s.design,t)
         tick = round(t*HZ)
-        if not self.cached:
+        snapshot = self.film.sample(s,tick) if self.film and s.gas and not self.cached else None
+        if snapshot is not None:
+            histories = dict(zip(s.clouds, snapshot[1:]))
+        elif not self.cached:
             s.seek(t)
         for i, template in self.settings.items():
             q = s.design["layers"][i]
@@ -174,7 +248,7 @@ class Clip:
             if q["type"]=="particles":
                 c = s.clouds[i]
                 path = (self.paths[i][max(0,tick-q.get("trail",0)):tick+1]
-                        if self.cached else np.stack(c.history).astype(np.float32))
+                        if self.cached else histories[i] if snapshot is not None else np.stack(c.history).astype(np.float32))
                 raw = path
                 if "skin" in q and actor is not None:
                     body_, key, t0 = actor
@@ -219,7 +293,8 @@ class Clip:
                 if not len(data):
                     continue
             else:
-                data = self.fields[(tick+3)//4] if self.cached else density(s.gas)
+                data = (_pixels(snapshot[0]) if snapshot is not None else
+                        self.fields[(tick+3)//4] if self.cached else density(s.gas))
                 gain = min(1,4*(1-local/q.get("life",1)))
             params = template.copy()
             params[0] = *at,scale
@@ -284,6 +359,9 @@ class Timeline:
 
     def __init__(self, items, folder, live=False, *, plan=None):
         policy = plan["vfx"] if plan else None
+        stats = plan.get("film_cache", {}) if plan else {}
+        reuse = (not live and plan and plan.get("purpose") == "film" and
+                 stats.get("reuse_physics_bake") and cache.enabled())
         self.disabled = bool(policy and policy["mode"] == "off")
         # 同じ場面の配置と動作合図は上限を共有。映像はカットごとに解放。
         limit = (policy["cache_mb"] if policy else 128) * 1024**2
@@ -302,9 +380,17 @@ class Timeline:
                     clip.backend = "off"
                 elif live or policy:
                     used = policy.get("reserved_bytes", 0) if live and policy else self.cache_bytes
-                    # 映像の気体は密度の量子化を避け、元の精度で逐次計算。
+                    sim = clip.sim
+                    # 分裂・向き・衝突など、軌跡以外の内部状態を読んで描く層は従来どおり。
+                    if (reuse and (sim.clouds or sim.gas) and not sim.cascade and
+                        not any(any(k in c.q for k in ("petal","model","skin","star_velocity"))
+                                for c in sim.clouds.values())):
+                        clip.film = _Film(sim,stats)
+                    # 映像の気体はゲーム用の8ビット先読みを使わない。
                     available = 0 if not live and clip.sim.gas else max(0, limit-used)
                     allocated = clip.prepare(available, policy=policy)
+                    if clip.backend.startswith("cuda"):
+                        clip.film = None
                     self.cache_bytes += allocated
                     if live and policy:
                         policy["reserved_bytes"] = used + allocated
@@ -315,6 +401,9 @@ class Timeline:
                 clip = Clip(clip.sim.design)
                 clip.prepare(0, policy=policy)
             self.instances.append(clip)
+        gases = [c.film for c in self.clips.values() if c.film and c.sim.gas]
+        for film in gases:
+            film.limit = max(0, limit-self.cache_bytes)//len(gases)
         if live and any("on" in q for q in items):
             raise ValueError("vfx.on（剣の通った面）は、動画と静止画で使えます。操作画面では from・to か anchor を使ってください")
 

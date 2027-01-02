@@ -32,6 +32,12 @@ def track(shots, fps, cams, anchors, vignette=VIGNETTE):
             if k == "invert": I = np.maximum(I, on * p)
             if k == "mono": M = np.maximum(M, on * p)
         out += [dict(lines=float(L[i]), line_center=(float(cen[i, 0]), float(cen[i, 1])), flash=float(W[i]), vignette=float(vignette + G[i] * .6), black=float(B[i]), invert=float(I[i]), mono=float(M[i])) for i in range(n)]
+        if "reframe" in (s.get("camera") or {}):
+            from .reframe import active
+            kind = active(s).get("projection", "normal")
+            if kind != "normal":
+                for i in range(n):
+                    out[-n+i]["optics"] = (kind, float(c.lens[i]))
     return out
 
 
@@ -41,6 +47,9 @@ def split(fx): return {k: fx[k] for k in ("lines", "line_center", "flash", "vign
 def post(img, fx):
     """描いた絵への加工。black: 暗転、invert: 反転、mono: 白黒2値の衝撃コマ"""
     bk, iv, mn = float(fx["black"]), float(fx["invert"]), float(fx["mono"])
+    if "optics" in fx:
+        from .optics import project
+        img = project(img, *fx["optics"])
     if not (bk or iv or mn): return img
     v = np.arange(256, dtype=np.float32)
     if iv: v += (255.0 - 2.0 * v) * iv

@@ -5,7 +5,7 @@
   python -m halo guide 演技                                 この環境で使える素材・体・性格・感情と、ガイドの場所
   python -m halo guide 演技 --example 名前 --out plan.json   ガイドの例を設計ファイルにする
 
-一覧は、文書からでなく今のコードと素材から作る。人物制作の必須手順を案内する。検査や自動処理はこの文書を読まない。
+一覧は、文書からでなく今のコードと素材から作る。ガイドは目安で、検査や自動処理はここを読まない。
 """
 import json
 import re
@@ -71,7 +71,7 @@ def acting():
 
 def run(topic=None, example=None, out=None):
     if topic is None:
-        print("最初に全機能を確認：python -m halo capabilities（--json / --lang en|ja）\n")
+        print("最初に全機能を確認：python -m halo capabilities（--json / --lang en|ja|zh）\n")
         print("人物制作は原則1部位1セッション。必須検査は python -m halo guide 人物 で確認します。演技のガイドは目安です。\n")
         for k, (f, t) in TOPICS.items():
             if (ROOT/f).is_file():

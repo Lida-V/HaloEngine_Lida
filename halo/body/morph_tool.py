@@ -22,16 +22,42 @@ def _i18n():
         return None
 
 
-def _is_en():
+def _get_lang():
     m = _i18n()
-    return bool(m.is_en()) if m is not None and hasattr(m, "is_en") else False
+    return m.get_lang() if m is not None and hasattr(m, "get_lang") else "ja"
 
 
-def _t(ja, en):
+def _is_en():
+    return _get_lang() == "en"
+
+
+def _is_zh():
+    return _get_lang() == "zh"
+
+
+def _t(ja, en, zh=None):
     m = _i18n()
     if m is not None and hasattr(m, "t"):
-        return m.t(ja, en=en)
-    return en if _is_en() else ja
+        return m.t(ja, en=en, zh=zh)
+    lang = _get_lang()
+    return en if lang == "en" else (zh if lang == "zh" and zh is not None else ja)
+
+
+MORPH_LABELS_ZH = {
+    "weight": "体重", "muscle": "肌肉", "shoulders": "肩宽", "torso": "躯干",
+    "waist": "腰围", "hips": "臀宽", "seat": "臀部", "thighs": "大腿",
+    "calves": "小腿", "arms": "手臂", "leg_length": "腿长",
+    "bust": "胸围", "bust_height": "胸高", "bust_gap": "胸距",
+}
+MORPH_ZH_TO_KEY = {v: k for k, v in MORPH_LABELS_ZH.items()}
+
+
+def _resolve_morph_name(name):
+    if name in M.BY_NAME:
+        return M.BY_NAME[name].key
+    if name in MORPH_ZH_TO_KEY:
+        return MORPH_ZH_TO_KEY[name]
+    return name
 
 
 def person(folder, shade=True):
@@ -234,25 +260,26 @@ def command(a):
         if len(files) != len(paths) or any(files.intersection(p.parents) for p in files):
             raise ValueError("GLB・並べ図・一周の図・体型設定には別々の保存先を指定してください")
     if chart:
-        keys = [M.BY_NAME[n].key if n in M.BY_NAME else M.read({n: 0}) for n in a.sheet] or [x.key for x in M.SLIDERS]
+        keys = [_resolve_morph_name(n) if (n in M.BY_NAME or n in MORPH_ZH_TO_KEY) else M.read({n: 0}) for n in a.sheet] or [x.key for x in M.SLIDERS]
     if a.reset and not a.set: M.save(folder, {}); r["値"] = {}
-    if a.reset and not a.set and _is_en(): r["values"] = {}
+    if a.reset and not a.set and (_is_en() or _is_zh()): r["values"] = {}
     if a.set:
         new = {}
         for x in a.set:
             n, eq, v = x.partition("=")
+            n = _resolve_morph_name(n)
             if n in new:
-                raise ValueError(f"体型のつまみ「{n}」が2回書かれています")
+                raise ValueError(_t(f"体型のつまみ「{n}」が2回書かれています", f"Morph slider '{n}' specified twice", f"体型滑块「{n}」重复指定"))
             try: new[n] = float(v)
-            except ValueError: raise ValueError(f"--set は 名前=値 で書いてください（例 腰幅=0.4。今は {x!r}）") from None
+            except ValueError: raise ValueError(_t(f"--set は 名前=値 で書いてください（例 腰幅=0.4。今は {x!r}）", f"--set expects name=value (e.g. hips=0.4, got {x!r})", f"--set 需要 名称=数值 格式（例：腰围=0.4，当前为 {x!r}）")) from None
         q = M.save(folder, new, merge=not a.reset)
         r["値"] = {M.BY_NAME[k].name: v for k, v in q.items()}
         r["ファイル"] = str(folder / M.FILE) if q else None
-        if _is_en():
+        if _is_en() or _is_zh():
             r["values"] = dict(q)
         if q:      # 重なって上限を超えた所があれば、ここで知らせる
             _, spec, b = person(folder, False); k = M.Work(b); f = M.Mix(k.body, q); r["実際に掛ける値"] = {M.BY_NAME[k_].name: round(v, 3) for k_, v in f.used.items()}; r["重なりすぎて弱めた部位"] = f.weak; r["肌の動き_mm"] = round(float(np.linalg.norm(k.ride(f, b.face), axis=1).max()) * 1000, 1)
-            if _is_en():
+            if _is_en() or _is_zh():
                 r["effective_values"] = {k_: round(v, 3) for k_, v in f.used.items()}
                 r["clamped_parts"] = f.weak
                 r["skin_move_mm"] = r["肌の動き_mm"]
@@ -270,9 +297,18 @@ def command(a):
             r["当てた記録"] = q
     if not r:
         r = dict(つまみ=table(folder), 値のファイル=str(folder / M.FILE))
-        if _is_en():
+        if _is_en() or _is_zh():
             q_cur = M.load(folder)
-            r["sliders"] = [dict(key=s.key, name=s.name, value=q_cur.get(s.key, 0.), minus=s.minus, plus=s.plus) for s in M.SLIDERS]
+            r["sliders"] = [
+                dict(
+                    key=s.key,
+                    name=MORPH_LABELS_ZH.get(s.key, s.name) if _is_zh() else s.name,
+                    value=q_cur.get(s.key, 0.),
+                    minus=s.minus,
+                    plus=s.plus,
+                )
+                for s in M.SLIDERS
+            ]
             r["values"] = dict(q_cur)
     return dict(r, 秒=round(time.time() - t, 1))
 

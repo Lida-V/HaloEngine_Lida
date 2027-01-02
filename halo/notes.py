@@ -620,6 +620,20 @@ def sheet(project, out=None, numbers=None, every=False, size=560):
 
 
 def command(a):
+    shot = getattr(a, "shot", None)
+    if shot is not None and not a.ask:
+        raise ValueError("--shot には --ask が必要です")
+    if a.ask_close is not None:
+        from .film.shot_review import withdraw
+        if result := withdraw(a.project, a.ask_close):
+            return result
+    elif a.ask and not getattr(a, "model_review", False):
+        from .notes_ask import request
+        from .film.shot_review import select, run
+        question = request(a.ask, a.choices)
+        target = select(a.project, question, shot)
+        if target is not None:
+            return run(*target, question, a.hours)
     folder = folder_of(a.project)
     if a.build: return build(folder)
     if a.auto or a.round is not None:
@@ -667,5 +681,8 @@ def register(p):
     p.add_argument("--round", action="store_const", const=1, help="自動で1回り：組み直して、違う所に印を付け、前の回と比べる（数分）"); p.add_argument("--auto", action="store_true", help="保存した人物から、違う所を自動で探して印を付ける")
     p.add_argument("--find", dest="only_find", nargs="+", metavar="種類", help="探す種類を絞る：左右 肌の出 段 折れ 検査 輪郭 陰影"); p.add_argument("--skip", type=int, nargs="+", metavar="番号", help="直さないと決めた印を保留にする（--say に理由）")
     p.add_argument("--spin", nargs="*", metavar="姿勢", help="人物を一周回した動画と、15度おきの一覧を作る（既定は 立ち と T字）。形を直したら必ず見る"); p.add_argument("--at", type=float, help="--spin で見る高さ（0=足、1=頭の先）"); p.add_argument("--wide", type=float, default=.62, help="--spin で写す高さ m"); p.add_argument("--on", metavar="骨", help="--spin で中心にする骨（Hand.L・Foot.L など）"); p.add_argument("--look", choices=("clay", "toon"), default="clay"); p.add_argument("--out", help="--spin の書き出し先 mp4")
-    p.add_argument("--ask", metavar="質問か依頼.json", help="ユーザーに見た目の確認を頼む：画面の URL を出し、返事が来るまで待つ。URL はエージェントのアプリの中のブラウザで開く"); p.add_argument("--choices", nargs="+", metavar="返事", help="--ask の返事のボタン（既定は これでOK・直してほしい）"); p.add_argument("--hours", type=float, default=12., help="--ask で待つ長さ（時間）"); p.add_argument("--open", action="store_true", help="--ask の画面を、いつものブラウザで開く（アプリの中のブラウザが無いとき）"); p.add_argument("--ask-close", nargs="?", type=int, const=0, metavar="番号", help="出したままの確認を取り下げる")
+    review = p.add_mutually_exclusive_group()
+    review.add_argument("--shot", help="--ask で指定カットの構図メモを自動表示（1始まりの番号か名前）")
+    review.add_argument("--model-review", action="store_true", help="--ask で人物の3D Notesを指定")
+    p.add_argument("--ask", metavar="質問か依頼.json", help="カット・構図は構図メモを開く。人物は3D NotesのURLを出す。返事まで待つ"); p.add_argument("--choices", nargs="+", metavar="返事", help="--ask の返事のボタン（既定は これでOK・直してほしい）"); p.add_argument("--hours", type=float, default=12., help="--ask で待つ長さ（時間）"); p.add_argument("--open", action="store_true", help="--ask の画面を、いつものブラウザで開く（アプリの中のブラウザが無いとき）"); p.add_argument("--ask-close", nargs="?", type=int, const=0, metavar="番号", help="出したままの確認を取り下げる")
     p.add_argument("--build", action="store_true", help="今の作品から人物を組み直す（数分）")

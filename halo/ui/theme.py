@@ -78,13 +78,14 @@ def _hex_to_colorref(color):
 
 # ---- フォント ----
 def ui_font(size=10, weight="normal"):
+    is_zh = _get_lang() == "zh"
     if sys.platform == "darwin":
-        family = "Hiragino Sans"
+        family = "PingFang SC" if is_zh else "Hiragino Sans"
         size = max(size + 1, 11)
     elif sys.platform == "win32":
-        family = "Yu Gothic UI"
+        family = "Microsoft YaHei UI" if is_zh else "Yu Gothic UI"
     else:
-        family = "Noto Sans CJK JP"
+        family = "Noto Sans CJK SC" if is_zh else "Noto Sans CJK JP"
     return (family, size, weight) if weight != "normal" else (family, size)
 
 
@@ -354,11 +355,11 @@ def _draw_emblem_canvas(parent, size=24):
     return c
 
 
-def _t(ja, en=None):
+def _t(ja, en=None, zh=None):
     """i18n ヘルパー（並列起動時の未作成フォールバック付き）。"""
     try:
         from .. import i18n
-        return i18n.t(ja, en)
+        return i18n.t(ja, en, zh)
     except Exception:
         return ja
 
@@ -434,7 +435,7 @@ def header(parent, module, subtitle_var=None, subtitle_text="", right_builder=No
     lang_btn_ref = {}
 
     def _lang_label(code):
-        return "JA / EN" if code == "en" else "EN / JA"
+        return {"en": "EN → JA", "ja": "JA → 中文", "zh": "中文 → EN"}.get(code, "EN → JA")
 
     def _on_toggle():
         try:
@@ -442,8 +443,11 @@ def header(parent, module, subtitle_var=None, subtitle_text="", right_builder=No
         except Exception as exc:
             messagebox.showwarning(
                 "Language",
-                _t(f"言語切替モジュールがまだ利用できません: {exc}",
-                   f"Language module unavailable: {exc}"),
+                _t(
+                    f"言語切替モジュールがまだ利用できません: {exc}",
+                    f"Language module unavailable: {exc}",
+                    f"语言切换模块暂不可用: {exc}",
+                ),
                 parent=parent,
             )
             return
@@ -453,16 +457,13 @@ def header(parent, module, subtitle_var=None, subtitle_text="", right_builder=No
         if on_lang_change is not None:
             on_lang_change()
         else:
-            msg = (
-                "Language switched to English. Newly opened windows will use English."
-                if new_lang == "en"
-                else "表示言語を日本語に切り替えました。新しく開く画面から日本語になります。"
-            )
-            messagebox.showinfo(
-                "Language / 言語" if new_lang == "en" else "言語 / Language",
-                msg,
-                parent=parent,
-            )
+            if new_lang == "en":
+                title, msg = "Language", "Language switched to English. Newly opened windows will use English."
+            elif new_lang == "zh":
+                title, msg = "语言", "显示语言已切换为简体中文。新打开的窗口将使用简体中文。"
+            else:
+                title, msg = "言語", "表示言語を日本語に切り替えました。新しく開く画面から日本語になります。"
+            messagebox.showinfo(title, msg, parent=parent)
 
     if right_builder is not None:
         right_builder(right_inner)
@@ -569,11 +570,13 @@ def license_bar(parent, *, pack=False, pady=0):
         msg = _t(
             f"◆ {st['badge']}  │  公式 FANBOX で v{major} 更新ライセンスをご確認ください",
             f"◆ {st['badge']}  │  Renew your v{major} commercial license on official FANBOX",
+            f"◆ {st['badge']}  │  请前往官方 FANBOX 了解 v{major} 升级授权方案",
         )
     else:
         msg = _t(
             f"◆ {st['badge']}  │  商用利用には公式 FANBOX（個人/法人・v{major}.x込み）をご利用ください",
             f"◆ {st['badge']}  │  Commercial use requires a Personal/Corporate plan on FANBOX (incl. v{major}.x)",
+            f"◆ {st['badge']}  │  商业使用请在官方 FANBOX 选择个人/企业方案（含 v{major}.x 更新）",
         )
     tk.Label(row1, text=msg, bg=SURFACE, fg=HALO, font=ui_font(9), anchor="w").pack(
         side="left", fill="x", expand=True
@@ -585,7 +588,7 @@ def license_bar(parent, *, pack=False, pady=0):
         cursor="hand2", font=ui_font(9),
     ).pack(side="right", padx=(6, 0))
     HaloButton(
-        row1, text=_t("FANBOX", "FANBOX Plans"), variant="primary",
+        row1, text=_t("FANBOX", "FANBOX Plans", "FANBOX 方案"), variant="primary",
         command=lambda url=fanbox_url: webbrowser.open(url),
         parent_bg=SURFACE, padx=10, pady=2, font_size=8,
     ).pack(side="right")
@@ -598,17 +601,18 @@ def license_bar(parent, *, pack=False, pady=0):
         tripo_msg = _t(
             "◆ Tripo ご登録で 500クレジット＋Pro/Max初月60%OFF＋1000 APIクレジット ✨  │  API追加購入 10% OFF",
             "◆ Tripo Sign-up: 500 credits + 60% OFF 1st mo Pro/Max + 1000 API credits  │  API Top-up 10% OFF",
+            "◆ Tripo 注册赠 500 积分＋Pro/Max 首月 6 折＋1000 API 积分 ✨  │  API 充值享 9 折",
         )
         tk.Label(row2, text=tripo_msg, bg=VOID, fg=CRYSTAL_BRIGHT, font=ui_font(8), anchor="w").pack(
             side="left", fill="x", expand=True
         )
         HaloButton(
-            row2, text=_t("API 10% OFF", "API 10% OFF"), variant="normal",
+            row2, text=_t("API 10% OFF", "API 10% OFF", "API 9折"), variant="normal",
             command=lambda url=topup_url: webbrowser.open(url),
             parent_bg=VOID, padx=8, pady=1, font_size=8,
         ).pack(side="right", padx=(4, 0))
         HaloButton(
-            row2, text=_t("Tripo 登録", "Tripo Sign-up"), variant="crystal",
+            row2, text=_t("Tripo 登録", "Tripo Sign-up", "注册 Tripo"), variant="crystal",
             command=lambda url=reg_url: webbrowser.open(url),
             parent_bg=VOID, padx=8, pady=1, font_size=8,
         ).pack(side="right")
