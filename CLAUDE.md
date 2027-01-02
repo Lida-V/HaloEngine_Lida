@@ -41,6 +41,8 @@ Before editing, read `docs/CHARACTER_MODELING_GUIDE.md` or `docs/キャラクタ
 
 After shape edits, run `python -m halo check <project>`, `python -m halo mesh <project>` and the guide’s part-specific tests. Inspect `python -m halo notes <project> --spin` and four views with clay. Run `python -m halo rehearse <project> --all --build --sheet review --movie` for motion. Verify body motion first. Only record `--ok-body` with the user's actual approval before testing clothes and hair. Never self-approve.
 
+For character modeling, run `python -m halo rehearse <project> --stage 体 --pose status` on resume. Follow `docs/キャラクターモデリングガイド/ポーズ検証.md` for focus, full, review and retry. A focused check alone cannot close the task. Inspect every sheet and movie before recording observations. Repeat with `--stage 服` only after user approval of body motion.
+
 **人物制作は原則1部位1セッション。** 着手前に上記ガイドを読み、変更前後の数値・目視結果・動作シミュレーションの証拠・残件・次の部位を引き継ぐ。必須検査の未実施、失敗、承認待ちを完了扱いにしない。Fix and retest regressions. Report missing checks as pending and leave evidence paths for the next session.
 
 ## First Checks

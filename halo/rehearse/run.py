@@ -37,7 +37,7 @@ def _take(job):
 def _show(job):
     """1つの動きの確認図（と動画）。全身を、シェーダー付き・グレースケール・ワイヤーフレームで。手・足・肩を見る姿勢は、寄りも足す"""
     from . import limits, look, takes
-    stage, motion, out, movie = job; s = _w["s"]; T = takes.solve(s.base, s.scale, motion, stage != "体"); f = takes.deepest(T); p = Path(out) / f"{stage}_{motion}.png"; look.sheet(s, stage, motion, [(f, T.D[:, f], T.P[:, f])], p)
+    stage, motion, out, movie, audit = job; s = _w["s"]; T = takes.solve(s.base, s.scale, motion, stage != "体"); f = takes.deepest(T); p = Path(out) / f"{stage}_{motion}.png"; look.sheet(s, stage, motion, [(f, T.D[:, f], T.P[:, f])], p, **({"views": ((0, 3), (35, 3), (90, 3), (180, 3))} if audit else {}))
     e = limits.entry(motion); w = e and e.get("寄り"); w and look.near(s, w, T.D[:, f], T.P[:, f], p.with_name(f"{p.stem}_寄り.png"), motion)
     return motion, str(p), look.film(s, stage, motion, T.D, T.P, p.with_suffix(".mp4")) if movie else None
 
@@ -116,12 +116,19 @@ def gate(folder, stage):
     return stage
 
 
-def plan(todo, motions, probes):
+def plan(todo, motions, probes, audit=False):
     """流す動きと、動きごとの検査。動きを名指ししたときは、ふだんの組に無い動きでも、頼まれた検査を全部流す（黙って飛ばして「合格」に見せない）"""
-    M = list(dict.fromkeys(motions)) if motions else link.motions(todo); return M, [(m, [c for c in todo if c in probes and (motions or m in link.MOTIONS.get(c, ()))]) for m in M]
+    names = list(dict.fromkeys(motions)) if motions else link.motions(todo)
+    def applies(check, name):
+        if motions and not audit:
+            return True
+        if audit and name in link.LIMITS and check in ("布", "付け根", "髪"):
+            return True
+        return name in link.MOTIONS.get(check, ())
+    return names, [(m, [c for c in todo if c in probes and applies(c, m)]) for m in names]
 
 
-def person(project, checks=None, motions=None, every=False, workers=0, build=False, sheet=None, say=tell, home=None, save=True, stage=None, movie=False):
+def person(project, checks=None, motions=None, every=False, workers=0, build=False, sheet=None, say=tell, home=None, save=True, stage=None, movie=False, audit=False):
     """作品を確かめる。段（体 → 服）は、体の「OK」があるかで自動で決まる。checks も every も無ければ、前の回から変わったファイルに関わる検査だけを流す"""
     from .. import notes as N
     from . import frame, probes
@@ -129,12 +136,22 @@ def person(project, checks=None, motions=None, every=False, workers=0, build=Fal
     if not fresh(folder):
         if not build: raise SystemExit("設定が変わったのに、人物を組み直していません。--build を付けると、組み直してから確かめます（約3分）")
         say("人物を組み直しています"); N.build(folder)
+    pending, diff = set(ALL), []
+    if before:
+        changed, diff = link.needed(now, before["stamps"])
+        updated, calc = link.needed_code(code, before.get("計算"))
+        diff += [f"計算の側（{k}）" for k in calc]
+        pending = set(changed + updated + before.get("残り", [])) & set(ALL)
     if checks: todo, diff = [c for c in ALL if c in checks], []
     elif every or before is None: todo, diff = list(ALL), []
-    else: todo, diff = link.needed(now, before["stamps"]); more, calc = link.needed_code(code, before.get("計算")); todo = [c for c in ALL if c in {*todo, *more, *before.get("残り", [])}]; diff += [f"計算の側（{k}）" for k in calc]
+    else: todo = [c for c in ALL if c in pending]
+    if audit and not motions:
+        motions_for_plan = list(dict.fromkeys([*link.motions(ALL), *link.LIMITS]))
+    else:
+        motions_for_plan = motions
     if not todo: say("前の回から変わった設定も計算もありません。全部を確かめ直すときは --all"); return before
     if diff: say(f"変わった設定：{'・'.join(diff)} → 確かめる物：{'・'.join(todo)}")
-    M, jobs = plan(todo, motions, probes.PROBES); jobs = [j for j in jobs if j[1]]; n = workers or min(5, max(1, (os.cpu_count() or 4) // 5), max(len(jobs), 1)); found, frames, times = [], {}, {}
+    M, jobs = plan(todo, motions_for_plan, probes.PROBES, audit); jobs = [j for j in jobs if j[1]]; n = workers or min(5, max(1, (os.cpu_count() or 4) // 5), max(len(jobs), 1)); found, frames, times = [], {}, {}
     old = {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")}
     try:
         for k in old: os.environ.setdefault(k, "3")
@@ -154,12 +171,12 @@ def person(project, checks=None, motions=None, every=False, workers=0, build=Fal
         if a and q["state"] in (WARN, BAD) and q["value"] <= a["value"] * 1.15 + .01: q["state"] = KEPT; q["why"] = a.get("why", "")
     ran = {(q["check"]) for q in found} | set(todo); whole = not motions; old_ = [q for q in (before or {}).get("found", []) if q["check"] not in ran and not (q["check"] == "足もと" and "力" in todo)] if before else []
     if not whole and before: old_ += [q for q in before["found"] if q["check"] in ran and q["motion"] not in M]
-    diffs = compare(found, [q for q in (before or {}).get("found", []) if q not in old_]) if before else None; found = sorted(found + old_, key=lambda q: (RANK[q["state"]], -q["value"])); r = dict(作品=folder.name, 段=stage, 時刻=time.strftime("%Y-%m-%d %H:%M"), 確かめた=todo, 動き=M, 残り=[] if whole else todo, stamps=now, 計算=code, found=found, 前との違い=diffs, 秒=round(time.time() - t0, 1), 動きの秒=times)
+    diffs = compare(found, [q for q in (before or {}).get("found", []) if q not in old_]) if before else None; found = sorted(found + old_, key=lambda q: (RANK[q["state"]], -q["value"])); r = dict(作品=folder.name, 段=stage, 時刻=time.strftime("%Y-%m-%d %H:%M"), 確かめた=todo, 動き=M, 残り=[c for c in ALL if c in (pending - set(todo) if whole else pending | set(todo))], stamps=now, 計算=code, found=found, 前との違い=diffs, 秒=round(time.time() - t0, 1), 動きの秒=times)
     if save: write(last, r); old = _frames(home); old.update(frames); write(home / "frames.pkl", old, True)
     if sheet:      # 全身の図が先。寄りの図は、全身で見つけた所の補足
         from . import sheet as S
-        out = Path(sheet); out.mkdir(parents=True, exist_ok=True); MM = motions or link.motions(ALL); say("　全身の図" + ("と動画" if movie else ""))
-        with ProcessPoolExecutor(min(3, len(MM)), initializer=_open, initargs=(str(folder),)) as ex: r["図"] = {m: [p, v] for m, p, v in ex.map(_show, [(stage, m, str(out), movie) for m in MM])}
+        out = Path(sheet); out.mkdir(parents=True, exist_ok=True); MM = M if audit else motions or link.motions(ALL); say("　全身の図" + ("と動画" if movie else ""))
+        with ProcessPoolExecutor(min(3, len(MM)), initializer=_open, initargs=(str(folder),)) as ex: r["図"] = {m: [p, v] for m, p, v in ex.map(_show, [(stage, m, str(out), movie, audit) for m in MM])}
         r["寄り"] = S.picture(s, found, _frames(home) | frames, out / f"{stage}_寄り.png"); say(f"　図：{out}")
     return r
 

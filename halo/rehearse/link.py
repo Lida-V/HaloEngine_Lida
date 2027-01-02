@@ -17,6 +17,10 @@ _q = json.loads(Path(__file__).with_name("limits.json").read_text("utf8")); LIMI
 MOTIONS = {"限界": tuple(LIMITS), "角": ("しゃがむ", "脚上げ", "蹴る", "おじぎ", *LIMITS), "体": ("立つ", "歩く", "走る", "振り向く", "しゃがむ", "脚上げ", "蹴る", "腕上げ", "おじぎ", "首振り"), "布": ("立つ", "歩く", "走る", "しゃがむ", "脚上げ", "蹴る"), "髪": ("立つ", "歩く", "首振り", "おじぎ", "腕上げ"), "付け根": ("歩く", "しゃがむ", "腕上げ", "おじぎ", "脚上げ"), "力": (*(n for n, q in LIMITS.items() if q.get("足場")), "立つ", "歩く", "走る", "振り向く", "しゃがむ", "蹴る")}
 
 
+CODE += [(f"halo/rehearse/{f}", ("限界", "角", "力", "布", "髪", "付け根"))
+         for f in ("limits.json", "limits.py", "whole.py", "link.py", "run.py")]
+
+
 def stamps(folder):
     """作品の設定ファイル → 中身の印"""
     out = {}

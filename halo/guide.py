@@ -101,6 +101,11 @@ def run(topic=None, example=None, out=None):
   python -m halo mesh <作品>
   python -m halo notes <作品> --spin
   python -m halo rehearse <作品> --all --build --sheet <新しい出力先> --movie
+ポーズ検証の再開時は状態を確認します。手順は docs/キャラクターモデリングガイド/ポーズ検証.md
+  python -m halo rehearse <作品> --stage 体 --pose status
+  python -m halo rehearse <作品> --stage 体 --pose focus --focus 肩
+  python -m halo rehearse <作品> --stage 体 --pose full
+重点検査だけで完了にはしません。全件の図と動画を確認し、review で所見を記録します。
 回転図と全身の動画を目視します。体の動きは利用者の実際の承認だけを --ok-body に記録し、服の動作確認へ進みます。
 数値と目視結果、図・動画の場所、残件、次の部位を引継.mdに記録します。未検査・不合格・承認待ちは未完了です。
 保存済みの動作検査から下書きを作る例（段は体または服、部位は部品名の一部）
