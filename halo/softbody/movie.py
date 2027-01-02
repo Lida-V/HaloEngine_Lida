@@ -42,7 +42,7 @@ def moving(stage, plan):
     if cfg is None:
         yield plan
         return
-    with mounted(stage,plan,cfg) as (shown,report):
+    with mounted(stage,plan,cfg,film=True) as (shown,report):
         plan.report["softbody"] = {k:report[k] for k in ("cuts","cloth_stretch") if k in report}
         if note:
             plan.report["softbody"]["note"] = note
@@ -69,7 +69,8 @@ def preview(project, out, settings=None, movie=None):
         raise ValueError("試写するカットを指定してください")
     stage = Stage(scene, project)
     plan = stage.plan(m["shots"],m["fps"],m["size"])
-    with mounted(stage,plan,cfg) as (p,measure):
+    with mounted(stage,plan,cfg,film=True) as (p,measure):
+        measure["film_cache"] = dict(plan.sim_plan["film_cache"])
         measure["motion_ok"] = bool(plan.report["ok"])
         measure["fps"] = plan.fps
         text = json.dumps(measure,ensure_ascii=False,allow_nan=False,indent=2)

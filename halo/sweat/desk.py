@@ -15,10 +15,10 @@ from .glands import Detail
 from .__main__ import PRESETS
 
 
-def open_desk(project=None, *, check=False,tear_start=False):
+def open_desk(project=None, *, check=False,tear_start=False,water_start=False):
     from PIL import Image, ImageTk
     root = tk.Tk()
-    root.title("LidaHaloEngine   /   発汗と涙")
+    root.title("LidaHaloEngine   /   発汗・涙・雨・シャワー・プール")
     root.configure(bg="#edf2f6")
     left = ttk.Frame(root,padding=18)
     left.grid(row=0,column=0,sticky="ns")
@@ -103,6 +103,20 @@ def open_desk(project=None, *, check=False,tear_start=False):
     wet_cache = tk.BooleanVar()
     ttk.Checkbutton(wet,text="全コマの滴を焼き込む（wet.hwc）",variable=wet_cache).grid(
         row=6,sticky="w",pady=4)
+    from .cleft import Settings as Chest
+    chest_values = {}
+    chest_tab = controls("胸部",[("press","左右から寄せる",0,1),
+        ("release","解放 秒（−1で保持）",-1,6),("shadow","近接陰影",0,1),
+        ("water","試験水 μL",0,50)],chest_values)
+    def set_chest(config):
+        for key,v in chest_values.items(): v.set(getattr(config,key))
+    ttk.Button(chest_tab,text="寄せて1秒後に解放・試験水を追加",
+               command=lambda:set_chest(Chest(.9,1.,.8,14.))).grid(row=4,columnspan=3,sticky="ew",pady=5)
+    ttk.Button(chest_tab,text="影だけに戻す",command=lambda:set_chest(Chest())).grid(
+        row=5,columnspan=3,sticky="ew",pady=4)
+    ttk.Label(chest_tab,wraplength=290,text="寄せと解放は動画で確認します。試験水は初回の接触時に一度だけ加算。"
+              "0 なら汗や外から届く水だけを扱います。接触部の肌が残る衣装で使います。").grid(
+        row=6,columnspan=3,sticky="w",pady=8)
     drip_values = {}
     drip = controls("滴下",[
         ("drop-mm","目標直径 mm",.5,8),("fill","成長 秒",.1,5),("bow","下見の前傾 °",0,85),
@@ -137,7 +151,7 @@ def open_desk(project=None, *, check=False,tear_start=False):
     device.grid(row=4,columnspan=3,sticky="ew",pady=5)
     ttk.Label(detail_tab,wraplength=295,text="滴下位置を選び、共通の濡れで計算します。1倍ではコマ間に切れる場合があります。くびれの下見は180倍が目安です。手首の実測値は前進角だけに適用します。").grid(
         row=5,columnspan=3,sticky="w",pady=8)
-    from .tears import MODES,Settings
+    from .tears import MODES,EASING,Settings
     tear_values = {}
     tear_tab = controls("涙",[
         ("left","本人の左目",0,4),("right","本人の右目",0,4),("rate","供給 mg/秒",0,40),
@@ -151,7 +165,76 @@ def open_desk(project=None, *, check=False,tear_start=False):
     ttk.Checkbutton(tear_tab,text="涙だけ",variable=only).grid(row=9,column=2)
     mood = ttk.Combobox(tear_tab,values=("通常の下見","悲しみ","喜び"),state="readonly",width=12)
     mood.grid(row=10,columnspan=3,sticky="ew",pady=2)
+    ocular_tab = controls("涙膜・手",[
+        ("basal","基礎分泌 µL/分",0,10),("evaporation","角膜の蒸発 倍",0,10),
+        ("patency_left","左の涙道 通水性",0,1),("patency_right","右の涙道 通水性",0,1),
+        ("pump","瞬きポンプ 倍",0,2),("wipe_strength","拭き取りの強さ",0,10),
+        ("wipe_time","拭う時刻 秒",0,15)],tear_values)
+    wipe = ttk.Combobox(ocular_tab,values=("自動演技なし","左手で左頬を拭う","右手で右頬を拭う"),
+                        state="readonly",width=25)
+    wipe.grid(row=7,columnspan=3,sticky="ew",pady=4)
+    ttk.Label(ocular_tab,text="「涙」で演出を選択。作品のカットでは作品の手を使います。",
+              wraplength=290).grid(row=8,columnspan=3,sticky="w",pady=4)
+    acting_tab = controls("涙演出",[
+        ("corner","目頭 −1 ／ 目尻 1",-1,1),("side","頬の外側へ",0,1),
+        ("hold","溜める 秒",0,4),("duration","加減速 秒",.01,5)],tear_values)
+    easing = ttk.Combobox(acting_tab,state="readonly",values=(
+        "物理に任せる","イーズイン・遅く始める","イーズアウト・早く立ち上げる",
+        "イーズインアウト・滑らかに加速","途中で止める・加速して減速"))
+    easing.grid(row=4,columnspan=3,sticky="ew",pady=5)
+    ttk.Label(acting_tab,wraplength=310,text="左右は本人基準。各滴があふれた瞬間から、溜めと加減速を適用します。"
+              "自由落下に移ると重力で落ちます。").grid(row=5,columnspan=3,sticky="w",pady=6)
+    chemistry = controls("眼表面",[
+        ("lipid_nm","初期脂質厚 nm",0,200),("osmolarity","初期濃度 mOsm/L",100,600),
+        ("permeability","浸透透過率 倍",0,10),("reflux","逆流のしやすさ",0,1),
+        ("pressure","鼻側の逆圧 cmH₂O",0,30)],tear_values)
+    ttk.Label(chemistry,text="指と頬の拭き取り校正").grid(row=5,columnspan=3,sticky="w",pady=5)
+    profile = ttk.Combobox(chemistry,state="readonly",values=("標準","水の接触角で補正"))
+    profile.grid(row=6,columnspan=2,sticky="ew")
+    custom = tk.StringVar()
+    def pick_profile(name=None):
+        if not name: name = filedialog.askopenfilename(title="拭き取りの校正",filetypes=[("校正 JSON","*.json")])
+        if not name: return
+        from .wipe_fit import load_profile
+        try: load_profile(name)
+        except ValueError as e:
+            info.set(str(e))
+            return
+        custom.set(name)
+        profile.configure(values=("標準","水の接触角で補正",Path(name).name))
+        profile.current(2)
+    def fit_profile():
+        import csv
+        from .wipe_fit import calibrate
+        source = filedialog.askopenfilename(title="指と頬の測定表",filetypes=[("測定 CSV","*.csv")])
+        if not source: return
+        name = filedialog.asksaveasfilename(title="校正結果を新規保存",defaultextension=".json",
+                                            filetypes=[("校正 JSON","*.json")])
+        if not name: return
+        try:
+            result = calibrate(source,name)
+        except FileExistsError:
+            info.set("同じ名前の校正結果があります。新しい名前を指定してください。")
+            return
+        except (ValueError,OSError,csv.Error) as e:
+            info.set(str(e))
+            return
+        pick_profile(name)
+        check = result["check"]
+        info.set(f"拭き取りを {result['fit']['count']} 件で校正しました。"+
+                 (f"検証 {check['count']} 件、手への移動量の二乗平均平方根誤差 {check['hand_rmse_mg']:.4g} mg"
+                  if check else "独立検証の行はありません。"))
+    ttk.Button(chemistry,text="読込",command=pick_profile).grid(row=6,column=2)
+    ttk.Button(chemistry,text="測定 CSV から校正して使う",command=fit_profile).grid(
+        row=8,columnspan=3,sticky="ew",pady=5)
+    ttk.Label(chemistry,wraplength=305,text="状態保存で涙膜・脂質・濃度の分布図を出力します。"
+              "逆流は涙道に入った水だけを戻します。").grid(row=7,columnspan=3,sticky="w",pady=6)
     def tear_demo():
+        clear_water()
+        wipe.current(0)
+        easing.current(0)
+        profile.current(0)
+        for key,v in tear_values.items(): v.set(getattr(Settings(),key))
         tear_mode.current(3)
         mood.current(1)
         only.set(True)
@@ -170,6 +253,63 @@ def open_desk(project=None, *, check=False,tear_start=False):
         drip_values["bow"].set(0)
     ttk.Button(tear_tab,text="左目の瞬きと涙をセット → 動画",command=tear_demo).grid(
         row=11,columnspan=3,sticky="ew",pady=3)
+    def outer_demo():
+        tear_demo()
+        for key,value in dict(corner=.82,side=.46,hold=.23,duration=.58).items():
+            tear_values[key].set(value)
+        easing.current(3)
+        duration.current(0)
+        fps.current(0)
+        save_state.set(True)
+        fields["yaw"].set(-3)
+    ttk.Button(acting_tab,text="目尻に溜めて頬を伝う設定 → 動画",command=outer_demo).grid(
+        row=6,columnspan=3,sticky="ew",pady=5)
+    def wipe_demo():
+        tear_demo()
+        wipe.current(1)
+        duration.current(0)
+        fps.current(0)
+        save_state.set(True)
+        wetting.current(1)
+        tear_values["wipe_strength"].set(3.)
+    ttk.Button(ocular_tab,text="左目の涙を拭う設定 → 動画",command=wipe_demo).grid(
+        row=9,columnspan=3,sticky="ew",pady=3)
+    from .sources import Water,OPTIONS
+    water_values = {}
+    water_tab = controls("水源",[(k,OPTIONS[k][2].split("（")[0],a,b) for k,a,b in [
+        ("rain",0,200),("water_wind",-6,6),("shower",0,20),("shower_angle",1,45),
+        ("shower_x",-1,1),("shower_y",-1,1),("pool",0,2),("pool_end",0,2),
+        ("water_start",0,5),("water_seconds",0,10)]],water_values)
+    pool_on,change_level,stop_sweat = tk.BooleanVar(),tk.BooleanVar(),tk.BooleanVar()
+    flags = ttk.Frame(water_tab)
+    flags.grid(row=10,columnspan=3,sticky="ew")
+    for flag,title in [(pool_on,"プール"),(change_level,"水位変化"),(stop_sweat,"発汗を止める")]:
+        ttk.Checkbutton(flags,text=title,variable=flag).pack(side="left")
+    def clear_water():
+        for key,var in water_values.items():
+            var.set({"pool":1.46,"pool_end":.98}.get(key,getattr(Water(),key)))
+        for flag in (pool_on,change_level,stop_sweat): flag.set(False)
+    def water_demo(kind):
+        clear_water()
+        stop_sweat.set(True)
+        # 髪・布の保護、涙、材質、画質の指定は維持。
+        fields["yaw"].set(-8)
+        fields["framing"].set(.7)
+        if kind=="rain":
+            water_values["rain"].set(110)
+            water_values["water_wind"].set(2.3)
+        elif kind=="shower":
+            water_values["shower"].set(7)
+            water_values["shower_y"].set(-.09)
+        else:
+            pool_on.set(True)
+            change_level.set(True)
+            water_values["water_seconds"].set(1.8)
+    for i,(label,key) in enumerate([("雨","rain"),("シャワー","shower"),("プール","pool")]):
+        ttk.Button(water_tab,text=label,command=lambda k=key:water_demo(k)).grid(row=11,column=i,sticky="ew",pady=4)
+    ttk.Button(water_tab,text="水源をすべてオフ",command=clear_water).grid(row=12,columnspan=3,sticky="ew")
+    ttk.Label(water_tab,text="秒数 0 で連続散水。水位変化は秒数を指定。\n髪と衣服の保護は「濡れ」で設定します。").grid(
+        row=13,columnspan=3,sticky="w",pady=3)
     output_tab = ttk.Frame(tabs,padding=12)
     tabs.add(output_tab,text="出力")
     def options(row,label,values):
@@ -214,12 +354,17 @@ def open_desk(project=None, *, check=False,tear_start=False):
     preset.bind("<<ComboboxSelected>>",select)
     select()
     def reset():
+        clear_water()
+        set_chest(Chest())
         for k,v in dict(**vars(Art()),**vars(Physics()),**vars(Detail()),yaw=14,framing=.7).items():
             if k in fields: fields[k].set(v)
         for v in areas.values(): v.set(1.)
         for sel in (site,ground,shot,wetting,skin,device): sel.current(0)
         pinch.set(False)
         tear_mode.current(0)
+        wipe.current(0)
+        easing.current(0)
+        profile.current(0)
         mood.current(0)
         only.set(False)
         for key,v in tear_values.items(): v.set(getattr(Settings(),key))
@@ -287,6 +432,17 @@ def open_desk(project=None, *, check=False,tear_start=False):
         if mode in (1,2) and icon.get() and not only.get(): cmd += ["--symbol"]
         try:
             if mode in (1,2):
+                chest = Chest(**{key:v.get() for key,v in chest_values.items()})
+                for key,v in vars(chest).items(): cmd += ["--chest-"+key,str(v)]
+                if change_level.get() and not pool_on.get():
+                    raise ValueError("水位変化を使う場合はプールをオンにしてください")
+                values = {key:v.get() for key,v in water_values.items()
+                          if (key!="pool" or pool_on.get()) and (key!="pool_end" or change_level.get())}
+                source = Water(**values,water_only=stop_sweat.get())
+                if source.enabled:
+                    for key,value in values.items():
+                        cmd += ["--"+key.replace("_","-"),str(value)]
+                    if source.water_only: cmd.append("--water-only")
                 if tear_mode.current() or only.get():
                     if only.get() and site.current():
                         raise ValueError("涙だけを表示するときは滴下位置を「なし」にしてください")
@@ -294,7 +450,10 @@ def open_desk(project=None, *, check=False,tear_start=False):
                     if only.get(): cmd += ["--tears-only"]
                     if not scene: cmd += ["--tear-expression",("neutral","sad","joy")[mood.current()]]
                     for key,x in tear_values.items():
-                        if not (scene and key=="blink"): cmd += ["--tear-"+key,str(x.get())]
+                        if not (scene and key=="blink"): cmd += ["--tear-"+key.replace("_","-"),str(x.get())]
+                    cmd += ["--tear-ease",EASING[easing.current()],
+                            "--tear-wipe-profile",("standard","measured",custom.get())[profile.current()]]
+                    if not scene: cmd += ["--tear-wipe",("off","left","right")[wipe.current()]]
                 if pinch.get():
                     if site.current()==0 or wetting.current()==2:
                         raise ValueError("分裂には鼻先・あご・自動のいずれかと共通の濡れが必要です")
@@ -360,8 +519,14 @@ def open_desk(project=None, *, check=False,tear_start=False):
                 row = data["final_frame"]
                 view.state(["!disabled"])
                 info.set(info.get()+f"\n描画　髪 {row['locks_g']:.3f} g　布 {row['inner_g']+row['outer_g']:.3f} g")
+                if "chest_closed" in row:
+                    info.set(info.get()+f"\n胸部　保持 {row['chest_held_mg']:.2f} mg　解放 {row['chest_released_mg']:.2f} mg")
+                if "water_error_g" in row:
+                    info.set(info.get()+f"\n雨 {row['rain_g']:.2f} g　シャワー {row['shower_g']:.2f} g"
+                             +f"　浸水 {row['immersion_g']:.2f} g")
                 if "tear_left_drops" in row:
-                    info.set(info.get()+f"\n涙　左 {row['tear_left_drops']}滴　右 {row['tear_right_drops']}滴")
+                    info.set(info.get()+f"\n涙　左 {row['tear_left_drops']}滴　右 {row['tear_right_drops']}滴"
+                             +f"　手へ {float(row['tear_wipe_mg']):.2f} mg")
                 if "satellites" in row:
                     info.set(info.get()+f"　衛星滴 {row['satellites']}個")
                 if "floor_hits" in row:
@@ -380,6 +545,11 @@ def open_desk(project=None, *, check=False,tear_start=False):
         button = ttk.Button(left,text=label,command=lambda i=mode:start(i))
         button.grid(row=16,column=mode,sticky="ew",pady=6)
         actions.append(button)
+    if water_start:
+        preset.current(1)
+        select()
+        tabs.select(water_tab)
+        water_demo("rain")
     if tear_start:
         tabs.select(tear_tab)
         tear_demo()

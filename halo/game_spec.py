@@ -11,7 +11,7 @@ GOAL = {"collect": N(1, 200, None, "集める数"), "defeat": N(1, 60, None, "�
 PLACE = {"count": N(1, 60, 1, "数")}
 ITEM = {"kind": E(["gem", "star", "flower", "heart"], "gem", "集める物（heart は体力が1戻り、集めた数には入らない）"), "color": C(None, "色"), "size": N(.3, 3, 1, "大きさ（倍）")} | PLACE
 FOE = {"kind": E(["slime", "ghost"], "slime", "相手"), "color": C(None, "色"), "size": N(.4, 3, 1, "大きさ（倍）"), "speed": N(.1, 5, 1.7, "追う速さ m/秒（歩き 1.3、走り 3.2）"), "sight": N(0, 40, 6, "気づく距離 m（0 は追わない）")} | PLACE
-COLORS = dict(gem="#4fc3ff", star="#ffd24a", flower="#ff8fb8", heart="#ff5a78", slime="#6fd08c", ghost="#c9b8ff", portal="#7ce8ff", talk="#ffe28a", notice="#ffd27a"); TOP = {"title", "start", "goal", "items", "foes", "portals", "talks"} | set(GAME)
+COLORS = dict(gem="#4fc3ff", star="#ffd24a", flower="#ff8fb8", heart="#ff5a78", slime="#6fd08c", ghost="#c9b8ff", portal="#7ce8ff", talk="#ffe28a", notice="#ffd27a"); TOP = {"title", "start", "goal", "items", "foes", "portals", "talks", "scene"} | set(GAME)
 PORTAL = {"radius": N(.3, 10, 1.1, "反応する半径 m"), "color": C(None, "色"), "require_done": ("bool", None, None, False, "目標達成後に有効にする"), "once": ("bool", None, None, True, "1度だけ反応する")}
 TALK = {"kind": E(["talk", "notice"], "talk", "種類（talk は会話枠、notice は短い通知）"), "radius": N(.3, 10, 1.4, "反応する半径 m"), "duration": N(.5, 30, 3.5, "1行の表示秒"), "color": C(None, "色"), "once": ("bool", None, None, True, "1度だけ反応する"), "auto": ("bool", None, None, True, "近づくと自動で開く"), "require_done": ("bool", None, None, False, "目標達成後に有効にする")}
 
@@ -69,7 +69,7 @@ def _check_talks(raw):
     for i, q in enumerate(raw):
         p = f"game.talks[{i}]"
         if not isinstance(q, dict): raise SpecError(f"{p}: オブジェクトで書いてください")
-        more = {"at", "id", "speaker", "text"}
+        more = {"at", "id", "speaker", "text", "choices", "visits", "when"}
         o = table(p, TALK, {k: v for k, v in q.items() if k not in more})
         if "at" not in q: raise SpecError(f"{p}.at: [x, y] が必要です")
         o["at"] = _xy(f"{p}.at", q["at"])
@@ -85,7 +85,13 @@ def _check_talks(raw):
             raise SpecError(f"{p}.text: 1〜80文字の文字か、その配列で書いてください")
         o["lines"] = [s.strip() for s in lines]
         o["color"] = o["color"] or COLORS[o["kind"]]
+        o.update({k:q[k] for k in ("choices", "visits", "when") if k in q})
         out.append(o)
+    if __package__:
+        from .ga.story import validate
+    else:
+        from ga.story import validate
+    validate(out, SpecError)
     return out
 
 
@@ -104,6 +110,12 @@ def check(g):
         o[k] = [_spread(f"game.{k}[{i}]", q, r) for i, q in enumerate(g.get(k, []))]
     if "portals" in g: o["portals"] = _check_portals(g["portals"])
     if "talks" in g: o["talks"] = _check_talks(g["talks"])
+    if "scene" in g:
+        if __package__:
+            from .ga.scene import check as check_scene
+        else:
+            from ga.scene import check as check_scene
+        o["scene"] = check_scene(g["scene"], SpecError)
     q = g.get("goal")
     if not isinstance(q, dict) or not any(v is not None for v in q.values()):
         raise SpecError("game.goal: 勝つ条件を1つ以上書いてください（collect, defeat, survive, reach）")

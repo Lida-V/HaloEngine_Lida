@@ -61,7 +61,9 @@ def main(argv=None):
     p.add_argument("--tears-only",action="store_true",help="演出用の汗を止めて涙だけ表示")
     p.add_argument("--tear-expression",choices=("neutral","sad","joy"),default="neutral",help="涙の下見の表情")
     for key,value in vars(Settings()).items():
-        if key!="mode": p.add_argument("--tear-"+key,type=float,default=value)
+        if key!="mode":
+            p.add_argument("--tear-"+key.replace("_","-"),type=str if isinstance(value,str) else float,default=value)
+    p.add_argument("--tear-wipe",choices=("off","left","right"),default="off",help="下見用の拭う手")
     p.add_argument("--pinch",action="store_true",help="懸垂滴の液橋と衛星滴")
     p.add_argument("--no-satellite",action="store_true",help="液橋の破断を保ち、衛星滴だけを抑制")
     p.add_argument("--neck-slow",type=float,default=1.,help="首が細る区間のみ時間を引き延ばす倍率")
@@ -95,24 +97,30 @@ def main(argv=None):
     p.add_argument("--seconds",type=float,default=3.,help="下見動画の秒数")
     p.add_argument("--timeline",type=float,help="生理計算の再生開始秒。省略時は最終状態から描画")
     p.add_argument("--rate",type=float,default=1.,help="映像1秒あたりの生理時間")
+    from .sources import arguments,settings as water_settings
+    arguments(p)
+    from . import cleft
+    cleft.arguments(p)
     args = p.parse_args(argv)
     from ..wetting import gpu
     if args.wet_device: gpu.configure(args.wet_device)
     if args.gui:
         from .desk import open_desk
-        return open_desk(args.project,tear_start=args.tears_only)
+        return open_desk(args.project,tear_start=args.tears_only,water_start=args.water_only)
     if args.check:
         print(json.dumps(simulate({"phases":[{"seconds":10}]}).summary()))
         return
     settings = (json.loads(args.config.read_text("utf-8-sig")) if args.config else
                 json.loads(json.dumps(PRESETS[args.preset])))
+    args.sources = water_settings(p,args,settings)
+    args.chest = cleft.settings(p,args,settings)
     if "tears" in settings:
         import sys
         options = {token.split("=")[0] for token in (sys.argv[1:] if argv is None else argv)}
         values = settings.pop("tears")
         if not isinstance(values,dict): p.error("tears は設定オブジェクトです")
         for key,x in values.items():
-            if key not in Settings.__annotations__ and key not in ("only","expression"):
+            if key not in Settings.__annotations__ and key not in ("only","expression","wipe"):
                 p.error(f"涙の不明な項目 {key}")
             dest = {"mode":"tears","only":"tears_only"}.get(key,"tear_"+key)
             if "--"+dest.replace("_","-") not in options: setattr(args,dest,x)
@@ -120,11 +128,18 @@ def main(argv=None):
             p.error("涙の only または expression")
     if args.tears_only and args.tears=="off": args.tears = "single"
     if args.tears_only: args.symbol = False
+    if args.tear_wipe not in ("off","left","right"): p.error("涙の wipe は off / left / right")
+    if args.tear_wipe!="off" and (args.scene or args.tears=="off"):
+        p.error("手の自動演技は涙の下見用です。作品では作品の手を使います")
     if args.tears!="off":
         if not args.project or args.swatch: p.error("涙には人物の作品を指定してください")
         if args.tears_only and args.drip!="off": p.error("涙だけのときは汗の滴下位置を「なし」にしてください")
         try: Settings.read(args)
         except (TypeError,ValueError) as e: p.error(str(e))
+        if args.tear_wipe_profile!="standard":
+            from .wipe_fit import load_profile
+            try: load_profile(args.tear_wipe_profile)
+            except ValueError as e: p.error(str(e))
         if args.scene and args.tear_blink>=0: p.error("作品では作品の瞬きを使います")
         if args.wetting=="legacy": args.wetting = "live"
     if not (.5<=args.drop_mm<=8 and .1<=args.fill<=30 and 0<=args.bow<=85
@@ -137,7 +152,8 @@ def main(argv=None):
         p.error("--pinch は --drip と --wetting live または bake を指定してください")
     if args.scene and (args.bow or args.shot!="face"):
         p.error("作品のカットでは作品側で前傾とカメラを指定してください")
-    if args.shot!="face" and (args.floor=="off" or (args.drip=="off" and args.tears=="off")):
+    floor_view = (args.shot=="floor" and args.sources.enabled and args.sources.pool is None)
+    if args.shot!="face" and (args.floor=="off" or (args.drip=="off" and args.tears=="off" and not floor_view)):
         p.error("追跡・床の下見には --drip または --tears と --floor を指定してください")
     if not args.project and (args.bow or args.drip!="off" or args.floor!="off"):
         p.error("前傾・滴下・床には人物を指定してください")
@@ -206,7 +222,9 @@ def main(argv=None):
         p.error("再生開始秒が計算範囲外です")
     out = args.out or Path("work/Sweat")/datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     if args.tears!="off":
-        settings["tears"] = dict(**vars(Settings.read(args)),only=args.tears_only,expression=args.tear_expression)
+        settings["tears"] = dict(**vars(Settings.read(args)),only=args.tears_only,expression=args.tear_expression,wipe=args.tear_wipe)
+    if args.project: settings["chest"] = vars(args.chest)
+    if args.sources.enabled: settings["water"] = vars(args.sources)
     save(body,out,settings)
     result = dict(body.summary(),library="pythermalcomfort 4.9.1 + CoolProp 7.2.0",
                   physics=vars(body.physics),detail=vars(body.detail),output=str(out),options=vars(args))

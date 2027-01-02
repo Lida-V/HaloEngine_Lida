@@ -158,7 +158,7 @@ class Drops:
             q = evaluate(volume,force,normal,local,self.law,0.,self.line,quality=self.mode)
             tangent,speed,r = q.tangent,q.speed.copy(),q.base
 
-        if self.tears: self.tears.slip(self,volume,force,normal,local,speed)
+        if self.tears: self.tears.slip(self,volume,force,normal,local,speed,tangent,dt)
         speed *= flow
         speed[air] = 0
         if tip: speed[tip.j] = 0.

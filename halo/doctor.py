@@ -2234,7 +2234,10 @@ def run_filmstudio(folder):
     (root / lic.PATCH_NAME).write_text(json.dumps({"product": lic.PRODUCT, "major": 1, "plan": "personal"}), encoding="utf-8")
     st_paid = lic.status(root=root, version="1.2.0")
     need(st_paid["commercial"] and st_paid["notice"] == "", "商用パッチ判定が不正です")
-    return dict(cuts=len(loaded.shots), plan=plan_path.name, license_ok=True)
+    from .film import cut_desk, reframe
+    need(hasattr(cut_desk, "CutEditSession"), "CutEditSession が見つかりません")
+    need(callable(getattr(reframe, "open_editor", None)) and callable(getattr(reframe, "validate", None)), "reframe の公開 API が見つかりません")
+    return dict(cuts=len(loaded.shots), plan=plan_path.name, license_ok=True, cut_desk=True, reframe=True)
 
 
 def run_adaptive(folder):
@@ -2338,7 +2341,7 @@ FEATURES = {f.key: f for f in (
     Feature("wholebody", "全身の筋骨格計算（制作時）", ALL, lambda: modules(("numpy", "numpy"), ("scipy", "scipy")), run_wholebody),
     Feature("simpolicy", "4層シミュレーション方針・キャラ物理スタイル・カットキャッシュ", ALL, lambda: {}, run_simpolicy),
     Feature("simulation_check", "人物の揺れ・接触の接続検査", ALL, look_still, run_simulation_check),
-    Feature("filmstudio", "映像タイムライン・AnimeFX（のび縮み・スミア）・ライセンス案内", ALL, look_still, run_filmstudio),
+    Feature("filmstudio", "映像タイムライン・Reframe（構図/特殊レンズ）・非破壊カット編集（Cut Editor）・AnimeFX・ライセンス案内", ALL, look_still, run_filmstudio),
     Feature("weave_motion", "歩行中の衣装の伸び縮み", ALL, look_still, run_weave_motion),
     Feature("tailor", "既存の衣装の裾に織り柄を追加", ALL, look_still, run_tailor),
     Feature("inlay", "型押し・象嵌と円形飾りのGLB照合", ALL, look_still, run_inlay),

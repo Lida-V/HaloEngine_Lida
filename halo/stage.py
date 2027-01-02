@@ -222,7 +222,7 @@ class Stage:
                      for item in q.get("vfx",[]) if "crater" in item or "demolition" in item]
         if P.impacts:
             from .vfx.terrain import bind
-            s.damage = bind(s,P.impacts)
+            s.damage = bind(s,P.impacts,plan=P)
         if s.base is None:
             A = {"face": np.zeros((1, 3)) + [0, 0, 1.4], "chest": np.zeros((1, 3)) + [0, 0, 1.2], "hips": np.zeros((1, 3)) + [0, 0, .9], "scale": 1.}; P.cams = film.cameras(shots, fps, {**A, "body": A["hips"]}, s.height, asp); P.root = np.repeat(np.eye(4)[None], F, 0); P.A = None; P.fx = film.track(shots, fps, P.cams, A); P.w = {}; return P
         P.root = s.roots(shots, fr); wind = s.spec["world"].get("wind"); wind = wind if wind and wind["speed"] > 0 else None

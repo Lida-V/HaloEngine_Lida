@@ -266,7 +266,9 @@ class Game:
 
     def _build_cam_tree(s):
         """カメラ遮蔽用の堅い背景メッシュ木を作る（葉・草・花・水・地面は除外）"""
-        s._cam_moving, s._cam_tree = solid_tree(s.st.world)
+        scene = (s.st.spec.get("game") or {}).get("scene",{})
+        excluded = {q["part"] for q in scene.get("hinges",())}
+        s._cam_moving, s._cam_tree = solid_tree(s.st.world, excluded)
 
     def _resolve_stage(s, target):
         """portal の target から次の設計値パスを探す"""
@@ -286,6 +288,12 @@ class Game:
         if s._cam_tree is not None:
             hd, _ = s._cam_tree.ray(at, d, dist + pad)
             if math.isfinite(float(hd)): safe = min(safe, max(min_d, float(hd) - pad))
+        hinges = getattr(s, "hinges", None)
+        if hinges:
+            hinges.select(s.rules.variables)
+            hd = hinges.ray(at, d, dist+pad)
+            if math.isfinite(hd):
+                safe = min(safe, max(min_d, hd-pad))
         contacts = s._cam_moving.contacts
         if contacts:
             hd = s._cam_moving.ray(at, d, dist + pad)
@@ -306,7 +314,7 @@ class Game:
                     cx,cy,cr=s.solid[idx]
                     if idx < len(who) and who[idx] in skip_cyl: continue
                     # 可動物は現在の三角形で既に判定した。低い物や上空を円柱でふさがない。
-                    if contacts and contacts.moving[idx]: continue
+                    if (contacts and contacts.moving[idx]) or (hinges and idx in hinges.skip): continue
                     ox, oy = float(at[0] - cx), float(at[1] - cy); R = float(cr) + .16
                     b = ox * dx + oy * dy; c = ox * ox + oy * oy - R * R
                     if c < 0.:
@@ -354,6 +362,9 @@ class Game:
         s.sim_budget = sim_policy.GameBudget(s.sim_plan)
         effects = Timeline(q.get("vfx", []), s.path.parent, live=True, plan=s.sim_plan) if q.get("vfx") else None
         s._physics = q.get("physics") or s.raw.get("physics")
+        paint = (q.get("game") or {}).get("scene",{}).get("paint")
+        if paint:
+            q["world"]["_game_paint"] = paint
         s.st = Stage(q, s.path.parent, texture_max=s.display.texture_max, split_scenery=bool(s.display.distance), model_target="game")
         if effects and s.st.world: effects.on(s.st.world.height)
         if s.sakuga: s.sakuga.prepare(s)
@@ -389,6 +400,8 @@ class Game:
         r = s.st.rig; s.foot = {k: [r.i[f"{n}.{k}"] for n in ("Toes", "Foot")] for k in "LR"}; s.low = {k: s.clips.kind["idle"][1][v, 0, 2].copy() for k, v in s.foot.items()}; s.up = dict(L=False, R=False); s.flown = False; live = bool(s.bank and s.bank.d); mute = bool(s.bank and s.bank.mute); s.bank and s.bank.close(); s.bank = Bank(s.path.parent, live, baked=_baked_part(baked_all, "bank"), stage=s.st); s.bank.quiet(mute)
         from .acoustics.live import LiveAudio
         s.audio = LiveAudio(s) if s.bank.design else None
+        s.hinges = s.wing_pose = None
+        s._choice = s.interactions = None
         s.rules = s.quest = None
         s.cues = play_control.attach(s)
         s.design = play_control.stamp(s.path.parent, s.path.name)
@@ -465,6 +478,20 @@ class Game:
             s.quest = None
             s.rules = game.Rules(s.game, s.st.world)
         s.cast = game.Cast(s.rules, s.st)
+        s._choice = s.interactions = None
+        if s.game.get("scene"):
+            from .ga.scene import Interaction
+            s.interactions = Interaction(s.game["scene"], s.st.world.parts)
+            if s.game["scene"].get("hinges"):
+                from .ga.hinge import Hinges
+                if s.hinges is None:
+                    s.hinges = Hinges(s.st.world, s.interactions)
+                s.hinges.select(s.rules.variables)
+                s.contacts = s.rules.contacts = s.hinges.contacts
+            span = s.game["scene"].get("span", .22)
+            if span > .22 and getattr(s.st.base,"deco",None) and s.wing_pose is None:
+                from .ga.wings import WingPose
+                s.wing_pose = WingPose(s.st.rig, s.st.base.deco[0], span)
         start = s.game["start"] if spawn is None else spawn
         s.pos, s.speed, s.clips.air, s.mood, s.seen = np.array(start, float), 0., None, (None, 0.), None
         if s.quest is not None and spawn is not None:
@@ -492,21 +519,25 @@ class Game:
         if s.sakuga: s.sakuga.hit(name, s.time)
         if s.cues: s.cues.hit(s, name)
 
-    def play(s, dt, interact=False):
+    def play(s, dt, interact=False, choice=None):
         """遊びを1コマ進め、起きたことに音と表情を付ける"""
         r, c = s.rules, s.clips; fall = c.air is not None and c.air > c.off + .4 * (1 - c.off) * .5
         moods = {"get": "smile", "stomp": "joy", "hurt": "sad", "win": "joy", "lose": "sad", "talk": "smile"}
         sfx = {"get", "stomp", "hurt", "win", "lose"}
         if getattr(s, "network", None):
-            events = s.network.step(s.pos, fall, interact)
+            if choice is None:
+                events = s.network.step(s.pos, fall, interact)
+            else:
+                tid = r.active_talk["id"]
+                events = s.network.step(s.pos, fall, interact, (tid, r.visits[tid], choice))
         elif s.quest is None:
-            events = r.step(s.pos, dt, fall, interact=interact)
+            events = r.step(s.pos, dt, fall, interact=interact, choice=choice)
         else:
             # 表示・音は確定して届いた分だけに限定。画面のトレースは最新の刻みだけ残す。
             events = []
             s.quest.trace.clear()
             from . import play_portal
-            result = s.quest.step(s.pos, falling=fall, interact=interact,
+            result = s.quest.step(s.pos, falling=fall, interact=interact, choice=choice,
                                   prepare_stage=lambda info: play_portal.prepare(s, info),
                                   sink=lambda event: events.append("talk" if event.kind == "talk_advance" else event.kind))
             if result["transition_failed"]:
@@ -572,9 +603,16 @@ class Game:
                 s.save_note = "見た目とカメラを保存"
             except (OSError, ValueError) as e:
                 s.save_note = f"見た目とカメラを保存できません（{e}）"
-        if i.left: s.cam["yaw"] = (s.cam["yaw"] - i.dx * .3 + 180) % 360 - 180; s.cam["pitch"] = float(np.clip(s.cam["pitch"] + i.dy * .25, -25, 80))
+        if i.left: s.cam["yaw"] = (s.cam["yaw"] - i.dx * .3 + 180) % 360 - 180; s.cam["pitch"] = float(np.clip(s.cam["pitch"] + i.dy * .25, -89 if getattr(s,"interactions",None) and key("I") else -25, 80))
         if i.right: s.sun = dict(sun_yaw=(s.sky["sun_yaw"] + i.dx * .4 + 180) % 360 - 180, sun_pitch=float(np.clip(s.sky["sun_pitch"] - i.dy * .25, 2, 88))); s.sky |= s.sun
-        if i.wheel: s.cam["dist"] = float(np.clip(s.cam["dist"] * .88 ** i.wheel, .6, 14))
+        interaction = getattr(s, "interactions", None)
+        observe = interaction and key("I")
+        if interaction and not observe:
+            s.cam["pitch"] = max(-25, s.cam["pitch"])
+        if i.wheel and observe:
+            interaction.zoom = float(np.clip(interaction.zoom * .88 ** i.wheel, .25, 4))
+        elif i.wheel:
+            s.cam["dist"] = float(np.clip(s.cam["dist"] * .88 ** i.wheel, .6, 14))
         if i.down[219] or i.down[221]: s.cam["lens"] = float(np.clip(s.cam["lens"] * math.exp(dt * (.8 if i.down[221] else -.8)), 18, 135))
         if hit("M"): s.bank.quiet(not s.bank.mute)
         if hit("V"):
@@ -598,6 +636,9 @@ class Game:
             s.clips.air = s.clips.lift; s.flown = False
             if s.bank.wearing is None and (not s.audio or s.audio.cfg["actor"] and not (s.audio.cfg["cloth_motion"] or s.audio.cfg["contacts"])): s.bank.play("cloth", .8, t=s.time)
         want_interact = bool(hit("E"))
+        if s.rules and hit("B") != hit("N") and s.rules.options():
+            tid = s.rules.active_talk["id"]
+            s._choice = (tid, s.rules.visits[tid], int(bool(hit("N"))))
         clamped_dt = min(max(float(dt), 0.), .05)
         s._phys_acc += clamped_dt; s._last_dt = clamped_dt
         steps = 0; max_steps = 8
@@ -630,10 +671,20 @@ class Game:
                 a = math.radians(s.yaw)
                 target = origin + np.array([math.sin(a), -math.cos(a)]) * s.speed * sub
             if getattr(s,"damage",None): s.damage.seek(s.time+sub)
+            if getattr(s, "interactions", None):
+                s.interactions.step(s, sub, key("L"), key("I"))
             s.pos = s.walkable(target, end=s.time + sub)
             s.time += sub
             if s.cues: s.cues.tick(s)
-            if s.rules: s.play(sub, interact=want_interact and steps == 0)
+            if s.rules:
+                pending = getattr(s, "_choice", None)
+                choice = None
+                if pending and s.rules.options():
+                    tid = s.rules.active_talk["id"]
+                    if pending[:2] == (tid, s.rules.visits[tid]):
+                        choice = pending[2]
+                s._choice = None
+                s.play(sub, interact=want_interact and steps == 0, choice=choice)
             phase = s.clips.air
             D, P = s.clips.step(sub, s.speed)
             if s.rider:
@@ -681,6 +732,8 @@ class Game:
     def swing(s, D, P, dt):
         """髪とスカート等を、場所と向き・動的床高さ・腕回避も含めて1固定ステップ進める。D・P を書き換える"""
         s.sole_fit.apply(s,D,P,dt)
+        if getattr(s, "wing_pose", None) is not None:
+            s.wing_pose.apply(D, P, s.interactions.radius)
         guard = getattr(s,"ipc_guard",None)
         baked = getattr(s, "action_cloth", None)
         use = baked and s.clips.acts and s.clips.acts.on and not getattr(s, "network", None)
@@ -777,6 +830,10 @@ class Game:
 
     def walkable(s, p, r=.22, end=None):
         """置いてある物の円から押し出す"""
+        if getattr(s, "interactions", None):
+            r = max(r, s.interactions.radius)
+        if getattr(s,"hinges",None):
+            s.hinges.select(s.rules.variables)
         if hasattr(getattr(s,"damage",None),"push"):
             p = s.damage.push(p,r)
         if s.contacts:
@@ -865,6 +922,11 @@ class Game:
         if s.clips.acts: s.clips.acts.draw(R, s.D, s.P, root)
         if s.dress: s.dress.draw(root, w, tolerance)
         from .core.render import fov_of, look_at
+        interaction = getattr(s, "interactions", None)
+        if interaction and interaction.target:
+            at = np.asarray(interaction.target["at"])
+            e = at + interaction.zoom * interaction.target["distance"] * direction(s.cam["yaw"],s.cam["pitch"])
+            s.cam_eye = e
         view=look_at(e,at)
         s.cam_right=view[0,:3].copy()
         if getattr(s, "network", None):
@@ -897,6 +959,19 @@ class Game:
         inked, trail = s.sakuga.inked(s.time) if s.sakuga else ((), False)
         if inked or trail: s.sakuga.ink.range(s, view, perspective(fov_of(s.cam["lens"]), s.size[0] / s.size[1]), root, w, tolerance, head, foot + [0, 0, .8])
         def render(look,ss):
+            if not interaction:
+                return frame(look,ss)
+            names = interaction.draw(s)
+            restore = [n for n in names if n in R.mesh and not R._mesh_cache[n].get("hidden")]
+            try:
+                for n in restore:
+                    R.show(n,False)
+                return frame(look,ss)
+            finally:
+                for n in restore:
+                    R.show(n,True)
+
+        def frame(look,ss):
             return R.frame(view, perspective(fov_of(s.cam["lens"]), s.size[0] / s.size[1]), sky, look, s.size, ss=ss, head=head, focus=foot + [0, 0, .8], time=s.time, lamps=lights, dim=getattr(st, "dim", (1, 1, 1)), world_dim=st.world.tint, ground=st.ground, focal=(float(np.linalg.norm(e - head)), s.cam["lens"]), wind=st.spec["world"].get("wind"), read=read, **extra)
         try:
             o=render(look,ss)

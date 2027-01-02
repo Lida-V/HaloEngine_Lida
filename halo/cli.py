@@ -674,6 +674,20 @@ def cmd_hair(a):
     return see.ask(a.project, dict(base=a.base, hair={k: v for k, v in q.items() if v}))
 
 
+def cmd_cloth_action(a):
+    """ローカルゲームの定型動作スカートの揺れを事前計算（play.cloth/）"""
+    from .overlap import action
+    from .play import Game
+    action.bake(Game(a.project, (480, 480)), a.motions)
+    return {"project": str(a.project), "motions": list(a.motions), "folder": action.FOLDER}
+
+
+def cmd_cut(a):
+    """非破壊カット編集（切り出し・結合・速度・字幕・PiP・MP4書き出し）"""
+    from .film import cut_desk
+    return cut_desk.run_cli(a)
+
+
 def cmd_deco(a):
     """羽・冠・宝石・花などの飾り（halo/deco）"""
     from .deco import cmd
@@ -1217,6 +1231,39 @@ def main(argv=None):
     _prompts.register(add)
     from . import cloth_lining
     cloth_lining.register(add)
+    x = add(
+        "cloth-action",
+        cmd_cloth_action,
+        _t(
+            "ローカルゲームの定型動作スカートの揺れを事前計算（play.cloth/）",
+            "Pre-bake waist-local 60 Hz skirt sway for local-game action moves (play.cloth/)",
+            "预烘焙本地游戏标准动作的腰部局部 60 Hz 裙摆（play.cloth/）",
+        ),
+    )
+    x.add_argument(
+        "motions",
+        nargs="*",
+        help=_t(
+            "事前計算する素材名（省略時は全素材）",
+            "Motion clip names to bake (all if omitted)",
+            "要预烘焙的动作名（省略则全部）",
+        ),
+    )
+    x_cut = add(
+        "cut",
+        cmd_cut,
+        _t(
+            "非破壊カット編集（切り出し・結合・速度・字幕・PiP・MP4書き出し）",
+            "Non-destructive cut editor (extract, edit, join, speed, titles, inset, mp4, info)",
+            "非破坏片段剪辑（提取、剪辑、拼接、变速、字幕、画中画、MP4 导出、查看）",
+        ),
+        False,
+    )
+    try:
+        from .film import cut_desk as _cut_desk
+        _cut_desk.register_cli(x_cut)
+    except ImportError:
+        pass
     from .production import register as register_production
     register_production(add, commands)
     a = p.parse_args(argv)

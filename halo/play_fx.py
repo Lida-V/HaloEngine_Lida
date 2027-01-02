@@ -16,7 +16,7 @@ from .film.manga import INK as BLACK, WHITE, Layer, rgb
 
 GAME = ("get", "stomp", "hurt", "win", "lose", "talk", "notice", "portal")
 FACE = ("smile", "joy", "angry", "sad", "surprised", "shy")
-EVENTS = (*GAME, "jump", "land", *FACE)
+EVENTS = (*GAME, "choice_a", "choice_b", "jump", "land", *FACE)
 SPRITES = {k for k, v in sakuga.KINDS.items() if v[1] == "記号"} | {"ring", "crack", "cross", "bolt"}
 INK = {k for k, v in sakuga.KINDS.items() if v[1] == "描き分け" and k != "grade"} | {"afterimage", "speed", "focus", "burst"}      # 人物の範囲が要る種類
 KINDS = SPRITES | INK

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.1.0.0"><img src="https://img.shields.io/badge/release-v1.1.0.0-e2b86b?style=flat-square" alt="Release v1.1.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.0"><img src="https://img.shields.io/badge/release-v1.2.0.0-e2b86b?style=flat-square" alt="Release v1.2.0.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev"><img src="https://img.shields.io/badge/Official%20LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
@@ -43,7 +43,7 @@
 
 ## Why LidaHaloEngine?
 
-**LidaHaloEngine** (`v1.1.0.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
+**LidaHaloEngine** (`v1.2.0.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
 
 - **Zero External 3D App Dependencies** — Native C++ / Direct3D 11 on Windows, SDL_GPU on Linux &amp; macOS, and Python / NumPy / SciPy orchestration.
 - **Unified Coordinate Space** — Characters, multi-layer cloth, rigid-body destruction, GPU fluids, weather, optics, and 48 kHz acoustics all run together inside one consistent world.
@@ -56,7 +56,7 @@
 
 | Domain | Simulation Highlights |
 | :--- | :--- |
-| **120 Hz Cloth &amp; Soft-Body** | Fixed-step cloth inertia, drape, and hair sway with IPC contact correction across multi-layer skirts, sleeves, capes, and hair; local soft-body elasticity, hand/finger skin indentation, garment support, and smooth skin-to-cloth follow. |
+| **120 Hz Cloth &amp; Soft-Body** | Zero-setup 3-OS native multi-layer cloth intersection solver (`bin/halo_contact.dll` bundled alongside Linux/macOS `libhalo_contact.so`/`.dylib`); fixed-step inertia, drape, hair sway &amp; IPC contact correction; pre-baked waist-local 60 Hz skirt sway interpolated at 120 Hz (`halo cloth-action` → `play.cloth/`); per-shot `film_bake` cache for cloth, hair, soft-body/skin-garment follow, VFX &amp; 120 Hz fracture segments. |
 | **Biomechanics &amp; Whole-Body Musculoskeletal** | **24-segment / 122-muscle whole-body musculoskeletal solver** (`halo.wholebody`: catching, grasping, regrip, reaction transfer); center-of-mass trajectories from foot placement &amp; ground reaction forces; coupled pelvis/chest/scapula motion; natural finger swing; slope-adaptive sole fit; pair-dance hand-holding with crossing checks; swordplay, combat, and daily prop interaction. |
 | **Rigid-Body &amp; Fracture** | Seed-reproducible 120 Hz sequential-impulse rigid-body dynamics and joints (with optional double-precision solver); structural building collapse, debris scatter/collision/rest states, and crater/terrain deformation. |
 | **Shallow-Water &amp; Weather** | GPU slope-driven river flow, coastal shallow-water waves and breaker foam, moving-body water coupling, dynamic snow accumulation and wetness, deformable snow/ground footprints, rain impacts on roofs/hair/hems, wind fields, and grass displacement. |
@@ -74,7 +74,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # First step: list all 13 built-in domains & live inventory (zero deps!)
 python -m pip install -r requirements.txt
-python -m halo version          # Check installed version (1.1.0.0)
+python -m halo version          # Check installed version (1.2.0.0)
 python -m halo doctor --run     # Diagnose OS readiness & optional features
 ```
 
@@ -111,7 +111,7 @@ Save new projects outside the engine. `python -m halo new MyProject` uses the de
 | Studio / Tool | Launcher | Command | What It Does |
 | :--- | :--- | :--- | :--- |
 | <img src="assets/ui/cards/motion.png" width="22" align="absmiddle" /> **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | Motion editing, acting, physics &amp; joint-breakage inspection |
-| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | Shot sequencing, cameras, facial expressions &amp; movie export |
+| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | Shot sequencing, **Reframe** (camera paths, 4 lens projections, AI direction arrows), non-destructive **Cut Editor** (`halo cut`), expressions &amp; movie export (EN / JA / 中文) |
 | <img src="assets/ui/cards/layout.png" width="22" align="absmiddle" /> **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | Terrain sculpting, rivers, roads, bridges, scatter &amp; climate |
 | <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio projects/sound_studio --open` | 48 kHz spatial audio, modal SFX &amp; mixing (browser UI) |
 | <img src="assets/ui/cards/vfx.png" width="22" align="absmiddle" /> **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | Slash, fire, fluid, terrain break &amp; demolition VFX |
@@ -131,6 +131,8 @@ python -m halo movie ../LidaHaloProjects/my_character        # Render animated m
 python -m halo play projects/treasure                        # Real-time playable demo (WASD, drag, scroll)
 python -m halo export ../LidaHaloProjects/my_character       # Export rigged GLB (--motion, --scene, --mode standard|replay)
 python -m halo package ../LidaHaloProjects/my_character      # Package into a standalone executable app
+python -m halo cloth-action ../LidaHaloProjects/my_character # Pre-bake 60 Hz skirt sway (play.cloth/) for 120 Hz games
+python -m halo cut extract input.mp4 out_cut                 # Non-destructive cut editor (edit|join|speed|titles|inset|mp4|info)
 python -m halo params                                        # Print all project.json parameters & ranges
 ```
 
@@ -233,6 +235,7 @@ The repository ships ready for AI coding agents such as **Claude Code**, **Codex
 - **`python -m halo capabilities`** ([docs/CAPABILITIES.md](docs/CAPABILITIES.md)) — Zero-dependency first-contact command returning all **13 built-in domains**, **9 studios**, anti-patterns, and live asset inventory (`--json`, `--lang en|ja|zh`, `--check`).
 - **`AGENTS.md` / `CLAUDE.md` / `.cursorrules` / `.github/copilot-instructions.md`** — Playbooks directing agents to check `halo capabilities` first, covering standalone rules, core CLI commands, modeling philosophy, rights guardrails, and mandatory 4-view + clay visual checks.
 - **`.agents/skills/lida-halo-engine/SKILL.md`** — Auto-discoverable skill definition for agent tools that load `.agents/skills/`.
+- **Full Video Editing Pipeline (`v1.2.0.0`):** Film Studio now includes per-shot **Reframe** (`follow`/`fixed`/`path` camera paths, actor offset/turn, AI direction arrows, 4 special lens projections: `fisheye` equidistant, `circular`, `stereographic`, `cylindrical`, plus `halo notes --shot <N> --ask`) and the non-destructive **Cut Editor** 5th tab / **`halo cut`** CLI (`extract`, `edit`, `join`, `speed`, `titles`, `inset`, `mp4`, `info`) — fully localized in **EN / JA / 简体中文**.
 
 ---
 
@@ -257,7 +260,7 @@ The movie exporter automatically writes `<output>.credits.txt` when required. Se
 ## License, Commercial Use (FANBOX) &amp; Tripo Partner Perks
 
 - **Free Edition / Non-Commercial Use:** Download free from **GitHub** — **https://github.com/Lida-V/HaloEngine_Lida**
-- **Commercial Use:** Requires a **Personal** or **Corporate Commercial License** via official **FANBOX** — **https://lida-vt.fanbox.cc/plans**
+- **Commercial Use:** Requires a **Personal** or **Corporate Commercial License** via official **FANBOX** — **[https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)**
   - A **1-time FANBOX contribution** covers all **`v1.x.y.z`** updates (`v2.0.0.0+` requires renewal; no recurring subscription required for v1.x).
   - Commercial use is limited to **creating and using works** made with the engine (3D models, images, videos, audio, games, etc.).
   - Applications incorporating internal engine tools/modules must credit **`LidaHaloEngine`**; **selling tools, apps, or services that incorporate the engine or its internal tools/modules is prohibited** (even with a Commercial License).

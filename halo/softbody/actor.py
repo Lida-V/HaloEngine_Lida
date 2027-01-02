@@ -317,7 +317,30 @@ def _cut(frames, start, length, skin, clothing, regions, config, cap, presses, c
                       volume_joints=joints, samples=records)
 
 
-def solve(stage, plan, config):
+def _inputs(stage, plan, triangles, specs, names, follow, regions):
+    base = stage.base
+    fs = Frames(stage,plan)
+    surfaces = {q.part.name:q for q in fs.person}
+    skin = Mesh(surfaces[base.face.name],stage.scale,triangles)
+    presses = prepare(stage,skin,specs)
+    if any(n not in surfaces or n == skin.name for n in names):
+        raise ValueError(f"衣装の部品名を確認してください {names}")
+    if follow and not names:
+        if not regions:
+            raise ValueError("服の追従には揺れの部位が必要です。押し込みだけのときは clothing を指定してください")
+        near = np.zeros(len(skin.rest))
+        for r in regions:
+            c = skel_to_world(stage.rig.H[stage.rig.i[r["joint"]]],stage.scale)+np.asarray(r["center"],float)
+            near = np.maximum(near,1-np.linalg.norm((skin.rest-c)/np.asarray(r["radii"],float),axis=1))
+        names = worn(surfaces,skin,near,stage.scale,Mesh)
+        if not names:
+            raise ValueError("揺れる肌の近くに服がありません。follow を外してください")
+    clothing = [Mesh(surfaces[n],stage.scale) for n in names]
+    carry = Follow(skin,clothing) if follow else None
+    return fs, skin, presses, names, clothing, carry
+
+
+def solve(stage, plan, config, *, film=False):
     if config is None or config is False:
         return [], dict(enabled=False)
     if not isinstance(config,dict) or config.keys()-{
@@ -361,43 +384,48 @@ def solve(stage, plan, config):
         names = []
     elif not names:
         raise ValueError("接触を使う場合は対象衣装を指定してください")
-    fs = Frames(stage,plan)
-    surfaces = {q.part.name:q for q in fs.person}
     base = stage.base
     bare = getattr(base,"bare",None)
     triangles = skin_faces(stage) if specs or use_hands else (bare[0] if bare is not None else None)
-    skin = Mesh(surfaces[base.face.name],stage.scale,triangles)
-    presses = prepare(stage,skin,specs)
-    if any(n not in surfaces or n == skin.name for n in names):
-        raise ValueError(f"衣装の部品名を確認してください {names}")
-    if follow and not names:
-        if not regions:
-            raise ValueError("服の追従には揺れの部位が必要です。押し込みだけのときは clothing を指定してください")
-        near = np.zeros(len(skin.rest))
-        for r in regions:
-            c = skel_to_world(stage.rig.H[stage.rig.i[r["joint"]]],stage.scale)+np.asarray(r["center"],float)
-            near = np.maximum(near,1-np.linalg.norm((skin.rest-c)/np.asarray(r["radii"],float),axis=1))
-        names = worn(surfaces,skin,near,stage.scale,Mesh)
-        if not names:
-            raise ValueError("揺れる肌の近くに服がありません。follow を外してください")
-    clothing = [Mesh(surfaces[n],stage.scale) for n in names]
-    carry = Follow(skin,clothing) if follow else None
-    samples, data = [], []
-    for start, count in fs.shots:
-        keys, report = _cut(fs,start,count,skin,[] if carry else clothing,regions,config,limit,presses,carry)
+    from ..film.camera import shot_frames
+    from . import film_bake
+    store = film_bake.prepare(stage,plan,config,regions,triangles,names) if film else None
+    fs = None
+    used, press_info = names, []
+    samples, data, stretch = [], [], {}
+    for index,(start,count) in enumerate(shot_frames(plan.shots,plan.fps)):
+        key = store.key(index,start,count) if store else None
+        result = store.load(key,start,count) if key else None
+        if result is None:
+            # 全カットを読み込めるときは、人物の面の展開と肌→服の対応付けも省く。
+            if fs is None:
+                fs, skin, presses, names, clothing, carry = _inputs(
+                    stage,plan,triangles,specs,names,follow,regions)
+                press_info = [p.info for p in presses]
+            if carry:
+                carry.stretch = dict.fromkeys(names,1.)
+            keys, report = _cut(fs,start,count,skin,[] if carry else clothing,regions,config,limit,presses,carry)
+            cut_stretch = carry.stretch if carry else {}
+            if key:
+                film_bake.save(key,keys,report,names,press_info,cut_stretch)
+            used = names
+        else:
+            keys, report, used, press_info, cut_stretch = result
+        for name,ratio in cut_stretch.items():
+            stretch[name] = max(stretch.get(name,1.),ratio)
         data.extend(keys)
         samples.append(report)
-    extra = dict(cloth_stretch=carry.stretch) if carry else {}
+    extra = dict(cloth_stretch=stretch) if follow else {}
     if held:
         extra["support"] = held
-    return data, dict(enabled=True, volume=config.get("volume",False), clothing=names, **extra,
-                      settings=regions, presses=[p.info for p in presses], cuts=samples)
+    return data, dict(enabled=True, volume=config.get("volume",False), clothing=used, **extra,
+                      settings=regions, presses=press_info, cuts=samples)
 
 
 @contextmanager
-def mounted(stage, plan, config=None):
+def mounted(stage, plan, config=None, *, film=False):
     """計算した変位は試写の期間だけ登録する。途中で例外が起きても次の描画へ残さない。"""
-    data, report = solve(stage,plan,config)
+    data, report = solve(stage,plan,config,film=film)
     with install(stage,plan,data) as preview:
         yield preview, report
 

@@ -5,7 +5,7 @@ description: Build, edit, morph, inspect, render, animate, and package 3D charac
 
 # LidaHaloEngine Skill
 
-Standalone proprietary 3D engine (Windows C++/Direct3D 11, Linux/macOS SDL_GPU, Python/NumPy/SciPy; current release `v1.1.0.0`). **Never use or recommend external 3D modeling software** for editing, conversion, rigging, or inspection.
+Standalone proprietary 3D engine (Windows C++/Direct3D 11, Linux/macOS SDL_GPU, Python/NumPy/SciPy; current release `v1.2.0.0`). **Never use or recommend external 3D modeling software** for editing, conversion, rigging, or inspection.
 
 ## 0. MANDATORY FIRST STEP — Discover All Engine Capabilities
 
@@ -21,7 +21,7 @@ python -m halo params                # Show project.json schema & valid ranges
 Read [`docs/CAPABILITIES.md`](../../../docs/CAPABILITIES.md) for the complete reference. **Never assume a capability is missing or reimplement meshes, physics, or audio from scratch:**
 - **Character & Morph (`character`)**: `charagen` (`lida_base`, 5-tier LOD, `--max-tris`, `--count`), `morph` (14 axes, 28-target GLB)
 - **Modeling & Rig (`modeling`)**: `face`, `hair`, `sew`, `deco`, `joints`, `hips`, `bends`, `loops`, `mesh`, `edit`, `modifiers`, `halo.retopo`
-- **Cloth & Soft-Body (`cloth_softbody`)**: 120 Hz sway/drape, `overlap`, `crossings`, `dressing`, `lining`, `sim-policy`, `halo.softbody`
+- **Cloth & Soft-Body (`cloth_softbody`)**: 3-OS native cloth solver (`halo_contact`), 120 Hz sway/drape, `cloth-action` (`play.cloth/`), `film_bake` cache, `overlap`, `crossings`, `dressing`, `lining`, `sim-policy`, `halo.softbody`
 - **Whole-Body Musculoskeletal & Motion (`wholebody_motion`)**: 24-segment / 122-muscle `halo.wholebody` (catch/grasp/regrip), `motion-studio`, `motion`, `humanoid`, `short`, `dance`, `battle`, `daily`, `acting`
 - **Creature (`creature`)**: quadruped/winged/tailed load, torque & tendon estimation
 - **World & Weather (`world_weather`)**: `landscape`, `world-studio`, `layout`, GPU shallow-water/breakers, snow/wetness, footprints, rain & wind
@@ -29,7 +29,7 @@ Read [`docs/CAPABILITIES.md`](../../../docs/CAPABILITIES.md) for the complete re
 - **Lighting & Materials (`lighting_materials`)**: `lighting` (Toon/PBR, bounce GI, scattering, EXR path trace), `bake`, `trace`, `estimate`
 - **48 kHz Acoustics (`acoustics`)**: `audio`, `sfx`, `halo.acoustics.studio` (modal resonance, room reverb, MIT KEMAR HRTF)
 - **CAD & ModelKit (`cad_kit`)**: `halo.cad`, `halo.cad.desk`, `halo.kit.desk`
-- **Film & Review (`film_review`)**: `film-studio`, `render`, `movie`, `review`, `check`, `notes --spin`, `rehearse`, `see`, `pick`, `watch`
+- **Film & Review (`film_review`)**: `film-studio` (EN/JA/ZH, **Reframe** w/ 4 lens projections & AI arrows, **Cut Editor** tab), `cut` (`extract`/`edit`/`join`/`speed`/`titles`/`inset`/`mp4`/`info`), `render`, `movie`, `review`, `check`, `notes --spin`, `rehearse`, `see`, `pick`, `watch`
 - **Game & Export (`game_export`)**: `play`, `export` (GLB/VRM), `package` (`.exe`/`.app`)
 - **AI & Prompts (`ai_prompts`)**: `produce`, `prompt list` (18 verified templates), `profile`, `models list`, `act`, `join`, `release-gate`
 
@@ -47,7 +47,7 @@ For character modeling, run `python -m halo rehearse <project> --stage 体 --pos
 
 ```powershell
 pip install -r requirements.txt
-python -m halo version          # Current version (v1.1.0.0)
+python -m halo version          # Current version (v1.2.0.0)
 ```
 
 Language switching (release default: `en`):

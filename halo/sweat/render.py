@@ -76,7 +76,7 @@ class Layer:
         self.part = max(parts,key=lambda p:sum(np.count_nonzero(p.mat==i)
                         for i,m in enumerate(p.mats) if m.role=="skin" and m.visible))
         self.drops = sample(self.part,seed,s.marks,tears=bool(tears))
-        self.tears = None
+        self.tears = self.water = self.chest = self.bridge = None
         self.tears_only = False
         self.drops.law = physics
         self.coat = Part("sweat.coat",self.part.V.copy(),self.drops.tri,
@@ -115,6 +115,20 @@ class Layer:
         self.contact = Contact(self.s,self.detail,self.drops.law,self.materials)
 
     def draw(self,f,wet,temp,flux=None,fabric=None,emit=True):
+        if not self.chest or (not self.bridge and not emit):
+            return self._draw(f,wet,temp,flux,fabric,emit)
+        from ..film import frame_of
+        s,P = self.s,self.plan
+        s._ensure_scene()
+        s.R.pose(s.base,P.D,P.P,f,P.root[f],frame_of(P.w,f))
+        restore = []
+        try:
+            self.chest.update(s,f/P.fps,self.track.points[0].style,restore,emit)
+            return self._draw(f,wet,temp,flux,fabric,emit)
+        finally:
+            for part,original in reversed(restore): s.R.replace(part,original)
+
+    def _draw(self,f,wet,temp,flux=None,fabric=None,emit=True):
         s,P = self.s,self.plan
         for _,part in (self.bead,self.light):
             s.R.show(part.name,False)
@@ -122,6 +136,7 @@ class Layer:
         if self.free.part: s.R.show(self.free.part.name,False)
         if self.drip_view: self.drip_view.hide()
         if self.tears: self.tear_view.hide()
+        if self.water: self.water_view.hide()
         tracking = self.drip_view and self.drip_view.shot!="face"
         if emit and not tracking:
             dry = s._picture(P,f,None,None,True)
@@ -187,13 +202,25 @@ class Layer:
                         hidden[:] = False  # 再着水した涙は肌に残す
                         cloth = np.zeros(17)
                     hidden[[0,7,10]] = False
+                if self.water:
+                    hidden[:] = False
+                    if self.water.opt.water_only:
+                        directed[:] = 0.
+                        cloth = np.zeros(17)
+                if self.bridge and self.bridge.opt.water: hidden[2] = False
                 self.drops.mask(hidden)
                 if self.tears:
                     blink = np.array([sum(P.w[key+side][f] for key in ("eyeBlink","eyeBlinkSmile")
                                          if key+side in P.w) for side in ("Left","Right")])
+                    # 頭の右（画面右）・上・正面に投影した重力。縮尺を除く。
+                    head = M[s.rig.i["Head"]]
+                    self.tears.right,self.tears.up = unit(head[:,1]),unit(head[:,2])
+                    self.tears.ocular.film.gravity = -unit(head[2,[1,2,0]])
                     self.tears.supply(self.drops,time,self.tears.prev_blink+(blink-self.tears.prev_blink)*j/count,
                                       M[s.rig.i["Head"],:,0])
                     if last: self.tears.prev_blink = blink
+                if self.water: self.water.advance(self.drops,skin,objects,time,dt)
+                if self.bridge: self.bridge.step(self.drops,self.chest,dt)
                 tip = self.drops.pendant
                 if tip:
                     forward = M[s.rig.i["Head"],:,0]
@@ -211,6 +238,8 @@ class Layer:
                               gland_g_s=g.rate.sum() if g else 0.,solver_hz=P.fps*self.steps,
                               **vars(art),**extra,**self.drops.film.balance(self.drops.mass))
             self.centers,self.normals,self.radii = p,n,r
+            if self.water: self.stats.update(self.water.report())
+            if self.bridge: self.stats.update(self.bridge.report(self.drops,self.chest))
             if self.tears:
                 self.tears.record(self.drops,p,time)
                 self.stats.update(self.tears.report())
@@ -245,10 +274,15 @@ class Layer:
             from .meniscus import frame,caps
             up,right = frame(self.drops,n,up)
         k = art.style
-        radius = (r*art.gain*(1+.55*k)*(directed[self.drops.region]>0))[:,None,None]
+        active = (directed[self.drops.region]>0) | bool(self.water)
+        radius = (r*art.gain*(1+.55*k)*active)[:,None,None]
+        if self.bridge:
+            front = self.drops.region==2
+            radius[front,0,0] = r[front]*art.gain*(1+.55*k)
         if self.tears:
             ids = self.tears.ids
             radius[ids,0,0] = r[ids]*self.tears.opt.gain*art.gain*(1+.55*k)
+        if self.water and self.water.level is not None: radius[p[:,2]<=self.water.level] = 0.
         tip = self.drops.pendant
         if tip:
             tip_radius = radius[:,0,0].copy()
@@ -262,7 +296,8 @@ class Layer:
         sky = s.climate.sky(f/P.fps,s.sky,s.look) if s.climate else s.sky
         if self.drip_view:
             self.drip_view.paint(p,tip_radius if tip else None,vp,c.eye[i],sky,dry,art)
-        visible = directed[self.drops.film.regions]>0
+        visible = (directed[self.drops.film.regions]>0) | bool(self.water)
+        if self.bridge: visible |= self.drops.film.regions==2
         if self.tears:
             self.tear_view.draw(self.drops,v,c.eye[i],art)
             visible |= self.tears_only | np.isin(self.drops.film.regions,(0,7,10))
@@ -292,6 +327,7 @@ class Layer:
                     s.R.mesh[part.name][1]["c"][:,:3] = part.col
             s.R.add(part,skip_weld=True)
             s.R.show(part.name,True)
+        if self.water: self.water_view.draw(c.eye[i],art.style)
         image = s.draw(P,f)
         if self.symbol:
             from ..film.manga import Paper, symbol
@@ -329,7 +365,8 @@ def render(args,body,out):
     folder,spec = load(args.project)
     if not spec["character"]: raise ValueError("人物のある作品を指定してください")
     spec["look"]["preset"] = args.look or ("real" if args.style<.35 else "toon")
-    s = Stage(spec,folder,world=args.scene)
+    # 簡略化で左右の間をまたぐ三角ができると、接触幅を過大評価する。
+    s = Stage(spec,folder,world=args.scene,detail="元" if args.chest.press else None)
     credit = None
     if s.actor.resolve()==(ROOT/"projects/lida").resolve():
         credit = "Lida / LidaHaloEngine"
@@ -368,7 +405,27 @@ def render(args,body,out):
     if args.bow:
         from .drip import bend
         bend(s,plan,args.bow)
-    if tears and not args.scene:
+    if tears and args.tear_wipe!="off":
+        from .wipe_motion import stroke
+        stroke(s,plan,args.tear_wipe,tears.wipe_time)
+    if args.sources.enabled:
+        from .sources import Sources
+        from .water_view import WaterView
+        layer.water = Sources(args.sources,s.point(plan,0,"head_center"),args.seed,args.floor_z)
+        layer.water_view = WaterView(layer.water,s.R,args.seed)
+    if (layer.water or (args.chest.press and not tears)) and not args.scene:
+        from ..core.render import orbit
+        shower = bool(args.sources.shower)
+        for cam in plan.cams:
+            for i in range(cam.n):
+                f = cam.start+i
+                focus = s.point(plan,f,"head_center")+[0.,0.,-.055 if shower else -.20]
+                height = (.84 if shower else .68)*s.scale/args.framing
+                dist = .5*height/np.tan(np.radians(.5*cam.fov(i)))
+                yaw = args.yaw*(1.-2*f/max(1,plan.F-1)) if args.video else args.yaw
+                cam.eye[i],cam.view[i] = orbit(focus,yaw,9.,dist)
+                cam.point[i] = focus
+    elif tears and not args.scene:
         # 涙の下見では瞳から顎を中心に。作品側のカメラは変更しない。
         from ..core.render import orbit
         for cam in plan.cams:
@@ -394,6 +451,21 @@ def render(args,body,out):
     if layer.drops.pendant or layer.drops.ground:
         from .drip_view import View
         layer.drip_view = View(layer,args)
+    if args.chest.press or args.chest.shadow:
+        from ..softbody.cleft import Patch
+        from .cleft import Bridge
+        opt = args.chest
+        if "UpperChest" in s.rig.i:
+            patch = Patch(s,layer.part,layer.drops.tri,opt.press,opt.release,opt.shadow)
+            if patch.valid:
+                layer.chest = patch
+                if opt.press:
+                    layer.bridge = Bridge(opt)
+                    if not args.video:
+                        # 静止画は寄せ切った形。動画は外力を加える前の自然な形から始める。
+                        patch.servo.x = opt.press
+        if opt.press and not layer.chest:
+            raise ValueError("胸の左右面が見つかりません。接触部分の肌を含むモデルを指定してください")
     layer.track_outlets = bool(args.pore or args.save_glands)
     watch = list(dict.fromkeys(args.pore))
     if args.save_glands and not watch:
@@ -405,6 +477,9 @@ def render(args,body,out):
     values = np.vstack([np.zeros(17)]+[row["wet"] for row in body.history])
     woven = np.vstack([np.zeros(17)]+[row["fabric_g"] for row in body.history])
     temperatures = np.vstack([body.history[0]["skin_C"]]+[row["skin_C"] for row in body.history])
+    cornea = None
+    if tears and (args.save_state or args.wet_cache):
+        cornea = layer.tears.ocular.save(out,frames_out,fps)
     snapshots = []
     def frames(file,probe):
         writer = None
@@ -421,6 +496,8 @@ def render(args,body,out):
             if phase: continue
             layer.stats["frame"] = f
             if recorder: recorder.sweat(layer)
+            if cornea is not None:
+                for key,grid in cornea.items(): grid[f] = getattr(layer.tears.ocular.film,key)
             record = dict(time_s=f/fps,thermal_s=min(t,body.time),**layer.stats)
             if writer is None:
                 writer = csv.DictWriter(file,fieldnames=list(record))
@@ -456,6 +533,10 @@ def render(args,body,out):
             write(out/"sweat.mp4",frames(file,probe),fps,new=True)
         else:
             next(frames(file,probe))
+    if cornea is not None:
+        for grid in cornea.values(): grid.flush()
+        from .ocular_chart import chart
+        chart(out,credit)
     layer.contact.save(out,layer.drops,layer.free,args.save_state)
     if layer.drops.ground: layer.drops.ground.save(out)
     if snapshots:

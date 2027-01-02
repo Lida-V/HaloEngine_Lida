@@ -1,0 +1,10 @@
+{
+  "goal": {"survive": 90},
+  "talks": [
+    {"id":"whale","at":[0,0],"speaker":"港の少女","text":"あの子を起こすの？",
+     "choices":[{"text":"起こす","set":{"wake":true}},{"text":"そっとしておく","set":{"wake":false}}]},
+    {"id":"wake","at":[0,0],"text":"港じゅうに汽笛が響いた。","when":{"wake":true}},
+    {"id":"quiet","at":[0,0],"text":"波の音まで消えた。","when":{"wake":false}},
+    {"id":"again","at":[2,0],"auto":false,"text":"……もう起きてるの？","visits":{"quiet":1}}
+  ]
+}

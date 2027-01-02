@@ -192,7 +192,7 @@ def open_editor(desk, review=None):
     if not 0 <= here < count:
         here = 0
     win = tk.Toplevel(desk.root)
-    win.title(f'{index+1:02d}  /  {shot.get("name", "")}   ·   ' + _t("構図メモ", "Reframe"))
+    win.title(f'{index+1:02d}  /  {shot.get("name", "")}   ·   ' + _t("構図メモ", "Reframe", "构图备注"))
     if review is None:
         win.transient(desk.root)
     win.grab_set()
@@ -247,7 +247,7 @@ def open_editor(desk, review=None):
             pending = None
             try:
                 layer = read()
-                status.set(_t("実描画中…", "Rendering…"))
+                status.set(_t("実描画中…", "Rendering…", "渲染中…"))
                 tasks.put((serial, layer, frame.get()))
             except ValueError as exc:
                 status.set(str(exc))
@@ -314,7 +314,7 @@ def open_editor(desk, review=None):
             data = packet()
             win.clipboard_clear()
             win.clipboard_append(json.dumps(data, ensure_ascii=False, indent=2))
-            status.set(_t("AI用の指示をコピーしました", "Copied shot instructions"))
+            status.set(_t("AI用の指示をコピーしました", "Copied shot instructions", "已复制 AI 镜头指令"))
         except ValueError as exc:
             status.set(str(exc))
 
@@ -344,26 +344,27 @@ def open_editor(desk, review=None):
              bg="#10141c", fg="#eeeef2", troughcolor="#303644", highlightthickness=0,
              activebackground="#f7b950", relief="flat").pack(fill="x")
     row = bar(left)
-    button(row, _t("基準コマに", "Set pivot"), freeze)
+    button(row, _t("基準コマに", "Set pivot", "设为基准帧"), freeze)
     ttk.Label(row, textvariable=at).pack(side="left", padx=6)
-    ttk.Checkbutton(row, text=_t("補正 ON", "Enabled"), variable=enabled, command=request).pack(side="left")
-    ttk.Checkbutton(row, text=_t("三分割", "Thirds"), variable=grid, command=guides).pack(side="left")
+    ttk.Checkbutton(row, text=_t("補正 ON", "Enabled", "启用修正"), variable=enabled, command=request).pack(side="left")
+    ttk.Checkbutton(row, text=_t("三分割", "Thirds", "三分线"), variable=grid, command=guides).pack(side="left")
     row = bar(left)
-    ttk.Label(row, text=_t("Ctrl＋ドラッグで指示矢印", "Ctrl-drag for a note arrow")).pack(side="left")
-    button(row, _t("矢印を消す", "Clear arrow"), clear_arrow)
+    ttk.Label(row, text=_t("Ctrl＋ドラッグで指示矢印", "Ctrl-drag for a note arrow", "Ctrl+拖动绘制指示箭头")).pack(side="left")
+    button(row, _t("矢印を消す", "Clear arrow", "清除箭头"), clear_arrow)
     def find_arrow():
         if arrow:
             frame.set(round(arrow["at"] * (count-1)))
             request()
-    button(row, _t("矢印のコマ", "Go to arrow"), find_arrow)
+    button(row, _t("矢印のコマ", "Go to arrow", "跳至箭头帧"), find_arrow)
     ttk.Label(left, text=_t("ドラッグで移動  /  Shift＋ドラッグで回転  /  ホイールで距離",
-                            "Drag to pan   /   Shift-drag to orbit   /   Scroll to dolly"), wraplength=max(width, 330)).pack()
+                            "Drag to pan   /   Shift-drag to orbit   /   Scroll to dolly",
+                            "拖动平移  /  Shift+拖动旋转  /  滚轮缩放距离"), wraplength=max(width, 330)).pack()
     ttk.Label(left, textvariable=status, wraplength=max(width, 330)).pack(pady=5)
     row = bar(panel)
-    for key, label in zip(MODES, (_t("元の動き", "Original"), _t("固定", "Fixed"), _t("パス", "Path"))):
+    for key, label in zip(MODES, (_t("元の動き", "Original", "原始运动"), _t("固定", "Fixed", "固定"), _t("パス", "Path", "路径"))):
         ttk.Radiobutton(row, text=label, variable=mode, value=key, command=lambda: select("start")).pack(side="left")
     row = bar(panel)
-    for key, label in (("start", _t("始点", "Start")), ("end", _t("終点", "End"))):
+    for key, label in (("start", _t("始点", "Start", "起点")), ("end", _t("終点", "End", "终点"))):
         ttk.Radiobutton(row, text=label, variable=endpoint, value=key,
                         command=lambda k=key: (mode.set("path") if k=="end" else None, select(k))).pack(side="left")
     def duplicate():
@@ -371,14 +372,15 @@ def open_editor(desk, review=None):
             rows["end"][k].set(v.get())
         mode.set("path")
         select("end")
-    button(row, _t("始→終 コピー", "Start → end"), duplicate)
+    button(row, _t("始→終 コピー", "Start → end", "起点→终点"), duplicate)
     fields = {}
     labels = ("Orbit °", "Pitch °", "Dolly ×", "X", "Y", "Roll °", "Lens mm · 0 auto", "X m", "Y m", "Turn °")
     ja = ("回り込み °", "俯仰 °", "距離 ×", "画面 横", "画面 縦", "傾き °", "レンズ mm", "左右 X m", "奥行 Y m", "向き °")
-    for k, label, jp in zip([*DEFAULT, *ACTOR], labels, ja):
-        label = _t(jp, label)
+    zh = ("环绕 °", "俯仰 °", "距离 ×", "画面 X", "画面 Y", "横滚 °", "镜头 mm", "左右 X m", "纵深 Y m", "朝向 °")
+    for k, label, jp, zht in zip([*DEFAULT, *ACTOR], labels, ja, zh):
+        label = _t(jp, label, zht)
         if k == "dx":
-            ttk.Label(panel, text=_t("主役の配置差分  /  このカットのみ", "Lead actor  /  this shot")).pack(pady=4)
+            ttk.Label(panel, text=_t("主役の配置差分  /  このカットのみ", "Lead actor  /  this shot", "主角位置偏移  /  仅当前镜头")).pack(pady=4)
         row = bar(panel)
         ttk.Label(row, text=label, width=18).pack(side="left")
         control = ttk.Entry(row, width=10, textvariable=rows["actor" if k in ACTOR else "start"][k])
@@ -391,28 +393,28 @@ def open_editor(desk, review=None):
                    command=lambda v=mm: rows[endpoint.get()]["lens"].set(v)).pack(side="left")
     from .optics import TYPES
     row = bar(panel)
-    ttk.Label(row, text=_t("投影方式", "Projection")).pack(side="left")
+    ttk.Label(row, text=_t("投影方式", "Projection", "投影方式")).pack(side="left")
     projection = ttk.Combobox(row, state="readonly", width=20, values=[
-        _t("通常", "Normal"), _t("魚眼・等距離", "Fisheye"), _t("円周魚眼", "Circular fisheye"),
-        _t("魚眼・立体射影", "Stereographic"), _t("円筒", "Cylindrical")])
+        _t("通常", "Normal", "正常"), _t("魚眼・等距離", "Fisheye", "鱼眼・等距"), _t("円周魚眼", "Circular fisheye", "圆形鱼眼"),
+        _t("魚眼・立体射影", "Stereographic", "鱼眼・球极投影"), _t("円筒", "Cylindrical", "柱面投影")])
     projection.current(TYPES.index(old.get("projection", "normal")))
     projection.pack(side="right")
     projection.bind("<<ComboboxSelected>>", request)
-    ttk.Label(panel, text=_t("演出メモ", "Direction notes")).pack(anchor="w")
+    ttk.Label(panel, text=_t("演出メモ", "Direction notes", "演出备注")).pack(anchor="w")
     note.pack(fill="x")
     row = bar(panel)
-    button(row, _t("AI用コピー", "Copy AI"), copy)
+    button(row, _t("AI用コピー", "Copy AI", "复制 AI 指令"), copy)
     if review is None:
-        button(row, _t("補正を外す", "Remove"), lambda: commit(True))
+        button(row, _t("補正を外す", "Remove", "移除修正"), lambda: commit(True))
         row = bar(panel)
-        button(row, _t("キャンセル", "Cancel"), close)
-        button(row, _t("適用", "Apply"), commit)
+        button(row, _t("キャンセル", "Cancel", "取消"), close)
+        button(row, _t("適用", "Apply", "应用"), commit)
     else:
-        button(row, _t("返事せず閉じる", "Dismiss"), close)
+        button(row, _t("返事せず閉じる", "Dismiss", "直接关闭"), close)
         def respond(choice):
             try:
                 if displayed != serial:
-                    status.set(_t("最新の試写が表示されてから返事を選んでください", "Wait for the current preview"))
+                    status.set(_t("最新の試写が表示されてから返事を選んでください", "Wait for the current preview", "请等待当前预览渲染完成"))
                     return
                 model.check_saved()
                 review["answer"] = dict(choice=choice, frame=frame.get(), **packet())
@@ -425,7 +427,8 @@ def open_editor(desk, review=None):
             ttk.Button(row, text=choice, command=lambda v=choice: respond(v)).grid(
                 row=i//2, column=i%2, padx=4, pady=2)
         ttk.Label(left, text=_t("返事と調整値だけを返します。作品は保存しません。",
-                               "Reply with settings. Project stays unchanged.")).pack()
+                               "Reply with settings. Project stays unchanged.",
+                               "仅返回选择与参数调整值，不修改项目文件。")).pack()
     drag = {}
     def down(e):
         drag.clear()

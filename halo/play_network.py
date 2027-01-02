@@ -390,6 +390,8 @@ class Session:
                 if tick-avatar.last_motion > 8:
                     avatar.history.push(tick, positions[peer], None)
             self.tick = tick
+            # Radius and sound phase are local to this player, even on a shared map.
+            rules.scene_state = g.rules.scene_state
             g.rules = g.cast.r = rules
             for event in events:
                 if event.kind == "stomp" and event.payload.get("peer_id") != self.client.peer:
@@ -397,8 +399,11 @@ class Session:
                 self.effects.append("talk" if event.kind == "talk_advance" else event.kind)
         return self.sent-self.tick <= 16
 
-    def step(self, pos, falling, interact):
-        self.inputs.append(dict(pos=pos.tolist(), falling=bool(falling), interact=bool(interact)))
+    def step(self, pos, falling, interact, choice=None):
+        row = dict(pos=pos.tolist(), falling=bool(falling), interact=bool(interact))
+        if choice is not None:
+            row["choice"] = choice
+        self.inputs.append(row)
         events, self.effects = self.effects, []
         return events
 

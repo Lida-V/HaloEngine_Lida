@@ -7,6 +7,17 @@ Check the active version anytime with `python -m halo version`.
 
 ---
 
+## 1.2.0.0 (2027-01-02)
+
+- **Cloth Simulation Upgrade:** Bundled Windows `bin/halo_contact.dll` alongside Linux/macOS `libhalo_contact.so`/`.dylib` for zero-setup 3-OS native multi-layer cloth intersection solving; added **`halo cloth-action`** (pre-baked waist-local 60 Hz skirt sway cached in `play.cloth/` and spherically interpolated at 120 Hz for local-game action moves); added per-shot **`film_bake`** physics cache for hair, cloth, soft-body/skin-garment follow, VFX particles/gas, and 120 Hz fracture segments (instant re-renders on unchanged shots; Rust-accelerated rubble transform).
+- **Film Studio Video Editing Upgrade:** Added per-shot **Reframe / Shot Composition Memo** (`follow`/`fixed`/`path` camera paths, actor offset/turn, AI direction arrow & memo, 4 special lens projections: `fisheye` equidistant, `circular`, `stereographic`, `cylindrical`, plus `halo notes --shot <N> --ask`); added non-destructive **Cut Editor** (`Film Studio` 5th tab + **`halo cut`** CLI: `extract`, `edit`, `join`, `speed`, `titles`, `inset`, `mp4`, `info`); completed full **EN / JA / 简体中文** localization across `Film Studio`, `Reframe`, and `Cut Editor`.
+
+- **クロスシミュレーション強化：** Windows 用 `bin/halo_contact.dll` を Linux/macOS 版（`libhalo_contact.so`/`.dylib`）と併せて標準同梱し、セットアップ不要の 3 OS ネイティブ多層クロス交差ソルバーに対応しました。ゲーム用 **`halo cloth-action`**（腰ローカル 60 Hz スカート揺れを `play.cloth/` に事前ベイクし、120 Hz 球面補間）と、カット単位の **`film_bake`** 物理キャッシュ（髪・布・軟体・肌衣装追従・VFX 粒子/ガス・120 Hz 破砕区間、Rust 高速化）を追加しました。
+- **Film Studio 映像編集機能強化：** カット別 **Reframe / 構図メモ**（`follow`/`fixed`/`path` カメラ経路、人物オフセット/回転、AI 演出矢印・メモ、4 種特殊レンズ投影 `fisheye` 等距離 / `circular` / `stereographic` / `cylindrical`、`halo notes --shot <N> --ask`）と、非破壊 **カット編集**（Film Studio 第 5 タブ ＋ **`halo cut`** CLI：`extract`/`edit`/`join`/`speed`/`titles`/`inset`/`mp4`/`info`）を追加し、`Film Studio`・`Reframe`・`Cut Editor` を **EN / JA / 简体中文** にフル対応しました。
+
+- **布料仿真升级：** 随包内置 Windows `bin/halo_contact.dll`（与 Linux/macOS `libhalo_contact.so`/`.dylib` 并列），实现零配置 3 系统原生多层布料穿插求解；新增 **`halo cloth-action`**（腰部局部 60 Hz 裙摆预烘焙至 `play.cloth/` 并在本地游戏中 120 Hz 球面插值）；新增分镜级 **`film_bake`** 物理缓存（头发、布料、软体/肌衣跟随、VFX 粒子/气体及 120 Hz 破碎段，Rust 加速碎片变换）。
+- **Film Studio 视频剪辑升级：** 新增逐镜 **Reframe / 构图备注**（`follow`/`fixed`/`path` 运镜路径、角色偏移/朝向、AI 指示箭头与备注、4 种特殊镜头投影：`fisheye` 等距 / `circular` / `stereographic` / `cylindrical`、`halo notes --shot <N> --ask`）以及非破坏**片段剪辑**（Film Studio 第 5 标签页 + **`halo cut`** CLI：`extract`/`edit`/`join`/`speed`/`titles`/`inset`/`mp4`/`info`），全面完成 `Film Studio`、`Reframe` 与 `Cut Editor` 的 **EN / JA / 简体中文** 本地化。
+
 ## 1.1.0.0 (2027-01-02)
 
 - **Full Simplified Chinese (`zh`) Localization:** Added trilingual support (`EN` / `JA` / `简体中文`) across CLI, `halo.i18n`, `halo.license`, `halo capabilities`, Studios (`EN / JA / 中文` toggle), hair/outfit/world aliases, natural-language parsers, `LICENSE`, `README.zh-CN.md`, `CHANGELOG.md`, and `docs/CAPABILITIES.md`.

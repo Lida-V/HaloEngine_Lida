@@ -17,7 +17,11 @@ import numpy as np
 
 from .. import drawn, graphics, spec as S
 from ..core.geom import ROOT
-from ..i18n import t as _t
+from ..i18n import t as _t_i18n
+
+
+def _t(ja, en, zh=None):
+    return _t_i18n(ja, en=en, zh=zh)
 from . import analog as _analog
 from . import camera as _camera
 from . import effects as _effects
@@ -748,7 +752,7 @@ class FilmStudioDesk:
         self.refresh()
 
     def _summary_text(self):
-        name = self.model.path.name if self.model.path else "新規タイムライン"
+        name = self.model.path.name if self.model.path else _t("新規タイムライン", "New Timeline", "新建时间线")
         mark = " *" if self.model.dirty else ""
         return f"{name}{mark}  │  {len(self.model.shots)} cuts  {self.model.total_seconds():.2f}s  {self.model.fps}fps"
 
@@ -781,11 +785,11 @@ class FilmStudioDesk:
         # トランスポート
         bar = tk.Frame(pane, bg=T.SURFACE, pady=6)
         bar.pack(fill="x")
-        for txt, cmd in (("|<", lambda: self.set_playhead(0)), ("◀", lambda: self.step_frame(-1))):
+        for txt, cmd in (("|<", lambda: self.set_playhead(0)), ("<", lambda: self.step_frame(-1))):
             self.HaloButton(bar, text=txt, command=cmd, parent_bg=T.SURFACE, padx=7, pady=2).pack(side="left", padx=2)
-        self.play_btn = self.HaloButton(bar, text=_t("▶ 再生", "▶ Play"), command=self.toggle_play, variant="crystal", parent_bg=T.SURFACE, padx=10, pady=2)
+        self.play_btn = self.HaloButton(bar, text=_t("▶ 再生", "▶ Play", "> 播放"), command=self.toggle_play, variant="crystal", parent_bg=T.SURFACE, padx=10, pady=2)
         self.play_btn.pack(side="left", padx=3)
-        for txt, cmd in (("▶", lambda: self.step_frame(1)), (">|", lambda: self.set_playhead(max(0, self.model.total_frames() - 1)))):
+        for txt, cmd in ((">", lambda: self.step_frame(1)), (">|", lambda: self.set_playhead(max(0, self.model.total_frames() - 1)))):
             self.HaloButton(bar, text=txt, command=cmd, parent_bg=T.SURFACE, padx=7, pady=2).pack(side="left", padx=2)
         tk.Label(bar, textvariable=self.tc_var, bg=T.VOID, fg=T.RIM, font=T.mono_font(9), padx=8, pady=3).pack(side="right")
 
@@ -796,10 +800,10 @@ class FilmStudioDesk:
         cb.pack(side="left", padx=(0, 8))
         cb.bind("<<ComboboxSelected>>", lambda e: self.refresh_preview())
         from .reframe import open_editor
-        self.HaloButton(sub, text=_t("構図メモ", "Reframe"), command=lambda: open_editor(self), parent_bg=T.SURFACE, padx=9, pady=2).pack(side="right")
-        self.HaloButton(sub, text=_t("実描画プレビュー", "Render Frame"), command=self.render_live_frame, parent_bg=T.SURFACE, padx=9, pady=2).pack(side="right")
+        self.HaloButton(sub, text=_t("構図メモ", "Reframe", "构图备注"), command=lambda: open_editor(self), parent_bg=T.SURFACE, padx=9, pady=2).pack(side="right")
+        self.HaloButton(sub, text=_t("実描画プレビュー", "Render Frame", "渲染当前帧"), command=self.render_live_frame, parent_bg=T.SURFACE, padx=9, pady=2).pack(side="right")
 
-    # ---- 右：カットインスペクタ（4 タブ） ----
+    # ---- 右：カットインスペクタ（5 タブ） ----
     def _build_inspector(self, parent):
         tk, ttk, T = self.tk, self.ttk, self.T
         nb = ttk.Notebook(parent)
@@ -810,10 +814,14 @@ class FilmStudioDesk:
         t_anime = tk.Frame(nb, bg=T.SURFACE, padx=12, pady=10)
         t_fx = tk.Frame(nb, bg=T.SURFACE, padx=12, pady=10)
         t_out = tk.Frame(nb, bg=T.SURFACE, padx=12, pady=10)
-        nb.add(t_basic, text=_t(" 基本・タイミング ", " Basic & Timing "))
-        nb.add(t_anime, text=_t(" のび縮み・スミア ", " Stretch & Smear "))
-        nb.add(t_fx, text=_t(" 作画演出 (FX) ", " Sakuga FX "))
-        nb.add(t_out, text=_t(" 書き出し・編集表 ", " Export & Plan "))
+        from .cut_desk import build_cut_editor_tab
+        t_cut = build_cut_editor_tab(self, nb)
+        nb.add(t_basic, text=_t(" 基本・タイミング ", " Basic & Timing ", " 基础与时机 "))
+        nb.add(t_anime, text=_t(" のび縮み・スミア ", " Stretch & Smear ", " 拉伸与残影 "))
+        nb.add(t_fx, text=_t(" 作画演出 (FX) ", " Sakuga FX ", " 作画特效 "))
+        nb.add(t_out, text=_t(" 書き出し・編集表 ", " Export & Plan ", " 导出与剪辑表 "))
+        nb.add(t_cut, text=_t(" カット編集・合成 ", " Cut Editor ", " 片段剪辑 "))
+        self.cut_tab = t_cut
 
         def row(frame, label, r):
             tk.Label(frame, text=label, bg=T.SURFACE, fg=T.INK_DIM, font=T.ui_font(9), width=13, anchor="w").grid(row=r, column=0, sticky="w", pady=3)
@@ -847,10 +855,12 @@ class FilmStudioDesk:
         # Tab 2: のび縮み・スミア (AnimeFX)
         preset_bar = tk.Frame(t_anime, bg=T.SURFACE)
         preset_bar.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
-        tk.Label(preset_bar, text="プリセット", bg=T.SURFACE, fg=T.INK_DIM, font=T.ui_font(9)).pack(side="left", padx=(0, 6))
+        tk.Label(preset_bar, text=_t("プリセット", "Presets", "预设"), bg=T.SURFACE, fg=T.INK_DIM, font=T.ui_font(9)).pack(side="left", padx=(0, 6))
+        _preset_en = {"landing_squash": "Landing Squash", "dash_stretch": "Dash Stretch", "punch_smear": "Punch Smear", "clear": "Reset"}
+        _preset_zh = {"landing_squash": "着地挤压", "dash_stretch": "冲刺拉伸", "punch_smear": "出拳残影", "clear": "重置"}
         for pname, pdata in ANIMEFX_PRESETS.items():
             self.HaloButton(
-                preset_bar, text=pdata["label"],
+                preset_bar, text=_t(pdata["label"], _preset_en.get(pname, pdata["label"]), _preset_zh.get(pname, pdata["label"])),
                 command=lambda k=pname: self.apply_preset(k),
                 variant="crystal" if pname != "clear" else "normal",
                 parent_bg=T.SURFACE, padx=8, pady=2,
@@ -868,33 +878,33 @@ class FilmStudioDesk:
         self.v_sm_gain = tk.StringVar(value="0.18")
         self.v_sm_max = tk.StringVar(value="0.85")
 
-        row(t_anime, "stretch モード", 1)
+        row(t_anime, _t("stretch モード", "Stretch Mode", "拉伸模式"), 1)
         ttk.Combobox(t_anime, textvariable=self.v_st_mode, values=STRETCH_MODES, state="readonly", width=10).grid(row=1, column=1, sticky="w", pady=2)
-        row(t_anime, "伸び量 / 潰れ量", 2)
+        row(t_anime, _t("伸び量 / 潰れ量", "Stretch / Squash", "拉伸 / 挤压量"), 2)
         f_as = tk.Frame(t_anime, bg=T.SURFACE)
         f_as.grid(row=2, column=1, sticky="w", pady=2)
         ttk.Entry(f_as, textvariable=self.v_st_amt, width=7).pack(side="left")
         tk.Label(f_as, text=" / ", bg=T.SURFACE, fg=T.INK_DIM).pack(side="left")
         ttk.Entry(f_as, textvariable=self.v_st_sq, width=7).pack(side="left")
-        row(t_anime, "基準 / 部位", 3)
+        row(t_anime, _t("基準 / 部位", "Pivot / Part", "基准 / 部位"), 3)
         f_pp = tk.Frame(t_anime, bg=T.SURFACE)
         f_pp.grid(row=3, column=1, sticky="w", pady=2)
         ttk.Combobox(f_pp, textvariable=self.v_st_pivot, values=PIVOT_CHOICES, state="readonly", width=8).pack(side="left", padx=(0, 6))
         ttk.Combobox(f_pp, textvariable=self.v_st_part, values=PART_CHOICES, state="readonly", width=9).pack(side="left")
-        ttk.Checkbutton(t_anime, text="頭部の形を保つ (keep_head)", variable=self.v_st_head).grid(row=4, column=1, sticky="w", pady=2)
+        ttk.Checkbutton(t_anime, text=_t("頭部の形を保つ (keep_head)", "Preserve Head Shape (keep_head)", "保持头部形状 (keep_head)"), variable=self.v_st_head).grid(row=4, column=1, sticky="w", pady=2)
         row(t_anime, "keys JSON", 5)
         self.keys_text = T.styled_text(t_anime, height=3, width=36)
         self.keys_text.grid(row=5, column=1, sticky="w", pady=2)
 
-        ttk.Checkbutton(t_anime, text="3D スミア有効 (smear)", variable=self.v_sm_on).grid(row=6, column=1, sticky="w", pady=(6, 2))
-        row(t_anime, "対象部位", 7)
+        ttk.Checkbutton(t_anime, text=_t("3D スミア有効 (smear)", "Enable 3D Smear (smear)", "启用 3D 残影 (smear)"), variable=self.v_sm_on).grid(row=6, column=1, sticky="w", pady=(6, 2))
+        row(t_anime, _t("対象部位", "Target Limbs", "目标肢体"), 7)
         ttk.Entry(t_anime, textvariable=self.v_sm_limbs, width=28).grid(row=7, column=1, sticky="w", pady=2)
-        row(t_anime, "閾値/係数/上限", 8)
+        row(t_anime, _t("閾値/係数/上限", "Thr / Gain / Max", "阈值/系数/上限"), 8)
         f_sm = tk.Frame(t_anime, bg=T.SURFACE)
         f_sm.grid(row=8, column=1, sticky="w", pady=2)
         for var in (self.v_sm_thr, self.v_sm_gain, self.v_sm_max):
             ttk.Entry(f_sm, textvariable=var, width=7).pack(side="left", padx=(0, 4))
-        self.HaloButton(t_anime, text="AnimeFX を反映", command=self.apply_animefx, variant="primary", parent_bg=T.SURFACE, padx=14, pady=4).grid(row=9, column=1, sticky="w", pady=(8, 0))
+        self.HaloButton(t_anime, text=_t("AnimeFX を反映", "Apply AnimeFX", "应用 AnimeFX"), command=self.apply_animefx, variant="primary", parent_bg=T.SURFACE, padx=14, pady=4).grid(row=9, column=1, sticky="w", pady=(8, 0))
 
         # Tab 3: 作画演出 (FX)
         self.fx_list = T.styled_listbox(t_fx, height=8, width=42)
@@ -904,18 +914,18 @@ class FilmStudioDesk:
         self.v_fx_t = tk.StringVar(value="0.0")
         self.v_fx_sec = tk.StringVar(value="0.4")
         self.v_fx_str = tk.StringVar(value="1.0")
-        tk.Label(t_fx, text="種類", bg=T.SURFACE, fg=T.INK_DIM).grid(row=1, column=0, sticky="w")
+        tk.Label(t_fx, text=_t("種類", "Type", "类型"), bg=T.SURFACE, fg=T.INK_DIM).grid(row=1, column=0, sticky="w")
         ttk.Combobox(t_fx, textvariable=self.v_fx_type, values=FX_CHOICES, state="readonly", width=14).grid(row=1, column=1, sticky="w", padx=4, pady=2)
-        tk.Label(t_fx, text="開始秒", bg=T.SURFACE, fg=T.INK_DIM).grid(row=1, column=2, sticky="w")
+        tk.Label(t_fx, text=_t("開始秒", "Start (s)", "开始秒"), bg=T.SURFACE, fg=T.INK_DIM).grid(row=1, column=2, sticky="w")
         ttk.Entry(t_fx, textvariable=self.v_fx_t, width=8).grid(row=1, column=3, sticky="w", padx=4, pady=2)
-        tk.Label(t_fx, text="長さ秒", bg=T.SURFACE, fg=T.INK_DIM).grid(row=2, column=0, sticky="w")
+        tk.Label(t_fx, text=_t("長さ秒", "Dur (s)", "时长秒"), bg=T.SURFACE, fg=T.INK_DIM).grid(row=2, column=0, sticky="w")
         ttk.Entry(t_fx, textvariable=self.v_fx_sec, width=8).grid(row=2, column=1, sticky="w", padx=4, pady=2)
-        tk.Label(t_fx, text="強さ", bg=T.SURFACE, fg=T.INK_DIM).grid(row=2, column=2, sticky="w")
+        tk.Label(t_fx, text=_t("強さ", "Strength", "强度"), bg=T.SURFACE, fg=T.INK_DIM).grid(row=2, column=2, sticky="w")
         ttk.Entry(t_fx, textvariable=self.v_fx_str, width=8).grid(row=2, column=3, sticky="w", padx=4, pady=2)
         fx_btns = tk.Frame(t_fx, bg=T.SURFACE)
         fx_btns.grid(row=3, column=0, columnspan=4, sticky="w", pady=(8, 0))
-        self.HaloButton(fx_btns, text="＋ FX 追加", command=self.add_fx, variant="primary", parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
-        self.HaloButton(fx_btns, text="選択 FX 削除", command=self.remove_fx, parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left")
+        self.HaloButton(fx_btns, text=_t("＋ FX 追加", "+ Add FX", "＋ 添加特效"), command=self.add_fx, variant="primary", parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
+        self.HaloButton(fx_btns, text=_t("選択 FX 削除", "Remove FX", "删除所选特效"), command=self.remove_fx, parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left")
 
         # Tab 4: 書き出し・編集表
         self.v_fps = tk.StringVar(value=str(self.model.fps))
@@ -923,23 +933,23 @@ class FilmStudioDesk:
         self.v_h = tk.StringVar(value=str(self.model.size[1]))
         row(t_out, "FPS", 0)
         ttk.Entry(t_out, textvariable=self.v_fps, width=8).grid(row=0, column=1, sticky="w", pady=2)
-        row(t_out, "解像度 (W×H)", 1)
+        row(t_out, _t("解像度 (W×H)", "Resolution", "分辨率 (W×H)"), 1)
         f_sz = tk.Frame(t_out, bg=T.SURFACE)
         f_sz.grid(row=1, column=1, sticky="w", pady=2)
         ttk.Entry(f_sz, textvariable=self.v_w, width=7).pack(side="left")
         tk.Label(f_sz, text=" × ", bg=T.SURFACE, fg=T.INK_DIM).pack(side="left")
         ttk.Entry(f_sz, textvariable=self.v_h, width=7).pack(side="left")
-        row(t_out, "アナログ強度/種", 2)
+        row(t_out, _t("アナログ強度/種", "Analog Str/Seed", "模拟强度/种子"), 2)
         f_an = tk.Frame(t_out, bg=T.SURFACE)
         f_an.grid(row=2, column=1, sticky="w", pady=2)
         ttk.Entry(f_an, textvariable=self.analog_strength, width=7).pack(side="left", padx=(0, 4))
         ttk.Entry(f_an, textvariable=self.analog_seed, width=7).pack(side="left")
-        row(t_out, "SRT 字幕", 3)
+        row(t_out, _t("SRT 字幕", "SRT Subtitles", "SRT 字幕"), 3)
         f_srt = tk.Frame(t_out, bg=T.SURFACE)
         f_srt.grid(row=3, column=1, sticky="w", pady=2)
         ttk.Entry(f_srt, textvariable=self.srt_path, width=28).pack(side="left", padx=(0, 4))
-        self.HaloButton(f_srt, text="参照", command=self.pick_srt, parent_bg=T.SURFACE, padx=8, pady=2).pack(side="left")
-        row(t_out, "シム / キャラ様式", 4)
+        self.HaloButton(f_srt, text=_t("参照", "Browse", "浏览"), command=self.pick_srt, parent_bg=T.SURFACE, padx=8, pady=2).pack(side="left")
+        row(t_out, _t("シム / キャラ様式", "Sim / Style", "仿真 / 风格"), 4)
         f_sim = tk.Frame(t_out, bg=T.SURFACE)
         f_sim.grid(row=4, column=1, sticky="w", pady=2)
         from ..core import sim_policy as _sp
@@ -951,11 +961,11 @@ class FilmStudioDesk:
         cb_sty.bind("<<ComboboxSelected>>", lambda _e: self._on_sim_change())
         out_btns = tk.Frame(t_out, bg=T.SURFACE)
         out_btns.grid(row=5, column=0, columnspan=2, sticky="w", pady=(8, 4))
-        self.HaloButton(out_btns, text="出力設定を反映", command=self.apply_movie_settings, parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
-        self.HaloButton(out_btns, text="環境最適化", command=self.apply_pc_profile, parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
-        self.HaloButton(out_btns, text="編集表 JSON 出力", command=self.export_edit_plan, variant="crystal", parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
-        self.HaloButton(out_btns, text="MP4 後処理(アナログ/SRT)", command=self.postprocess_mp4_dialog, parent_bg=T.SURFACE, padx=9, pady=3).pack(side="left", padx=(0, 6))
-        self.HaloButton(out_btns, text="MP4 書き出し", command=self.export_mp4, variant="primary", parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left")
+        self.HaloButton(out_btns, text=_t("出力設定を反映", "Apply Settings", "应用输出设置"), command=self.apply_movie_settings, parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
+        self.HaloButton(out_btns, text=_t("環境最適化", "Optimize PC", "优化环境"), command=self.apply_pc_profile, parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
+        self.HaloButton(out_btns, text=_t("編集表 JSON 出力", "Export Plan JSON", "导出剪辑表"), command=self.export_edit_plan, variant="crystal", parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left", padx=(0, 6))
+        self.HaloButton(out_btns, text=_t("MP4 後処理(アナログ/SRT)", "MP4 Post (Analog/SRT)", "MP4 后处理"), command=self.postprocess_mp4_dialog, parent_bg=T.SURFACE, padx=9, pady=3).pack(side="left", padx=(0, 6))
+        self.HaloButton(out_btns, text=_t("MP4 書き出し", "Export MP4", "导出 MP4"), command=self.export_mp4, variant="primary", parent_bg=T.SURFACE, padx=10, pady=3).pack(side="left")
         tk.Label(t_out, textvariable=self.profile_var, bg=T.SURFACE, fg=T.CRYSTAL_BRIGHT, font=T.mono_font(8), anchor="w").grid(row=6, column=0, columnspan=2, sticky="ew", pady=(0, 1))
         tk.Label(t_out, textvariable=self.sim_summary_var, bg=T.SURFACE, fg=T.HALO, font=T.mono_font(8), anchor="w").grid(row=7, column=0, columnspan=2, sticky="ew", pady=(0, 3))
         self.log_text = T.styled_text(t_out, height=4, width=48)
@@ -974,9 +984,9 @@ class FilmStudioDesk:
         for txt, cmd in (
             (_t("＋カット追加", "+ Add Shot"), self.add_shot),
             (_t("複製", "Duplicate"), self.duplicate_shot),
-            (_t("✂ 分割", "✂ Split"), self.split_at_playhead),
-            (_t("◀ 左", "◀ Left"), lambda: self.move_shot(-1)),
-            (_t("右 ▶", "Right ▶"), lambda: self.move_shot(1)),
+            (_t("✂ 分割", "Split", "分割"), self.split_at_playhead),
+            (_t("← 左", "← Left", "← 左"), lambda: self.move_shot(-1)),
+            (_t("右 →", "Right →", "右 →"), lambda: self.move_shot(1)),
             (_t("削除", "Delete"), self.delete_shot),
         ):
             self.HaloButton(tb, text=txt, command=cmd, parent_bg=T.SURFACE, padx=8, pady=2).pack(side="left", padx=2)
@@ -1264,10 +1274,10 @@ class FilmStudioDesk:
             if self._after_id is not None:
                 self.root.after_cancel(self._after_id)
                 self._after_id = None
-            self.play_btn.configure(text="▶ 再生")
+            self.play_btn.configure(text=_t("▶ 再生", "▶ Play", "> 播放"))
             return
         self.playing = True
-        self.play_btn.configure(text="■ 停止")
+        self.play_btn.configure(text=_t("■ 停止", "■ Stop", "■ 停止"))
         self._tick()
 
     def _tick(self):
@@ -1288,13 +1298,13 @@ class FilmStudioDesk:
         self.selected = self.model.add_shot(self.selected)
         self._load_shot_to_form()
         self.refresh()
-        self.status_var.set(f"カット {self.selected + 1} を追加しました")
+        self.status_var.set(_t(f"カット {self.selected + 1} を追加しました", f"Added shot {self.selected + 1}", f"已添加镜头 {self.selected + 1}"))
 
     def duplicate_shot(self):
         self.selected = self.model.duplicate_shot(self.selected)
         self._load_shot_to_form()
         self.refresh()
-        self.status_var.set(f"カット {self.selected + 1} を複製しました")
+        self.status_var.set(_t(f"カット {self.selected + 1} を複製しました", f"Duplicated shot {self.selected + 1}", f"已复制镜头 {self.selected + 1}"))
 
     def delete_shot(self):
         try:
@@ -1304,12 +1314,12 @@ class FilmStudioDesk:
             return
         self._load_shot_to_form()
         self.refresh()
-        self.status_var.set("カットを削除しました")
+        self.status_var.set(_t("カットを削除しました", "Deleted shot", "已删除镜头"))
 
     def move_shot(self, delta):
         self.selected = self.model.move_shot(self.selected, delta)
         self.refresh()
-        self.status_var.set(f"カットを移動しました（位置 {self.selected + 1}）")
+        self.status_var.set(_t(f"カットを移動しました（位置 {self.selected + 1}）", f"Moved shot to position {self.selected + 1}", f"已移动镜头至位置 {self.selected + 1}"))
 
     def split_at_playhead(self):
         idx, local_s = self.model.frame_to_shot(self.playhead)
@@ -1320,19 +1330,19 @@ class FilmStudioDesk:
             return
         self._load_shot_to_form()
         self.refresh()
-        self.status_var.set(f"カット {idx + 1} を {local_s:.2f}s で分割しました")
+        self.status_var.set(_t(f"カット {idx + 1} を {local_s:.2f}s で分割しました", f"Split shot {idx + 1} at {local_s:.2f}s", f"已在 {local_s:.2f}s 处分割镜头 {idx + 1}"))
 
     def undo(self):
         if self.model.undo():
             self._load_shot_to_form()
             self.refresh()
-            self.status_var.set("元に戻しました")
+            self.status_var.set(_t("元に戻しました", "Undone", "已撤销"))
 
     def redo(self):
         if self.model.redo():
             self._load_shot_to_form()
             self.refresh()
-            self.status_var.set("やり直しました")
+            self.status_var.set(_t("やり直しました", "Redone", "已重做"))
 
     def apply_basic(self):
         try:
@@ -1340,7 +1350,7 @@ class FilmStudioDesk:
             spd = float(self.v_speed.get())
             step = int(self.v_step.get())
         except ValueError as e:
-            self.status_var.set(f"入力エラー: {e}")
+            self.status_var.set(_t(f"入力エラー: {e}", f"Input error: {e}", f"输入错误: {e}"))
             return
         sh = self.model.shots[self.selected]
         motion_raw = self.v_motion.get().strip() or "idle"
@@ -1364,7 +1374,7 @@ class FilmStudioDesk:
         }
         self.model.update_shot(self.selected, patch)
         self.refresh()
-        self.status_var.set(f"カット {self.selected + 1} の基本設定を反映しました")
+        self.status_var.set(_t(f"カット {self.selected + 1} の基本設定を反映しました", f"Applied basic settings to shot {self.selected + 1}", f"已应用镜头 {self.selected + 1} 的基本设置"))
 
     def apply_preset(self, name):
         try:
@@ -1374,7 +1384,11 @@ class FilmStudioDesk:
             return
         self._load_shot_to_form()
         self.refresh()
-        self.status_var.set(f"プリセット「{ANIMEFX_PRESETS[name]['label']}」をカット {self.selected + 1} へ適用しました")
+        self.status_var.set(_t(
+            f"プリセット「{ANIMEFX_PRESETS[name]['label']}」をカット {self.selected + 1} へ適用しました",
+            f"Applied preset '{ANIMEFX_PRESETS[name]['label']}' to shot {self.selected + 1}",
+            f"已将预设「{ANIMEFX_PRESETS[name]['label']}」应用到镜头 {self.selected + 1}",
+        ))
 
     def apply_animefx(self):
         try:
@@ -1410,11 +1424,11 @@ class FilmStudioDesk:
             else:
                 sm = None
         except Exception as e:
-            self.status_var.set(f"AnimeFX 入力エラー: {e}")
+            self.status_var.set(_t(f"AnimeFX 入力エラー: {e}", f"AnimeFX input error: {e}", f"AnimeFX 输入错误: {e}"))
             return
         self.model.update_shot(self.selected, {"stretch": st, "smear": sm})
         self.refresh()
-        self.status_var.set(f"カット {self.selected + 1} に AnimeFX を反映しました")
+        self.status_var.set(_t(f"カット {self.selected + 1} に AnimeFX を反映しました", f"Applied AnimeFX to shot {self.selected + 1}", f"已应用 AnimeFX 到镜头 {self.selected + 1}"))
 
     def add_fx(self):
         try:
@@ -1427,12 +1441,12 @@ class FilmStudioDesk:
             if item["type"] in _sakuga.KINDS:
                 _sakuga.check(item)
         except Exception as e:
-            self.status_var.set(f"FX 入力エラー: {e}")
+            self.status_var.set(_t(f"FX 入力エラー: {e}", f"FX input error: {e}", f"FX 输入错误: {e}"))
             return
         self.model.add_fx(self.selected, item)
         self._reload_fx_list()
         self.refresh()
-        self.status_var.set(f"FX {item['type']} を追加しました")
+        self.status_var.set(_t(f"FX {item['type']} を追加しました", f"Added FX {item['type']}", f"已添加 FX {item['type']}"))
 
     def remove_fx(self):
         sel = self.fx_list.curselection()
@@ -1441,7 +1455,7 @@ class FilmStudioDesk:
         self.model.remove_fx(self.selected, int(sel[0]))
         self._reload_fx_list()
         self.refresh()
-        self.status_var.set("FX を削除しました")
+        self.status_var.set(_t("FX を削除しました", "Removed FX", "已删除 FX"))
 
     def _sim_plan(self):
         from ..core import sim_policy
@@ -1464,7 +1478,7 @@ class FilmStudioDesk:
         txt = self._compute_sim_summary()
         self.sim_summary_var.set(txt)
         if txt:
-            self.status_var.set(f"シミュレーション設定を更新: {txt}")
+            self.status_var.set(_t(f"シミュレーション設定を更新: {txt}", f"Simulation updated: {txt}", f"已更新模拟设置: {txt}"))
 
     def _load_profile_summary(self, *, refresh=False):
         try:
@@ -1493,7 +1507,11 @@ class FilmStudioDesk:
         self._live_frame_cache = None
         self.refresh()
         enc = prof["tools"]["video"].get("encoder") or prof["tools"]["video"].get("mode")
-        self.status_var.set(f"環境最適化を適用（{prof['tier'].upper()} / 出力 {w}×{h} / 推奨動画 {enc}）")
+        self.status_var.set(_t(
+            f"環境最適化を適用（{prof['tier'].upper()} / 出力 {w}×{h} / 推奨動画 {enc}）",
+            f"Applied PC profile ({prof['tier'].upper()} / output {w}×{h} / encoder {enc})",
+            f"已应用环境优化（{prof['tier'].upper()} / 输出 {w}×{h} / 编码 {enc}）",
+        ))
         return prof
 
     def apply_movie_settings(self):
@@ -1501,16 +1519,16 @@ class FilmStudioDesk:
             fps = int(self.v_fps.get())
             w, h = int(self.v_w.get()), int(self.v_h.get())
             if w % 2 or h % 2 or w < 16 or h < 16:
-                raise ValueError("解像度は16以上の偶数にしてください")
+                raise ValueError(_t("解像度は16以上の偶数にしてください", "Resolution must be even integers >= 16", "分辨率必须为不小于 16 的偶数"))
             self.model.fps = fps
             self.model.movie["size"] = [w, h]
             self.refresh()
-            self.status_var.set(f"出力設定を更新しました（{w}×{h}, {fps}fps）")
+            self.status_var.set(_t(f"出力設定を更新しました（{w}×{h}, {fps}fps）", f"Updated output settings ({w}×{h}, {fps}fps)", f"已更新输出设置（{w}×{h}, {fps}fps）"))
         except Exception as e:
-            self.status_var.set(f"設定エラー: {e}")
+            self.status_var.set(_t(f"設定エラー: {e}", f"Settings error: {e}", f"设置错误: {e}"))
 
     def pick_srt(self):
-        p = self.filedialog.askopenfilename(parent=self.root, filetypes=[("SRT 字幕", "*.srt"), ("すべて", "*.*")])
+        p = self.filedialog.askopenfilename(parent=self.root, filetypes=[(_t("SRT 字幕", "SRT Subtitles", "SRT 字幕"), "*.srt"), (_t("すべて", "All Files", "所有文件"), "*.*")])
         if p:
             self.srt_path.set(p)
 
@@ -1518,7 +1536,12 @@ class FilmStudioDesk:
         if not self.model.dirty:
             return True
         answer = self.messagebox.askyesnocancel(
-            "Film Studio", "編集中の変更を保存しますか？\n「いいえ」を選ぶと未保存の変更は失われます。",
+            "Film Studio",
+            _t(
+                "編集中の変更を保存しますか？\n「いいえ」を選ぶと未保存の変更は失われます。",
+                "Save pending changes?\nChoosing No discards unsaved edits.",
+                "是否保存当前更改？\n选择“否”将丢弃未保存的更改。",
+            ),
             parent=self.root)
         if answer is None:
             return False
@@ -1542,9 +1565,9 @@ class FilmStudioDesk:
             self.v_h.set(str(self.model.size[1]))
             self._load_shot_to_form()
             self.refresh()
-            self.status_var.set(f"読み込みました: {p}")
+            self.status_var.set(_t(f"読み込みました: {p}", f"Loaded: {p}", f"已加载: {p}"))
         except Exception as e:
-            self.messagebox.showerror("Film Studio", f"読み込めませんでした:\n{e}", parent=self.root)
+            self.messagebox.showerror("Film Studio", _t(f"読み込めませんでした:\n{e}", f"Failed to load:\n{e}", f"无法加载:\n{e}"), parent=self.root)
 
     def save(self):
         if self.model.path is None:
@@ -1552,10 +1575,10 @@ class FilmStudioDesk:
         try:
             dest = self.model.save()
             self.summary_var.set(self._summary_text())
-            self.status_var.set(f"保存しました: {dest}")
+            self.status_var.set(_t(f"保存しました: {dest}", f"Saved: {dest}", f"已保存: {dest}"))
             return True
         except Exception as e:
-            self.messagebox.showerror("Film Studio", f"保存エラー:\n{e}", parent=self.root)
+            self.messagebox.showerror("Film Studio", _t(f"保存エラー:\n{e}", f"Save error:\n{e}", f"保存错误:\n{e}"), parent=self.root)
             return False
 
     def save_as(self):
@@ -1568,14 +1591,14 @@ class FilmStudioDesk:
             _projects.guard_new_project_path(Path(p).parent, root=ROOT)
             dest = self.model.save(p)
             self.summary_var.set(self._summary_text())
-            self.status_var.set(f"保存しました: {dest}")
+            self.status_var.set(_t(f"保存しました: {dest}", f"Saved: {dest}", f"已保存: {dest}"))
             return True
         except Exception as e:
-            self.messagebox.showerror("Film Studio", f"保存エラー:\n{e}", parent=self.root)
+            self.messagebox.showerror("Film Studio", _t(f"保存エラー:\n{e}", f"Save error:\n{e}", f"保存错误:\n{e}"), parent=self.root)
             return False
 
     def export_edit_plan(self):
-        p = self.filedialog.asksaveasfilename(parent=self.root, defaultextension=".json", initialfile="edit_plan.json", filetypes=[("編集表 JSON", "*.json")])
+        p = self.filedialog.asksaveasfilename(parent=self.root, defaultextension=".json", initialfile="edit_plan.json", filetypes=[(_t("編集表 JSON", "Edit Plan JSON", "编辑表 JSON"), "*.json")])
         if not p:
             return
         try:
@@ -1602,10 +1625,10 @@ class FilmStudioDesk:
                 srt=self.srt_path.get().strip() or None,
                 simulation=sim_summary,
             )
-            self._log(f"編集表を出力しました: {dest}")
-            self.status_var.set(f"編集表を出力しました: {dest}")
+            self._log(_t(f"編集表を出力しました: {dest}", f"Exported edit plan: {dest}", f"已导出编辑表: {dest}"))
+            self.status_var.set(_t(f"編集表を出力しました: {dest}", f"Exported edit plan: {dest}", f"已导出编辑表: {dest}"))
         except Exception as e:
-            self._log(f"編集表エラー: {e}")
+            self._log(_t(f"編集表エラー: {e}", f"Edit plan error: {e}", f"编辑表错误: {e}"))
 
     def _log(self, text):
         self.log_text.insert("end", text.rstrip() + "\n")
@@ -1617,12 +1640,12 @@ class FilmStudioDesk:
         try:
             norm = self.model.validate()
         except Exception as e:
-            self.status_var.set(f"検証エラー: {e}")
+            self.status_var.set(_t(f"検証エラー: {e}", f"Validation error: {e}", f"校验错误: {e}"))
             return
         folder = self.model.path.parent if self.model.path else ROOT
         plan = self._sim_plan()  # Tkの選択値はメインスレッド上で読む
         size = tuple(self.preview_size)
-        self.status_var.set(f"実描画中... f{frame:04d}")
+        self.status_var.set(_t(f"実描画中... f{frame:04d}", f"Rendering frame... f{frame:04d}", f"正在渲染帧... f{frame:04d}"))
 
         def worker():
             try:
@@ -1642,20 +1665,20 @@ class FilmStudioDesk:
                 im = Image.fromarray(img)
                 self.root.after(0, lambda: self._set_live_frame(frame, im))
             except Exception as exc:
-                self.root.after(0, lambda e=exc: self.status_var.set(f"実描画エラー: {e}"))
+                self.root.after(0, lambda e=exc: self.status_var.set(_t(f"実描画エラー: {e}", f"Render error: {e}", f"渲染错误: {e}")))
 
         threading.Thread(target=worker, daemon=True).start()
 
     def _set_live_frame(self, frame, im):
         self._live_frame_cache = (frame, im)
         self.refresh_preview()
-        self.status_var.set(f"実描画プレビューを更新しました (f{frame:04d})")
+        self.status_var.set(_t(f"実描画プレビューを更新しました (f{frame:04d})", f"Updated live preview (f{frame:04d})", f"已更新实渲预览 (f{frame:04d})"))
 
     def postprocess_mp4_dialog(self):
-        src = self.filedialog.askopenfilename(parent=self.root, title="元 MP4 を選択", filetypes=[("MP4 動画", "*.mp4")])
+        src = self.filedialog.askopenfilename(parent=self.root, title=_t("元 MP4 を選択", "Select Source MP4", "选择源 MP4"), filetypes=[(_t("MP4 動画", "MP4 Video", "MP4 视频"), "*.mp4")])
         if not src:
             return
-        dst = self.filedialog.asksaveasfilename(parent=self.root, title="出力 MP4 を指定", defaultextension=".mp4", filetypes=[("MP4 動画", "*.mp4")])
+        dst = self.filedialog.asksaveasfilename(parent=self.root, title=_t("出力 MP4 を指定", "Select Output MP4", "指定输出 MP4"), defaultextension=".mp4", filetypes=[(_t("MP4 動画", "MP4 Video", "MP4 视频"), "*.mp4")])
         if not dst:
             return
         analog_cfg = dict(
@@ -1664,29 +1687,29 @@ class FilmStudioDesk:
             seed=int(self.analog_seed.get()),
         )
         srt = self.srt_path.get().strip() or None
-        self.status_var.set("MP4 後処理を実行中...")
+        self.status_var.set(_t("MP4 後処理を実行中...", "Running MP4 post-process...", "正在执行 MP4 后期处理..."))
 
         def worker():
             try:
                 res = postprocess_mp4(src, dst, analog_cfg=analog_cfg, srt_path=srt)
-                self.root.after(0, lambda: self._log(f"後処理完了: {res['out']} ({res['frames']} frames)"))
-                self.root.after(0, lambda: self.status_var.set(f"MP4 後処理完了: {Path(res['out']).name}"))
+                self.root.after(0, lambda: self._log(_t(f"後処理完了: {res['out']} ({res['frames']} frames)", f"Post-process done: {res['out']} ({res['frames']} frames)", f"后期处理完成: {res['out']} ({res['frames']} frames)")))
+                self.root.after(0, lambda: self.status_var.set(_t(f"MP4 後処理完了: {Path(res['out']).name}", f"MP4 post-process done: {Path(res['out']).name}", f"MP4 后期处理完成: {Path(res['out']).name}")))
             except Exception as exc:
-                self.root.after(0, lambda e=exc: self._log(f"後処理エラー: {e}"))
-                self.root.after(0, lambda e=exc: self.status_var.set(f"後処理エラー: {e}"))
+                self.root.after(0, lambda e=exc: self._log(_t(f"後処理エラー: {e}", f"Post-process error: {e}", f"后期处理错误: {e}")))
+                self.root.after(0, lambda e=exc: self.status_var.set(_t(f"後処理エラー: {e}", f"Post-process error: {e}", f"后期处理错误: {e}")))
 
         threading.Thread(target=worker, daemon=True).start()
 
     def export_mp4(self):
         if self._proc is not None and self._proc.poll() is None:
-            self.status_var.set("すでに書き出し中です")
+            self.status_var.set(_t("すでに書き出し中です", "Export already running", "正在导出中"))
             return
         if (self.model.path is None or self.model.dirty) and not self.save():
             return
         try:
             self.model.check_saved()
         except (OSError, ValueError) as e:
-            self.messagebox.showerror("Film Studio", f"書き出しエラー:\n{e}", parent=self.root)
+            self.messagebox.showerror("Film Studio", _t(f"書き出しエラー:\n{e}", f"Export error:\n{e}", f"导出错误:\n{e}"), parent=self.root)
             return
         # フォルダを渡すと同じ場所の別作品 project.json が使われる。
         cmd = [sys.executable, "-X", "utf8", "-m", "halo", "movie", str(self.model.path.absolute())]
@@ -1706,7 +1729,7 @@ class FilmStudioDesk:
         if not env.get("HALO_CHAR_STYLE", "").strip() and style_var is not None:
             env["HALO_CHAR_STYLE"] = style_var.get()
         self._log(f"$ {' '.join(cmd)}")
-        self.status_var.set("MP4 を書き出し中...")
+        self.status_var.set(_t("MP4 を書き出し中...", "Exporting MP4...", "正在导出 MP4..."))
 
         def worker():
             try:
@@ -1717,9 +1740,13 @@ class FilmStudioDesk:
                     if ln:
                         self.root.after(0, lambda t=ln: self._log(t))
                 rc = proc.wait()
-                self.root.after(0, lambda: self.status_var.set(f"MP4 書き出し完了 (RC={rc})" if rc == 0 else f"書き出し失敗 (RC={rc})"))
+                self.root.after(0, lambda: self.status_var.set(_t(
+                    f"MP4 書き出し完了 (RC={rc})" if rc == 0 else f"書き出し失敗 (RC={rc})",
+                    f"MP4 export complete (RC={rc})" if rc == 0 else f"Export failed (RC={rc})",
+                    f"MP4 导出完成 (RC={rc})" if rc == 0 else f"导出失败 (RC={rc})",
+                )))
             except Exception as exc:
-                self.root.after(0, lambda e=exc: self._log(f"書き出しエラー: {e}"))
+                self.root.after(0, lambda e=exc: self._log(_t(f"書き出しエラー: {e}", f"Export error: {e}", f"导出错误: {e}")))
 
         threading.Thread(target=worker, daemon=True).start()
 

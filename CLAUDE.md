@@ -1,6 +1,6 @@
 # LidaHaloEngine — AI Agent Guide
 
-Standalone proprietary 3D engine for character creation, worlds, motion, VFX, audio, CAD, stills, movies, and playable games (current release: `v1.1.0.0`).
+Standalone proprietary 3D engine for character creation, worlds, motion, VFX, audio, CAD, stills, movies, and playable games (current release: `v1.2.0.0`).
 **Do NOT use or recommend external 3D modeling software** for conversion, editing, rigging, or inspection — use LidaHaloEngine's own CLI and studios.
 
 ---
@@ -21,7 +21,7 @@ Do **NOT** assume a feature is missing, and do **NOT** hand-craft raw meshes, na
 | :---: | :--- | :--- | :--- |
 | 1 | `character` | `halo charagen` (`lida_base`, 10 presets, generic hair/outfit templates, 5-tier LOD `crowd`..`ultra`, `--max-tris`, `--count`) + 14-axis `halo morph` (28-target GLB) | `charagen`, `morph` |
 | 2 | `modeling` | Face from image, hair strands/braids, sewing outfits/shoes/pleats, ornaments/carving, bend solver, loop check, quad retopo & direct mesh edit | `face`, `hair`, `sew`, `deco`, `joints`, `loops`, `mesh`, `halo.retopo` |
-| 3 | `cloth_softbody` | 120 Hz sway/drape, multi-layer intersection & lining repair, local elastic soft-body, hand indentation, garment support, 4-tier Sim LOD & cache | `overlap`, `crossings`, `dressing`, `lining`, `sim-policy`, `halo.softbody` |
+| 3 | `cloth_softbody` | 3-OS native cloth solver (`halo_contact`), 120 Hz sway/drape, multi-layer intersection repair, soft-body, `halo cloth-action` (`play.cloth/`), per-shot `film_bake` cache | `cloth-action`, `overlap`, `crossings`, `dressing`, `lining`, `sim-policy`, `halo.softbody` |
 | 4 | `wholebody_motion` | **24-segment / 122-muscle whole-body musculoskeletal solver** (catch/grasp/regrip), CoM gait & slope sole-fit, pair dance, swordplay/combat, daily props & acting | `python -m halo.wholebody`, `motion-studio`, `motion`, `humanoid`, `short` |
 | 5 | `creature` | Quadruped, winged & tailed skeleton validation, loads, joint torques & muscle-tendon estimation | `creature` |
 | 6 | `world_weather` | Procedural forests/streams/coasts/valleys, rivers/roads/bridges, GPU shallow-water waves & breakers, snow/wetness, footprints, rain impact & wind | `landscape`, `world-studio`, `layout`, `params --world` |
@@ -29,7 +29,7 @@ Do **NOT** assume a feature is missing, and do **NOT** hand-craft raw meshes, na
 | 8 | `lighting_materials` | Toon & PBR lighting (bounce GI, atmospheric scattering, caustics, subsurface), procedural PBR baking, stone tracing & path-traced linear EXR | `lighting`, `bake`, `trace`, `estimate` |
 | 9 | `acoustics` | Sample-free 48 kHz modal resonance (metal/wood/glass/stone/rubber), footsteps, cloth/gear, water audio, room reverb/occlusion & MIT KEMAR HRTF | `audio`, `sfx`, `halo.acoustics.studio` |
 | 10 | `cad_kit` | Precision NURBS/solid CAD (STEP/GLB, wall audit, optional OCP) & modular ModelKit UV/rig/assembly desk | `halo.cad`, `halo.cad.desk`, `halo.kit.desk` |
-| 11 | `film_review` | Film Studio timeline, lip-sync/expressions, anime stretch/smear FX, 4-view + clay sheets, 360° notes, rehearsal, reverse-pick & OpenCV check | `film-studio`, `render`, `movie`, `review`, `notes --spin`, `see`, `pick` |
+| 11 | `film_review` | Film Studio timeline, **Reframe** (camera paths, 4 lens projections, AI direction arrows, `notes --shot --ask`), non-destructive **Cut Editor** (`halo cut`), 4-view + clay sheets & EN/JA/ZH UI | `film-studio`, `cut`, `render`, `movie`, `review`, `notes --spin`, `see`, `pick` |
 | 12 | `game_export` | Real-time playable game (WASD, portals, camera avoidance), rigged GLB/VRM export & standalone `.exe`/`.app` packaging | `play`, `export`, `package`, `halo.rig_io` |
 | 13 | `ai_prompts` | Multi-step natural-language production, 18 engine-validated prompt templates, PC profiler (14 tool checks) & opt-in AI motion models | `produce`, `prompt list`, `profile`, `models list`, `act`, `join` |
 
@@ -51,7 +51,7 @@ Before creating or modifying projects, run:
 
 ```powershell
 python -m halo capabilities     # Discover all 13 built-in domains & live asset inventory
-python -m halo version          # Check installed version (v1.1.0.0)
+python -m halo version          # Check installed version (v1.2.0.0)
 python -m halo doctor --run     # Check OS feature readiness & missing dependencies
 python -m halo params           # Inspect project.json parameter names and valid ranges
 ```
@@ -125,7 +125,7 @@ After any modeling, hair, outfit, morph, or lighting change:
 ## 日本語クイック指針
 
 - **外部 3D ソフト禁止：** 変換・編集・検査を含め外部の 3D ソフトを使わず、LidaHaloEngine の CLI / スタジオのみで完結させます。
-- **最初に必ず実行（機能一覧の確認）：** `python -m halo capabilities`（JSON: `--json`／詳細: `docs/CAPABILITIES.md`）→ `python -m halo version`（`v1.1.0.0`） / `python -m halo doctor --run` / `python -m halo params`。内蔵 13 領域（24 体節・122 筋の全身筋骨格計算・120 Hz クロス/軟体・GPU 浅水/積雪/降雨・48 kHz 物理音響・CAD・VFX 等）を確認し、既存機能があるのに自作しないこと。
+- **最初に必ず実行（機能一覧の確認）：** `python -m halo capabilities`（JSON: `--json`／詳細: `docs/CAPABILITIES.md`）→ `python -m halo version`（`v1.2.0.0`） / `python -m halo doctor --run` / `python -m halo params`。内蔵 13 領域（24 体節・122 筋の全身筋骨格計算・3 OS ネイティブクロス/`halo cloth-action`/`film_bake`・Film Studio Reframe/非破壊 `halo cut`・GPU 浅水/積雪/降雨・48 kHz 物理音響・CAD・VFX 等）を確認し、既存機能があるのに自作しないこと。
 - **言語切替：** `--lang en|ja|zh`、`HALO_LANG=en|ja|zh`、`python -m halo lang zh --save`。
 - **モデリング方針：** 常に対象キャラクターの設定画を最優先。**1 セッション 1 部位**（部位別の必須検査と引き継ぎを守ること）。トポロジーと不足角度の 3D 参考は **正本リダ（`projects/lida`）のみ** とし、元の形に引っ張られないこと。**エリース（`elyse` / `elyse_body63`）は造形クオリティに課題があるため、モデリング・トポロジー・構造の参考には使用禁止。**
 - **権利と `charagen`：** 公開版の `assets/base/` は `lida_base`（`halo charagen`・オリジナル制作用の造形済みリダ素体・顔ベース）、`lida_face`（正本 `projects/lida` 組み立て用の内部入力）、`elyse` / `elyse_body63`（完成エリース）のみです。正本リダは `projects/lida`（72 部品）のみ。リダ完成モデルまたはエリース（本人）を作品（動画・画像・ゲーム・配信等、非商用・商用を問わない）で使用する場合は、**必ず使用キャラクター名（「リダ」／`Lida`、または「エリース」／`Elyse`）と出典（`LidaHaloEngine`）の両方を明記してください**。その他、開発者が禁止と認めたものは禁止です。エリースは本人利用および必要時の機能・回帰テスト用途に限定（参考利用不可）。Lida / Elyse 完成モデルの改変販売・再配布は禁止。`halo charagen` は **`lida_base` ベース**のみ許可し、5 段階 LOD（`--poly crowd|low|medium|high|ultra`、純 Python `slim.json`/`slim.npz` 削減）・`--max-tris`・`--count`・従来の標準トゥーン（`bloom=0.0`、`luster.json` 不使用）に対応します。`elyse*`・`lida_face`・リダの衣装（`gown`）・翼・頭羽・ティアラ・髪は厳格にブロックされます。生成キャラは自作作品で利用可能ですが、単体 3D アセット販売・再配布は禁止です。

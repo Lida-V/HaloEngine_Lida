@@ -120,7 +120,7 @@ class Impacts(Deformation):
             self.water._reset()
 
 
-def bind(stage,items,epoch=0.):
+def bind(stage,items,epoch=0.,*,plan=None):
     structures = [q for q in items if "demolition" in q]
     if structures:
         if len(structures)!=1 or any("crater" in q for q in items):
@@ -128,7 +128,7 @@ def bind(stage,items,epoch=0.):
         if stage.world is None or stage.world.ground.tri is None:
             raise ValueError("物理破砕には地面のある場面が必要です")
         from .ruins import Demolition
-        return Demolition(stage,items,epoch)
+        return Demolition(stage,items,epoch,plan=plan)
     events = [q for q in items if "crater" in q]
     if not events: return None
     if len(events)>8:
@@ -147,7 +147,7 @@ def draw_ground(stage,plan,frame):
     if damage is None or damage.items is not plan.impacts:
         if damage is not None:
             damage.detach(stage)
-        stage.damage = damage = bind(stage,plan.impacts)
+        stage.damage = damage = bind(stage,plan.impacts,plan=plan)
         if plan.footsteps is not None and plan.footsteps.deformation is not None:
             if damage is not None:
                 plan.footsteps.deformation = damage

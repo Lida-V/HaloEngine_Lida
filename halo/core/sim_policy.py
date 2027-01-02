@@ -585,7 +585,7 @@ def format_report(plan):
         f"・剛体/破壊         : {r.get('rigid', '')}",
         f"・光学              : {r.get('lighting', '')}",
         f"・AnimeFX 親和性    : {plan['animefx_affinity']['level']}（伸縮倍率 {plan['animefx_affinity']['stretch_scale']}x）",
-        f"・映像の物理ベイク  : {'計算入力が同じ揺れ・粒子・気体を再利用' if plan['film_cache']['reuse_physics_bake'] else '不使用'}",
+        f"・映像の物理ベイク  : {'計算入力が同じ揺れ・軟体・肌・衣装追従・粒子・気体・剛体破砕を再利用' if plan['film_cache']['reuse_physics_bake'] else '不使用'}",
     ]
     return "\n".join(lines)
 

@@ -100,7 +100,7 @@ def _serialize_entity_json(d: dict[str, Any]) -> dict[str, Any]:
             out[k] = v.item()
         elif isinstance(v, np.bool_):
             out[k] = bool(v)
-        elif isinstance(v, list):
+        elif isinstance(v, (list,dict)):
             out[k] = copy.deepcopy(v)
         else:
             out[k] = v
@@ -139,6 +139,7 @@ class InputPacket:
     interact: bool = False
     stage_gen: int = 0
     protocol_version: int = PROTOCOL_VERSION
+    choice: tuple[str, int, int] | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.peer_id, str) or not self.peer_id:
@@ -155,6 +156,13 @@ class InputPacket:
             raise SyncValidationError(f"falling は bool が必要です: {self.falling!r}")
         if not isinstance(self.interact, bool):
             raise SyncValidationError(f"interact は bool が必要です: {self.interact!r}")
+        c = self.choice
+        if c is not None:
+            if not (isinstance(c, (tuple, list)) and len(c) == 3 and isinstance(c[0], str)
+                    and 1 <= len(c[0]) <= 40 and type(c[1]) is int and c[1] > 0
+                    and type(c[2]) is int and c[2] in (0,1)):
+                raise SyncValidationError("choice: [会話ID, 開始回数, 0か1]")
+            object.__setattr__(self, "choice", tuple(c))
         clean_pos = _sanitize_pos(self.pos, "pos")
         object.__setattr__(self, "pos", clean_pos)
 
@@ -166,6 +174,7 @@ class InputPacket:
             and self.pos == other.pos
             and self.falling == other.falling
             and self.interact == other.interact
+            and self.choice == other.choice
             and self.stage_gen == other.stage_gen
             and self.protocol_version == other.protocol_version
         )
@@ -178,6 +187,7 @@ class InputPacket:
             "pos": [self.pos[0], self.pos[1]],
             "falling": self.falling,
             "interact": self.interact,
+            **({"choice": list(self.choice)} if self.choice is not None else {}),
             "stage_gen": self.stage_gen,
             "protocol_version": self.protocol_version,
         }
@@ -200,6 +210,7 @@ class InputPacket:
             pos=raw["pos"],
             falling=raw.get("falling", False),
             interact=raw.get("interact", False),
+            choice=raw.get("choice"),
             stage_gen=raw.get("stage_gen", 0),
             protocol_version=raw.get("protocol_version", PROTOCOL_VERSION),
         )
@@ -475,6 +486,7 @@ class _MultiSimCore:
             "rules_active_talk": copy.deepcopy(r.active_talk),
             "rules_notice": copy.deepcopy(r.notice),
             "rules_talk_log": list(r.talk_log),
+            "rules_variables": dict(r.variables),
             "rules_items": [_copy_entity_fast(x) for x in r.items],
             "rules_foes": [_copy_entity_fast(x) for x in r.foes],
             "rules_portals": [_copy_entity_fast(x) for x in r.portals],
@@ -509,6 +521,8 @@ class _MultiSimCore:
         r.active_talk = copy.deepcopy(cp["rules_active_talk"])
         r.notice = copy.deepcopy(cp["rules_notice"])
         r.talk_log = list(cp["rules_talk_log"])
+        r.visits = game.Counter(r.talk_log)
+        r.variables = dict(cp["rules_variables"])
         r.items = [_copy_entity_fast(x) for x in cp["rules_items"]]
         r.foes = [_copy_entity_fast(x) for x in cp["rules_foes"]]
         r.portals = [_copy_entity_fast(x) for x in cp["rules_portals"]]
@@ -583,6 +597,7 @@ class _MultiSimCore:
                 "active_talk": copy.deepcopy(r.active_talk),
                 "notice": copy.deepcopy(r.notice),
                 "talk_log": list(r.talk_log),
+                **({"variables": dict(r.variables)} if r.variables else {}),
                 "items": [_serialize_entity_json(x) for x in r.items],
                 "foes": [_serialize_entity_json(x) for x in r.foes],
                 "portals": [_serialize_entity_json(x) for x in r.portals],
@@ -616,6 +631,11 @@ class _MultiSimCore:
         r.active_talk = copy.deepcopy(rd["active_talk"])
         r.notice = copy.deepcopy(rd["notice"])
         r.talk_log = list(rd["talk_log"])
+        r.visits = game.Counter(r.talk_log)
+        from ..ga.story import flags
+        if not flags(rd.get("variables", {})):
+            raise SyncValidationError("invalid conversation variables")
+        r.variables = dict(rd.get("variables", {}))
         r.items = [_deserialize_entity_json(x) for x in rd["items"]]
         r.foes = [_deserialize_entity_json(x) for x in rd["foes"]]
         r.portals = [_deserialize_entity_json(x) for x in rd["portals"]]
@@ -671,6 +691,7 @@ class _MultiSimCore:
             "talks": [{"on": bool(t["on"]), "cooldown": round(float(t["cooldown"]), 12)} for t in r.talks],
             "talk_log": list(r.talk_log),
             "active_talk": r.active_talk,
+            **({"variables": dict(r.variables)} if r.variables else {}),
             "notice": r.notice,
             "next_stage": r.next_stage,
             "peer_pos": {pid: [round(self.peer_pos[pid][0], 12), round(self.peer_pos[pid][1], 12)] for pid in self.peer_ids},
@@ -685,7 +706,7 @@ class _MultiSimCore:
     def rng_hash(self) -> str:
         return _sha256_json(_json_rng_state(self.rules.rng.bit_generator.state))
 
-    def step_tick(self, inputs: dict[str, InputPacket]) -> list[Effect]:
+    def step_tick(self, inputs: dict[str, InputPacket], *, sync_scene=True) -> list[Effect]:
         """全プレイヤー入力（peer_ids 分すべて）で 1 刻み決定論的に進める。
 
         戻り値はその刻みで生成された Effect リスト（まだ外部 sink へは送らない）。
@@ -719,7 +740,19 @@ class _MultiSimCore:
 
         staged: list[tuple[str, str, dict[str, Any]]] = []
         opened = False
-        if r.active_talk is not None:
+        options = r.options()
+        if options and r.state == "play":
+            tid = r.active_talk["id"]
+            # The shared prompt accepts the first matching peer in sorted order.
+            for pid in self.peer_ids:
+                choice = inputs[pid].choice
+                if choice is None or choice[:2] != (tid, r.visits[tid]):
+                    continue
+                kind = r.choose(choice[2])
+                staged.append((kind, f"talk:{tid}", {"id":tid, "peer_id":pid}))
+                opened = True
+                break
+        elif r.active_talk is not None:
             r.active_talk["left"] -= dt
             if any_interact or r.active_talk["left"] <= 0:
                 tid = r.active_talk["id"]
@@ -730,7 +763,8 @@ class _MultiSimCore:
         if r.state != "play":
             # 終了状態（win / lose / portal）後は新規イベント 0 件
             self.tick = next_tick
-            self._sync_scene_graph()
+            if sync_scene:
+                self._sync_scene_graph()
             self.runtime.step(1)
             return []
 
@@ -921,6 +955,8 @@ class _MultiSimCore:
                 for idx, q in enumerate(r.talks):
                     if not q["on"] or q["cooldown"] > 0 or (q["require_done"] and not r.done()):
                         continue
+                    if not game.available(q, r.variables, r.visits):
+                        continue
                     tx_q, ty_q = float(q["p"][0]), float(q["p"][1])
                     cands = [
                         (math.hypot(self.peer_pos[pid][0] - tx_q, self.peer_pos[pid][1] - ty_q), pid)
@@ -932,6 +968,8 @@ class _MultiSimCore:
                         continue
                     cands.sort()
                     _, trig_pid = cands[0]
+                    if q["kind"] == "notice" or (r.active_talk is None and not opened):
+                        r.visits[q["id"]] += 1
                     if q["kind"] == "notice":
                         r.show_notice(q["lines"][0], q["duration"], q["speaker"])
                         r.talk_log.append(q["id"])
@@ -960,7 +998,8 @@ class _MultiSimCore:
 
         if not transitioned:
             self.tick = next_tick
-            self._sync_scene_graph()
+            if sync_scene:
+                self._sync_scene_graph()
             self.runtime.step(1)
             if r.state in ("win", "lose"):
                 if not self.runtime.scopes[self.active_scope_id].is_done:
@@ -1236,7 +1275,10 @@ class PeerNode:
                     pkt = self._predict_input_for(next_tick, pid)
                 inputs[pid] = pkt
             self.used_inputs[next_tick] = inputs
-            effs = self.sim.step_tick(inputs)
+            # No intermediate scene is observed during pure in-memory replays.
+            sync_scene = (next_tick == target_tick or self.sim.world is not None
+                          or self.sim.stage_loader is not None or bool(self.sim.rules.portals))
+            effs = self.sim.step_tick(inputs, sync_scene=sync_scene)
             self.effects_by_tick[next_tick] = effs
             self.stage_gen_by_tick[next_tick] = self.sim.events.scene_gen
             self.checkpoints[next_tick] = self.sim.capture_checkpoint()
@@ -1273,19 +1315,12 @@ class PeerNode:
                 self.max_rollback_depth = depth
 
         # 未確定の予測出力のみ破棄（confirmed_tick 以下の sent_keys / dispatched_effects は絶対維持）
-        for t in list(self.effects_by_tick.keys()):
-            if t >= from_tick:
-                self.speculative_effects_discarded += len(self.effects_by_tick[t])
-                del self.effects_by_tick[t]
-        for t in list(self.used_inputs.keys()):
-            if t >= from_tick:
-                del self.used_inputs[t]
-        for t in list(self.checkpoints.keys()):
-            if t >= from_tick:
-                del self.checkpoints[t]
-        for t in list(self.stage_gen_by_tick.keys()):
-            if t >= from_tick:
-                del self.stage_gen_by_tick[t]
+        # These four tables are written only by advance_to, up to the old simulation tick.
+        for t in range(from_tick, self.sim.tick+1):
+            self.speculative_effects_discarded += len(self.effects_by_tick.pop(t, ()))
+            self.used_inputs.pop(t, None)
+            self.checkpoints.pop(t, None)
+            self.stage_gen_by_tick.pop(t, None)
 
         self.sim.restore_checkpoint(cp)
         self.advance_to(target_tick, frozen_by_tick=frozen_by_tick)

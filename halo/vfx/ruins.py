@@ -138,10 +138,15 @@ def blocks(model,name):
 
 
 class Demolition:
-    def __init__(self,stage,items,epoch):
+    def __init__(self,stage,items,epoch,*,plan=None):
+        from .. import native_rs
+        from . import fracture_bake
         self.items=items
         q=next(x for x in items if "demolition" in x)
         self.structure=s=Structure(q["demolition"])
+        self.playback=fracture_bake.prepare(s,plan)
+        dll,_=native_rs.choose("rust")
+        self.transform=dll if hasattr(dll,"hrs_rubble_vertices") else None
         self.start=q.get("t",0)
         self.epoch=epoch
         self.ground=stage.world.ground
@@ -233,10 +238,14 @@ class Demolition:
         if self.drawn is not None: self.drawn=-1
 
     def seek(self,t):
-        self.structure.seek(t-self.epoch-self.start)
+        player=self.playback or self.structure
+        player.seek(t-self.epoch-self.start)
 
     def vertices(self):
         a=self.structure.a
+        if self.transform is not None:
+            from ..native_rs import rubble_vertices
+            return rubble_vertices(self.transform,self.local,self.owner,a,self.origin)
         return (np.einsum("ni,nij->nj",self.local,a[self.owner,9:18].reshape(-1,3,3))
                 +a[self.owner,:3]+self.origin)
 
@@ -251,11 +260,13 @@ class Demolition:
                 renderer.show(self.paving.name,True)
             if self.room.name not in renderer.mesh: renderer.add(self.room)
             renderer.show(self.room.name,True)
-        if fresh or self.drawn!=self.structure.frame:
+        # 破断前は固定されたまま。巻き戻したときは静止形を一度だけ送り直す。
+        pose=self.structure.frame if self.structure.broken.any() else 0
+        if fresh or self.drawn!=pose:
             self.rubble.V=self.vertices()
             renderer.add(self.rubble,skip_weld=True)
             if fresh: renderer.show(name,True)
-            self.drawn=self.structure.frame
+            self.drawn=pose
 
     def detach(self,stage):
         if stage.R is not None and not stage._cleared:

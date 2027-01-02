@@ -13,7 +13,12 @@ LIVE_WATCH = 384
 @lru_cache(None)
 def native():
     try:
-        lib = load("contact",SITE/"halo_contact.dll" if sys.platform=="win32" else None)
+        try:
+            lib = load("contact")
+        except Exception:
+            if sys.platform != "win32":
+                raise
+            lib = load("contact", SITE / "halo_contact.dll")
         lib.cloth_budget.argtypes = [ct.c_void_p,ct.c_int]
         lib.cloth_budget.restype = None
         lib.cloth_watch.argtypes = [ct.c_void_p,ct.c_double,ct.c_int]

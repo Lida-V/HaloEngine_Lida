@@ -34,6 +34,33 @@ fn guard(f: impl FnOnce() -> i64) -> i64 {
     catch_unwind(AssertUnwindSafe(f)).unwrap_or(PANIC)
 }
 
+/// 破片ごとの行列を頂点数分に展開せず、局所座標から描画用の世界座標に移す。
+/// # Safety
+/// 入力は順に n×3、n、bodies×27、3 要素。出力は独立した n×3 要素。
+#[no_mangle]
+pub unsafe extern "C" fn hrs_rubble_vertices(
+    points: *const [f64; 3], owners: *const i64, n: usize,
+    states: *const [f64; 27], bodies: usize, origin: *const [f64; 3],
+    output: *mut [f64; 3],
+) -> i64 {
+    guard(|| {
+        let (Some(v), Some(ids), Some(rows), Some(base), Some(dst)) = (unsafe {
+            (view(points, n), view(owners, n), view(states, bodies),
+             view(origin, 1), view_mut(output, n))
+        }) else { return BAD_INPUT };
+        let offset = base[0];
+        for ((&[x, y, z], &owner), p) in v.iter().zip(ids).zip(dst) {
+            let Some(a) = rows.get(owner as usize) else { return BAD_INPUT };
+            for k in 0..3 {
+                let r = x * a[9 + k] + y * a[12 + k] + z * a[15 + k] + a[k] + offset[k];
+                if !r.is_finite() { return BAD_INPUT; }
+                p[k] = r;
+            }
+        }
+        n as i64
+    })
+}
+
 // ---- RS08　静止物の確認図（1方向） ----
 
 struct Raster<'a> {

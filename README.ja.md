@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.1.0.0"><img src="https://img.shields.io/badge/release-v1.1.0.0-e2b86b?style=flat-square" alt="Release v1.1.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.0"><img src="https://img.shields.io/badge/release-v1.2.0.0-e2b86b?style=flat-square" alt="Release v1.2.0.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev/?lang=ja"><img src="https://img.shields.io/badge/%E5%85%AC%E5%BC%8FLP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
@@ -43,7 +43,7 @@
 
 ## LidaHaloEngine とは
 
-**LidaHaloEngine**（`v1.1.0.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
+**LidaHaloEngine**（`v1.2.0.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
 
 - **外部 3D ソフト不要** — Windows は C++ / Direct3D 11、Linux・macOS は SDL_GPU、制御・計算は Python / NumPy / SciPy で動作します。
 - **同一座標空間での一貫計算** — キャラクター、多層衣装、剛体破壊、GPU 流体、気象、光学、48 kHz 音響をすべて同じ空間で連動させます。
@@ -56,7 +56,7 @@
 
 | 領域 | 主なシミュレーション機能 |
 | :--- | :--- |
-| **120 Hz 衣装・軟体物理** | 固定刻みの布・髪慣性スウェイと、スカート・袖・マント・髪の多層 IPC 接触補正。局所軟体弾性、手・指の皮膚沈み込み、服の支持・肌追従を一貫計算。 |
+| **120 Hz 衣装・軟体物理** | 3 OS 対応ネイティブ多層クロス交差ソルバーを標準同梱（Windows `bin/halo_contact.dll` ＋ Linux/macOS `libhalo_contact.so`/`.dylib`、セットアップ不要）。固定刻みの布・髪慣性スウェイ・多層 IPC 接触補正、`halo cloth-action`（腰ローカル 60 Hz 事前ベイク → ゲーム内 120 Hz 球面補間、`play.cloth/`）、およびカット単位の物理ベイクキャッシュ `film_bake`（髪・布・軟体・VFX・120 Hz 破砕、Rust 高速化）を搭載。 |
 | **全身筋骨格・重心力学モーション** | **24 体節・122 筋の全身筋骨格計算**（`halo.wholebody`：キャッチ・把持・握り直し・反力伝達）。接地位置と床反力からの重心軌道計算、骨盤・胸郭・肩甲骨の連動、自然な指振り、坂道への靴底追従、交差回避付きペアダンス手つなぎ、剣戟・戦闘・日用小物操作。 |
 | **剛体力学・構造破壊** | シード再現可能な 120 Hz 逐次インパルス剛体・ジョイント計算（倍精度ソルバー選択可）。建物崩落、破片の飛散・衝突・静止、クレーターおよび地形変形。 |
 | **GPU 浅水波・積雪・降雨** | 勾配駆動の河川流、海岸の浅水波・砕波泡、動体と水面の GPU 連成、動的積雪・濡れ表現、足跡による雪面・地面変形、屋根・髪・裾への降雨衝突、風場と草の押し分け。 |
@@ -74,7 +74,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # 最初に実行：全13領域の機能・収録アセット一覧（依存不要）
 python -m pip install -r requirements.txt
-python -m halo version          # 現在のバージョン確認 (1.1.0.0)
+python -m halo version          # 現在のバージョン確認 (1.2.0.0)
 python -m halo doctor --run     # OS ごとの利用可能機能・不足項目を診断
 ```
 
@@ -111,7 +111,7 @@ Python 3.13、Tk、SDL3、Vulkan、動画用の FFmpeg を用意し、上と同�
 | スタジオ / ツール | ランチャー | コマンド | 用途 |
 | :--- | :--- | :--- | :--- |
 | <img src="assets/ui/cards/motion.png" width="22" align="absmiddle" /> **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | モーション編集・演技・関節破綻検査 |
-| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | カット構成・カメラ・表情・動画出力 |
+| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | カット構成・**Reframe**（カメラ経路・4 種特殊レンズ投影・AI 演出矢印）・非破壊 **カット編集**（`halo cut`）・表情・動画出力（EN / JA / 中文） |
 | <img src="assets/ui/cards/layout.png" width="22" align="absmiddle" /> **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | 地形彫刻・河川・道路・橋・配置・天候編集 |
 | <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio projects/sound_studio --open` | 48 kHz 空間音響・効果音ミキシング（ブラウザ UI） |
 | <img src="assets/ui/cards/vfx.png" width="22" align="absmiddle" /> **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | 斬撃・炎・流体・地形破壊・建物崩落 VFX |
@@ -131,6 +131,8 @@ python -m halo movie ../LidaHaloProjects/my_character        # 動画レンダ�
 python -m halo play projects/treasure                        # プレイ可能デモ（WASD・ドラッグ・ホイール）
 python -m halo export ../LidaHaloProjects/my_character       # 骨・表情付き GLB 出力（--motion, --scene, --mode standard|replay）
 python -m halo package ../LidaHaloProjects/my_character      # 単体ゲームアプリにパッケージ化
+python -m halo cloth-action ../LidaHaloProjects/my_character # ゲーム用 60 Hz スカート揺れを事前ベイク（play.cloth/）
+python -m halo cut extract input.mp4 out_cut                 # 非破壊カット編集（edit|join|speed|titles|inset|mp4|info）
 python -m halo params                                        # project.json の設計値一覧と範囲
 ```
 
@@ -233,6 +235,7 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 - **`python -m halo capabilities`**（[docs/CAPABILITIES.md](docs/CAPABILITIES.md)） — 外部パッケージ不要の初回確認コマンド。**内蔵 13 領域・9 スタジオ・車輪の再発明防止ルール・動的アセット一覧**を一括表示します（`--json`・`--lang en|ja|zh`・`--check`）。
 - **`AGENTS.md` / `CLAUDE.md` / `.cursorrules` / `.github/copilot-instructions.md`** — 初回に必ず `halo capabilities` を実行させる指示書に加え、外部 3D ソフト不要ルール、主要 CLI、モデリング方針、権利ガード、4 方向＋無地目視チェック手順を収録。
 - **`.agents/skills/lida-halo-engine/SKILL.md`** — `.agents/skills/` 自動読込ツール向けのスキル定義。
+- **映像編集パイプライン強化（`v1.2.0.0`）：** Film Studio にカット別 **Reframe**（`follow`/`fixed`/`path` カメラ経路、人物オフセット/回転、AI 演出矢印・メモ、4 種特殊レンズ投影 `fisheye` 等距離 / `circular` / `stereographic` / `cylindrical`、`halo notes --shot <N> --ask`）と、非破壊 **カット編集** 第 5 タブ・**`halo cut`** CLI（`extract`/`edit`/`join`/`speed`/`titles`/`inset`/`mp4`/`info`：動画切り出し・トリム/並替/クロスフェード結合・変速/逆再生/静止・UTF-8 SRT 字幕焼込・PiP 合成）を統合し、**EN / JA / 简体中文** にフル対応しました。
 
 ---
 
@@ -257,7 +260,7 @@ Windows・Linux・macOS 向けに C++ / C / Rust / HLSL ソースとビルドス
 ## ライセンス・商用利用（FANBOX）・Tripo パートナー特典
 
 - **無料版・非商用利用：** **GitHub** より無償で入手できます — **https://github.com/Lida-V/HaloEngine_Lida**
-- **商用利用：** 公式 **FANBOX** にて **個人商用ライセンス** または **法人商用ライセンス** の取得が必要です — **https://lida-vt.fanbox.cc/plans**
+- **商用利用：** 公式 **FANBOX** にて **個人商用ライセンス** または **法人商用ライセンス** の取得が必要です — **[https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)**
   - **1 回の支援**で **`v1.x.y.z`** の全アップデートが含まれます（**`v2.0.0.0` 以降**は別途更新。継続課金不要）。
   - 商用利用の範囲は本エンジンを用いた**作品制作**（3D モデル・画像・動画・音声・ゲーム等）に限ります。
   - 内部ツール・モジュールを組み込んだアプリ・ツール開発は出典（**`LidaHaloEngine`**）の記載が必須です。**エンジン自体や内部ツール・モジュールを組み込んだ別ツール・アプリ・サービスの販売は禁止**です（商用ライセンスの有無を問いません）。

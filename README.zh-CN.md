@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.1.0.0"><img src="https://img.shields.io/badge/release-v1.1.0.0-e2b86b?style=flat-square" alt="Release v1.1.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.0"><img src="https://img.shields.io/badge/release-v1.2.0.0-e2b86b?style=flat-square" alt="Release v1.2.0.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev/?lang=zh"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
@@ -43,7 +43,7 @@
 
 ## 为什么选择 LidaHaloEngine？
 
-**LidaHaloEngine**（`v1.1.0.0`）将角色创作、世界构建、多物理场仿真、流体特效、空间音频、精密 CAD、影视制作以及独立游戏打包集成于**同一个自包含引擎**，同时面向交互式创作与 AI 编程智能体。
+**LidaHaloEngine**（`v1.2.0.0`）将角色创作、世界构建、多物理场仿真、流体特效、空间音频、精密 CAD、影视制作以及独立游戏打包集成于**同一个自包含引擎**，同时面向交互式创作与 AI 编程智能体。
 
 - **零外部 3D 软件依赖** — Windows 采用原生 C++ / Direct3D 11，Linux 与 macOS 采用 SDL_GPU，编排与计算基于 Python / NumPy / SciPy。
 - **统一坐标空间协同求解** — 角色、多层布料、刚体破坏、GPU 流体、天气、光学与 48 kHz 物理音频在同一世界空间中实时耦合。
@@ -56,7 +56,7 @@
 
 | 领域 | 核心仿真能力 |
 | :--- | :--- |
-| **120 Hz 布料、头发与软体** | 固定步长布料惯性、垂坠与头发摆动，支持裙装/袖口/披风/头发的多层 IPC 接触修正；局部软体弹性、手指/皮肤压痕、服装支撑与平滑肌衣跟随。 |
+| **120 Hz 布料、头发与软体** | 内置零配置 3 系统原生多层布料穿插求解器（Windows `bin/halo_contact.dll` 与 Linux/macOS `libhalo_contact.so`/`.dylib`）；固定步长惯性垂坠与多层 IPC 接触修正；`halo cloth-action`（腰部局部 60 Hz 预烘焙 → 游戏 120 Hz 球面插值，`play.cloth/`）；分镜级物理烘焙缓存 `film_bake`（头发、布料、软体、VFX 与 120 Hz 破碎段，Rust 加速碎片变换）。 |
 | **24 体节 / 122 肌全身筋骨与动作** | 24 体节 / 122 块肌肉全身筋骨格求解器（接物、抓握、换握、反力传递）；基于落点与地面反力的质心步态、坡面鞋底贴合、双人舞防穿插牵手、剑戟格斗与日常道具交互。 |
 | **120 Hz 刚体与结构破坏** | 种子可复现的 120 Hz 序贯冲量刚体与关节动力学（可选双精度求解器）；建筑崩塌、碎片飞散/碰撞/静止以及弹坑/地形变形。 |
 | **GPU 浅水波、积雪与降雨** | 坡度驱动河流、海岸浅水波与碎浪泡沫、运动物体与水体 GPU 耦合；动态积雪与浸湿、可变形雪地/地面足迹、屋顶/头发/裙摆降雨碰撞、风场与草地拨动。 |
@@ -73,7 +73,7 @@
 git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m pip install -r requirements.txt
-python -m halo version          # 查看当前版本 (1.1.0.0)
+python -m halo version          # 查看当前版本 (1.2.0.0)
 python -m halo doctor --run     # 检测当前系统就绪状态与可选功能
 ```
 
@@ -110,7 +110,7 @@ sh engine/HaloStudio.sh
 | 工作室 / 工具 | 启动器 | 命令 | 主要功能 |
 | :--- | :--- | :--- | :--- |
 | <img src="assets/ui/cards/motion.png" width="22" align="absmiddle" /> **Motion Studio** | `MotionStudio.cmd` | `python -m halo motion-studio --gui` | 动作编辑、表演时间轴、物理与关节破损检查 |
-| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | 镜头编排、电影机位、口型表情与视频导出 |
+| **Film Studio** | `FilmStudio.cmd` | `python -m halo.film.studio` | 镜头编排、**Reframe**（运镜路径、4 种特殊镜头投影、AI 指示箭头）、非破坏**片段剪辑**（`halo cut`）、口型表情与视频导出（EN / JA / 中文） |
 | <img src="assets/ui/cards/layout.png" width="22" align="absmiddle" /> **World Studio** | `WorldStudio.cmd` | `python -m halo world-studio` | 地形雕刻、河流、道路、桥梁、散布与气候 |
 | <img src="assets/ui/cards/sound.png" width="22" align="absmiddle" /> **Sound Studio** | `SoundStudio.cmd` | `python -m halo.acoustics.studio projects/sound_studio --open` | 48 kHz 空间音频、模态音效与混音（浏览器界面） |
 | <img src="assets/ui/cards/vfx.png" width="22" align="absmiddle" /> **VFX Desk** | `VFX.cmd` | `python -m halo vfx crescent --edit` | 斩击、火焰、流体、地形破裂与建筑爆破特效 |
@@ -141,6 +141,8 @@ python -m halo movie ../LidaHaloProjects/my_character        # 渲染动画视�
 python -m halo play projects/treasure                        # 实时可玩演示（WASD、拖拽、滚轮）
 python -m halo export ../LidaHaloProjects/my_character       # 导出带骨骼 GLB（--motion, --scene, --mode standard|replay）
 python -m halo package ../LidaHaloProjects/my_character      # 打包为独立可执行应用
+python -m halo cloth-action ../LidaHaloProjects/my_character # 预烘焙 60 Hz 裙摆（play.cloth/）供 120 Hz 游戏插值
+python -m halo cut extract input.mp4 out_cut                 # 非破坏片段剪辑（edit|join|speed|titles|inset|mp4|info）
 python -m halo params                                        # 查看 project.json 参数说明
 ```
 
@@ -244,6 +246,7 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 - **`.agents/skills/lida-halo-engine/SKILL.md`** — 供支持 `.agents/skills/` 自动发现的工具直接加载。
 - **`.cursorrules` / `.github/copilot-instructions.md`** — 自动接入常见编辑器 AI 助手。
 - **全功能目录：** [`docs/CAPABILITIES.md`](docs/CAPABILITIES.md)。
+- **影视剪辑流水线升级（`v1.2.0.0`）：** Film Studio 现已集成逐镜 **Reframe**（`follow`/`fixed`/`path` 运镜路径、角色偏移/朝向、AI 指示箭头与备注、4 种特殊镜头投影：`fisheye` 等距 / `circular` / `stereographic` / `cylindrical`、`halo notes --shot <N> --ask`）及非破坏**片段剪辑**第 5 标签页 / **`halo cut`** CLI（`extract`/`edit`/`join`/`speed`/`titles`/`inset`/`mp4`/`info`：抽帧提取、裁剪/重排/叠化拼接、变速/倒放/定格、UTF-8 SRT 字幕烧录、画中画叠加与 MP4 导出），全面支持 **EN / JA / 简体中文**。
 
 ---
 
@@ -268,7 +271,7 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 ## 许可证、商用许可（FANBOX）与 Tripo 合作伙伴福利
 
 - **免费版 / 非商用：** 从 **GitHub** 免费获取 — **https://github.com/Lida-V/HaloEngine_Lida**
-- **商用许可：** 需通过官方 **FANBOX** 获取**个人商用许可证**或**企业商用许可证** — **https://lida-vt.fanbox.cc/plans**
+- **商用许可：** 需通过官方 **FANBOX** 获取**个人商用许可证**或**企业商用许可证** — **[https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)**
   - **1 次赞助**即可持续涵盖全部 **`v1.x.y.z`** 更新（`v2.0.0.0+` 需更新许可证，v1.x 无需持续订阅）。
   - 商用范围限于使用本引擎进行的**作品制作**（3D 模型、图像、视频、音频、游戏等）。
   - 集成引擎内部工具或模块的应用/工具必须注明来源 **`LidaHaloEngine`**；**即使持有商用许可证，也禁止出售集成引擎本体或内部工具/模块的其他工具、应用或服务。**

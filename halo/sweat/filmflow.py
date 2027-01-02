@@ -26,6 +26,8 @@ class Film:
         self.replenished = 0.
         self.drainage = None
         self.masked = 0.
+        self.held = 0.
+        self.held_face = None
         self.hidden_faces = None
 
     def clear_hidden(self,bead_mass=0.):
@@ -146,12 +148,18 @@ class Film:
             self.moved += abs(dm).sum()
         self.thickness = self.kg/(rho*area)
 
+    def stored(self):
+        if not self.held: return self.kg
+        total = self.kg.copy()
+        total[self.held_face] += self.held
+        return total
+
     def balance(self,beads):
-        residual = self.kg.sum()+beads.sum()+self.lost+self.removed+self.exported-self.incoming
+        residual = self.kg.sum()+self.held+beads.sum()+self.lost+self.removed+self.exported-self.incoming
         self.last_error = max(self.last_error,abs(residual))
         if not np.isfinite(residual) or self.last_error>1e-10 or self.kg.min()<-1e-15:
             raise ArithmeticError("水膜と滴の質量収支を確認してください")
-        return dict(film_g=self.kg.sum()*1000,beads_g=beads.sum()*1000,
+        return dict(film_g=(self.kg.sum()+self.held)*1000,beads_g=beads.sum()*1000,
                     source_g=self.incoming*1000,removed_g=self.removed*1000,masked_g=self.masked*1000,
                     departed_g=self.lost*1000,transport_g=self.moved*1000,
                     export_g=self.exported*1000,refill_g=self.replenished*1000,

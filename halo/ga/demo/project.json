@@ -1,0 +1,29 @@
+{
+  "halo": 1,
+  "name": "潮待ち",
+  "character": {"from": "lida"},
+  "world": {
+    "ground": {"type": "grass", "size": 40, "flat": 12, "hills": 0},
+    "items": [
+      {"type":"rock", "at":[2.5,1], "size":1.35, "color":"#536d86"},
+      {"type":"water", "at":[0,12], "size":6, "depth":1.5, "color":"#3fa9c4"}
+    ]
+  },
+  "game": {
+    "title": "潮待ち",
+    "goal": {"reach":[-3.5,4.5]},
+    "talks": [
+      {"id":"whale", "at":[0,0], "speaker":"港の少女", "text":"あの子を起こすの？",
+       "choices":[{"text":"起こす", "set":{"wake":true}}, {"text":"そっとしておく", "set":{"wake":false}}]},
+      {"id":"wake", "at":[0,0], "text":"水辺の岩が傾いた。", "when":{"wake":true}},
+      {"id":"quiet", "at":[0,0], "text":"波の音まで消えた。", "when":{"wake":false}},
+      {"id":"again", "at":[0,3], "text":"……もう起きてるの？", "visits":{"quiet":1}}
+    ],
+    "scene": {
+      "span": 1.22,
+      "hinges":[{"part":"world.rock","pivot":[2.5,1,0],"axis":[0,1,0],"degrees":55,"when":{"wake":true}}],
+      "focus":[{"at":[2.5,1,0.45],"radius":3.5,"distance":2.8}],
+      "paint":{"cell":2,"layers":[[3,3,3,3,3],[3,3,3,3,3],[3,3,3,2,3],[3,3,3,3,3],[3,1,1,1,3],[1,1,1,1,1]]}
+    }
+  }
+}

@@ -35,7 +35,7 @@ def _serialize_item_or_foe(d: dict[str, Any]) -> dict[str, Any]:
             out[k] = v.item()
         elif isinstance(v, np.bool_):
             out[k] = bool(v)
-        elif isinstance(v, list):
+        elif isinstance(v, (list, dict)):
             out[k] = copy.deepcopy(v)
         else:
             out[k] = v
@@ -50,9 +50,10 @@ def _deserialize_item_or_foe(d: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _serialize_rules(rules: game.Rules) -> dict[str, Any]:
+def _serialize_rules(rules: game.Rules, *, checkpoint=False) -> dict[str, Any]:
+    # A fixed tick reads the stage definition. Never share it with a public snapshot.
     return {
-        "g": copy.deepcopy(rules.g),
+        "g": rules.g if checkpoint else copy.deepcopy(rules.g),
         "time": float(rules.time),
         "life": int(rules.life),
         "got": int(rules.got),
@@ -65,6 +66,8 @@ def _serialize_rules(rules: game.Rules) -> dict[str, Any]:
         "next_stage": copy.deepcopy(rules.next_stage),
         "active_talk": copy.deepcopy(rules.active_talk),
         "notice": copy.deepcopy(rules.notice),
+        **({"variables": dict(rules.variables)} if rules.variables else {}),
+        **({"scene_state": copy.deepcopy(rules.scene_state)} if rules.scene_state else {}),
         "talk_log": list(rules.talk_log),
         "items": [_serialize_item_or_foe(x) for x in rules.items],
         "foes": [_serialize_item_or_foe(x) for x in rules.foes],
@@ -115,6 +118,34 @@ def _check_progress(snap):
             or not 0 < notice["left"] < float("inf")):
         raise ValueError("保存した通知の内容・残り時間が不正です")
 
+    from ..ga.story import flags
+    state = snap.get("scene_state", {})
+    scene = g.get("scene", {})
+    if not isinstance(state, dict) or set(state) - {"radius","sounds"}:
+        raise ValueError("invalid scene state")
+    radius = state.get("radius", .22)
+    if type(radius) not in (int,float) or not .22 <= radius <= scene.get("span",.22):
+        raise ValueError("invalid collision radius")
+    sounds = state.get("sounds", {})
+    if not isinstance(sounds, dict) or any(
+            k not in {str(i) for i in range(len(scene.get("beacons", [])))}
+            or type(v) not in (int,float) or not 0 <= v <= 1.21 for k,v in sounds.items()):
+        raise ValueError("invalid sound timer")
+    if any("choices" in q or "visits" in q or "when" in q for q in g.get("talks", [])):
+        talks = g["talks"]
+        rows = snap.get("talks")
+        if (not isinstance(rows,list) or len(rows) != len(talks)
+                or any(not isinstance(row,dict) or any(
+                    json.dumps(row.get(k), sort_keys=True) != json.dumps(v, sort_keys=True)
+                    for k,v in spec.items()) or ({"when","choices","visits"} & row.keys()) - spec.keys()
+                    for row,spec in zip(rows,talks))):
+            raise ValueError("保存した分岐が会話の設定と一致しません")
+        ids = {q["id"] for q in talks}
+        if not isinstance(snap.get("talk_log"),list) or any(
+                not isinstance(k,str) or k not in ids for k in snap["talk_log"]):
+            raise ValueError("保存した会話履歴が不正です")
+    if not flags(snap.get("variables", {})):
+        raise ValueError("保存した会話変数が不正です")
     talk = snap["active_talk"]
     if talk is not None:
         if (not isinstance(talk, dict) or type(talk.get("index")) is not int
@@ -140,7 +171,10 @@ def _restore_rules(rules: game.Rules, snap: dict[str, Any]) -> None:
     rules.next_stage = copy.deepcopy(snap["next_stage"])
     rules.active_talk = copy.deepcopy(snap["active_talk"])
     rules.notice = copy.deepcopy(snap["notice"])
+    rules.variables = dict(snap.get("variables", {}))
+    rules.scene_state = copy.deepcopy(snap.get("scene_state", {}))
     rules.talk_log = list(snap["talk_log"])
+    rules.visits = game.Counter(rules.talk_log)
     rules.items = [_deserialize_item_or_foe(x) for x in snap["items"]]
     rules.foes = [_deserialize_item_or_foe(x) for x in snap["foes"]]
     rules.portals = [_deserialize_item_or_foe(x) for x in snap["portals"]]
@@ -243,7 +277,7 @@ class QuestSession:
 
     def _capture_full_state(self, *, checkpoint=False) -> dict[str, Any]:
         return {
-            "rules": _serialize_rules(self.rules),
+            "rules": _serialize_rules(self.rules, checkpoint=checkpoint),
             "scene": self.scene.to_dict(),
             "runtime": self.runtime.snapshot(),
             "events": self.events.snapshot(),
@@ -346,6 +380,7 @@ class QuestSession:
         *,
         falling: bool = False,
         interact: bool = False,
+        choice: int | None = None,
         sink: Callable[[Effect], Any] | None = None,
         stage_loader: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None,
         prepare_stage: Callable[[dict[str, Any]], Any] | None = None,
@@ -374,7 +409,7 @@ class QuestSession:
             try:
                 self.pos = pos_arr.copy()
                 raw = self.rules.step(pos_arr, 1 / self.tick_hz, falling=falling,
-                                      interact=interact, elapsed=stage_tick / self.tick_hz)
+                                      interact=interact, elapsed=stage_tick / self.tick_hz, choice=choice)
                 self._stage_events(tx, raw, old)
                 staged_names = list(raw)
                 portal_info = self.rules.next_stage if "portal" in raw else None
@@ -496,6 +531,8 @@ class QuestSession:
                 i = next(portals)
                 p = r.portals[i]
                 tx.stage(name, f"portal:{i}", dict(target=p["target"], label=p["label"]))
+            elif name in ("choice_a", "choice_b"):
+                tx.stage(name, f"talk:{prev['id']}", dict(id=prev["id"]))
             elif name == "talk" and advance:
                 tid = prev["id"]
                 tx.stage("talk_advance", f"talk:{tid}", dict(id=tid, page=r.active_talk["index"]+1))

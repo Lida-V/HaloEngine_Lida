@@ -205,7 +205,7 @@ def build(w, folder=None):
     if cuts:
         G.cuts = Cuts(cuts)
         G.mods.append(G.cuts)
-    if g["type"] != "none": _ground(S, G, M("ground"), paths, lakes, leafy)
+    if g["type"] != "none": _ground(S, G, M("ground"), paths, lakes, leafy, w.get("_game_paint"))
     # 4. 部品
     near = sorted([p for p in put if p[0]["type"] in ("tree", "cherry", "pine") and p[5]], key=lambda p: np.hypot(p[1], p[2])); rank = {id(p): i for i, p in enumerate(near)}; group = {}
     for p in put:
@@ -394,8 +394,25 @@ def _snow(m, lo=.42, hi=.62):
     N = m.normals(); skip = np.array([x in ("glow", "glass", "crystal", "iron") for x in m.names]); f = np.zeros(len(m.V), bool); f[m.T[~skip[m.m]].ravel()] = True; w = (ss(lo, hi, N[:, 2]) * f)[:, None]; return m.set(C=m.C * (1 - w) + w * color("#f2f6fd"))
 
 
-def _ground(S, G, m, paths, lakes, leafy):
+def _paint_cells(vertices, colors, paint):
+    # Only inspect vertices covered by the grid. Out-of-bounds and protected land retain their colors.
+    from ..core.geom import lin
+    layer = np.asarray(paint["layers"], dtype=np.uint8)
+    h,w = layer.shape
+    x,y = (vertices[:,:2] / paint["cell"]).T
+    keep = np.flatnonzero((x >= -w*.5) & (x < w*.5) & (y >= -h*.5) & (y < h*.5))
+    i = np.minimum((y[keep]+h*.5).astype(int),h-1)
+    j = np.minimum((x[keep]+w*.5).astype(int),w-1)
+    kinds = layer[i,j]
+    for n,tone in enumerate(("#466863","#ceb38e","#786e69")):
+        idx = keep[kinds==n]
+        colors[idx] = .15*colors[idx]+.85*lin(tone)
+
+
+def _ground(S, G, m, paths, lakes, leafy, paint=None):
     V, T = G.mesh(); N = normals(V, T); C = G.paint(V, N); c = V[T].mean(1); r = np.hypot(c[:, 0], c[:, 1]); t = G.type; k = np.full(len(T), {"grass": "ground", "stone": "stoneground", "sand": "sand", "snow": "snow"}[t], object); far = {"sand": "farsand", "snow": "farsnow"}.get(t, "far"); k[r > 170] = far
+    if paint:
+        _paint_cells(V,C,paint)
     if t == "stone": k[(r > G.flat * 1.3 + 2) & (r <= 170)] = "ground"
     for p in paths: k[p.near(c[:, 0], c[:, 1])[0] < p.w / 2 + .07] = "earth" if p.kind == "dirt" else "stoneground"
     for l in lakes: k[(l.q(c[:, 0], c[:, 1]) < 1.06)] = "sand" if t != "snow" else "snow"

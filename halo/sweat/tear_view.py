@@ -83,10 +83,22 @@ class TearView:
                 center = points.mean(0)
                 to_eye = unit(eye-center)
                 if to_eye@pool.forward<.45: continue
-                x = unit(np.cross([0.,0.,1.],pool.forward))
-                z = np.cross(pool.forward,x)
+                x,z = pool.right,pool.up
                 w = np.ptp((points-center)@x)
                 if not .005<w<.08: continue
+                # 反射点付近の涙膜を球冠上で標本化。薄くなった場所は光沢を弱める。
+                film = pool.ocular.film
+                u,vv = .5,-.3
+                sin = film.aperture/film.radius
+                scale = (1.+np.sqrt(1.-sin**2))/(1.+np.sqrt(1.-sin**2*(u*u+vv*vv)))
+                m = len(film.mask)//2
+                row,col = round(m*(1.-vv*scale)),round(m*(1.+u*scale))
+                region = np.s_[k,row-1:row+2,col-1:col+2]
+                h = film.height[region]*film.exposure[region]
+                strength *= np.sqrt(np.clip(h.mean()/film.coating,0.,1.))
+                # 局所的に脂質が薄い場所の光点を弱める演出補正。
+                strength *= .83+.17*np.clip(film.lipid_nm[region].mean()/60.,0.,1.)
+                if strength<.02: continue
                 q = center+x*(.25*w)-z*(.15*w)
                 # 角膜の丸みに沿って反射光を置く。
                 near = points[np.argsort(np.linalg.norm(points-q,axis=1))[:5]]
@@ -113,7 +125,7 @@ class TearView:
             path = pool.path[k]
             if len(path)<2: continue
             path = sorted(path,key=lambda row:row[3])
-            raw = np.array([w@v[d.tri[i]] if i>=0 else v[pool.roots[k]]+pool.forward*.0026
+            raw = np.array([w@v[d.tri[i]] if i>=0 else pool.root_point(k,v)+pool.forward*.0026
                             for _,i,w,gen,_ in path])
             dist = np.linalg.norm(np.diff(raw,axis=0),axis=1)
             keep = (dist>.00002)&(dist<.012)&(np.diff([row[3] for row in path])==0)
@@ -126,6 +138,7 @@ class TearView:
             width = np.zeros(99)
             age = pool.last-np.array([x[0] for x in path[:-1]])
             width[:n] = .00039*gain*keep*np.maximum(0,1.-age/2)*(.89+.11*np.cos(age*11))
+            width[:n] *= [pool.wiper.fade(row) for row in path[:-1]]
             a[:n] -= unit(b[:n]-a[:n])*width[:n,None]*.03
             b[:n] += unit(b[:n]-a[:n])*width[:n,None]*.03
             right = unit(np.cross(b-a,pool.forward))*width[:,None]

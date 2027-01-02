@@ -97,6 +97,8 @@ class Contacts:
                 p = center + (v/dist if dist > 1e-10 else np.array([1., 0.])) * gap
                 changed = True
             if not changed: break
+        if hasattr(self, "hinges"):
+            p = self.hinges.push(p,radius,height,lift)
         for room in self.rooms:
             p = room.push(p, radius, height, lift)
         return p
@@ -144,12 +146,12 @@ SOFT_PARTS = {"world.ground", "world.lawn", "world.grass", "world.flowers", "wor
 SOFT_MATS = {"leaf", "puff", "leafsolid", "blade", "petal", "flake", "firefly", "foam", "glow", "glass"}
 
 
-def solid_tree(world):
+def solid_tree(world, exclude=()):
     """置いてある固い物の面 → (動く物の CameraMeshes, 止まっている物の Tree か None)"""
     from ..core.geom import Tree
     moving = CameraMeshes(world); V, T, o = [], [], 0
     for p in getattr(world, "parts", ()):
-        if p.name in SOFT_PARTS or p.name.startswith(("world.water", "world.petals")): continue
+        if p.name in exclude or p.name in SOFT_PARTS or p.name.startswith(("world.water", "world.petals")): continue
         p = moving.geometry(p)
         keep = np.array([m.role not in ("water", "flat") and m.alpha >= .8 and m.name not in SOFT_MATS for m in p.mats])
         if not keep.any(): continue

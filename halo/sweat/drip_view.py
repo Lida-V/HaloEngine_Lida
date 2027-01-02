@@ -29,6 +29,7 @@ class View:
     def __init__(self,layer,args):
         from .render import mesh
         self.d = layer.drops
+        self.src = getattr(layer,"water",None)
         self.shot,self.yaw,self.framing = args.shot,args.yaw,args.framing
         self.target = None
         self.parts = {}
@@ -52,6 +53,15 @@ class View:
     def camera(self,P,f,p):
         if self.shot=="face": return
         tip,g = self.d.pendant,self.d.ground
+        if self.src and self.shot=="floor" and self.src.level is None:
+            src = self.src
+            focus = (src.nozzle if src.opt.shower else src.head).copy()
+            focus[2] = g.z+.14
+            c = P.cams[0]
+            dist = .32/(self.framing*np.tan(np.radians(.5*c.fov(f))))
+            c.eye[f],c.view[f] = orbit(focus,self.yaw,32.,dist)
+            c.point[f] = focus
+            return
         if tip:
             center,anchor,angle = p[tip.j],tip.anchor,tip.angle
             sources = ("nose","chin")
@@ -60,7 +70,7 @@ class View:
             k = int(pool.factor[0]==0)
             slots = pool.slots[k]
             active = slots[self.d.mass[slots]>0]
-            anchor = self.d.last[pool.roots[k]]
+            anchor = pool.root_point(k,self.d.last)
             center = p[active[0]] if len(active) else anchor
             angle = np.degrees(np.arcsin(np.clip(-pool.forward[2],-1,1)))
             sources = (("tear_left","tear_right")[k],)

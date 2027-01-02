@@ -23,7 +23,7 @@ SOURCES = dict(contact=("engine/halo_contact.cpp", SHIM), rubble=("engine/halo_r
                audio_mix=("engine/halo_audio_mix.cpp", "engine/halo_echo.cpp", "engine/halo_audio_fft.cpp", "engine/halo_audio_fft.h", "engine/halo_echo_mesh.inl", SHIM, *PFFFT),
                hearing=("engine/halo_hearing.cpp",),      # 立体音響（AU114〜119）
                sound=("engine/halo_sound_sdl.cpp",))      # 音の再生。Windows は halo_core.dll の XAudio2
-WINDOWS = dict(contact="work/geo4/local/halo_contact.dll", rubble="bin/halo_rubble.dll", pierce="bin/halo_pierce.dll", scan="bin/halo_scan.dll", footprint="work/OS07/halo_footprint.dll", audio_mix="bin/halo_audio_mix.dll", hearing="bin/halo_hearing.dll",
+WINDOWS = dict(contact="bin/halo_contact.dll", rubble="bin/halo_rubble.dll", pierce="bin/halo_pierce.dll", scan="bin/halo_scan.dll", footprint="work/OS07/halo_footprint.dll", audio_mix="bin/halo_audio_mix.dll", hearing="bin/halo_hearing.dll",
                sound="work/OS07/halo_sound.dll")       # Windows 用は照合だけに使う
 HOW = dict(contact="engine/build_contact.cmd", rubble="engine/build_rubble.cmd", pierce="engine/build_pierce.cmd", scan="engine/build_scan.cmd", footprint="python engine/build_native.py footprint", audio_mix="engine/build_audio.cmd", hearing="engine/build_hearing.cmd", sound="python engine/build_native.py sound")
 TARGETS = ("linux-amd64", "darwin-arm64")
@@ -40,7 +40,12 @@ def digest(name):
 def path(name, here=None):
     here = here or target()
     if here.startswith("win32"):
-        return ROOT / WINDOWS[name]
+        p = ROOT / WINDOWS[name]
+        if name == "contact" and not p.is_file():
+            legacy = ROOT / "work/geo4/local/halo_contact.dll"
+            if legacy.is_file():
+                return legacy
+        return p
     return PLACE / here / f"libhalo_{name}{'.dylib' if here.startswith('darwin') else '.so'}"
 
 

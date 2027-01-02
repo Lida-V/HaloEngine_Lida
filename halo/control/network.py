@@ -54,7 +54,11 @@ def _identity(game, peers, project, options):
         from .stages import Stages
         stages = options["stage_loader"] = Stages(project, game)
     design = stages.manifest if stages else game
-    return ids, sha256(_json([WIRE, ids, design])).hexdigest(), stages
+    # Avoid silently dropping choices on older clients.
+    games = stages.games if stages else [game]
+    enhanced = any(g.get("scene") or any({"choices","when","visits"} & q.keys()
+                   for q in g.get("talks", [])) for g in games)
+    return ids, sha256(_json([2 if enhanced else WIRE, ids, design])).hexdigest(), stages
 
 
 def _commit(node, rows, expected=None):
@@ -215,8 +219,8 @@ class Client:
             self.node, self.reader, self.writer = node, reader, writer
             return node.confirmed_tick
 
-    async def step(self, pos, *, falling=False, interact=False):
-        return (await self.steps([dict(pos=pos, falling=falling, interact=interact)]))[0]
+    async def step(self, pos, *, falling=False, interact=False, choice=None):
+        return (await self.steps([dict(pos=pos, falling=falling, interact=interact, choice=choice)]))[0]
 
     async def steps(self, inputs, *, motion=None):
         """すでに操作済みの1〜8刻みを一括送信。判定と照合は毎刻行う。"""

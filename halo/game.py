@@ -9,6 +9,8 @@
 勝ち：goal に書いたことを全部満たす（collect 集めた数、defeat 倒した数、survive 逃げ切る秒、reach 着く場所。reach は、ほかを満たすと現れる）
 負け：体力が 0、または time が切れる。slime は上から踏むと倒せる。ghost は倒せない"""
 import math
+from collections import Counter
+from .ga.story import available
 import numpy as np
 from .core.geom import *
 from .spec import SpecError
@@ -67,6 +69,8 @@ class Rules:
                         else: raise SpecError(f"game.{k}[{n}]: 置ける場所が見つかりません。radius を広げるか count を減らしてください")
                     used.append(p); c = dict(kind=q["kind"], p=p, size=q["size"], color=q["color"] or COLORS[q["kind"]], on=True, phase=float(rng.uniform(0, 6.28)))
                     out.append(c if k == "items" else c | dict(home=p.copy(), speed=q["speed"], sight=q["sight"], yaw=float(rng.uniform(-180, 180)), chase=False, to=p.copy(), rest=float(rng.uniform(0, 2)), hop=float(rng.uniform(0, 1)), flat=0.))
+        s.variables, s.visits = {}, Counter()
+        s.scene_state = {}
         s.portals, s.talks = [], []
         for n, q in enumerate(g.get("portals", ())):
             if not s.open(*q["at"]): raise SpecError(f"game.portals[{n}].at: 始まりの場所から歩いて行けません。いちばん近い行ける所は {s.open.near(q['at'])}")
@@ -89,6 +93,19 @@ class Rules:
         if s.notice is not None:
             return dict(kind="notice", id=None, speaker=s.notice["speaker"], text=s.notice["text"], page=1, pages=1)
         return None
+
+    def options(s):
+        t = s.active_talk
+        if t and t["index"] == len(t["lines"]) - 1:
+            return next((q.get("choices") for q in s.talks if q["id"] == t["id"]), None)
+
+    def choose(s, choice):
+        options = s.options()
+        if not options or type(choice) is not int or choice not in (0, 1):
+            raise ValueError("invalid conversation choice")
+        s.variables.update(options[choice]["set"])
+        s.active_talk = None
+        return ("choice_a", "choice_b")[choice]
 
     def advance_talk(s):
         """表示中の会話を次の行へ送る。最後なら閉じる。戻り値：続いたか"""
@@ -118,7 +135,7 @@ class Rules:
             for k in np.flatnonzero(q < s.solid[:, 2] + r): p = s.solid[k, :2] + d[k] / max(q[k], 1e-6) * (s.solid[k, 2] + r)
         return p
 
-    def step(s, pos, dt, falling=False, interact=False, *, elapsed=None):
+    def step(s, pos, dt, falling=False, interact=False, *, elapsed=None, choice=None):
         """pos: 人物の場所 (x,y)、falling: 跳んで下りている間、interact: 調べる操作。戻り値：起きたこと"""
         ev = []; pos = np.asarray(pos, float); s.push = s.push * math.exp(-dt * 7)
         for q in s.talks:
@@ -129,7 +146,12 @@ class Rules:
             s.notice["left"] -= dt
             if s.notice["left"] <= 0: s.notice = None
         opened = False
-        if s.active_talk is not None:
+        opts = s.options()
+        if opts:
+            if choice is not None and s.state == "play":
+                ev.append(s.choose(choice))
+                opened = True
+        elif s.active_talk is not None:
             s.active_talk["left"] -= dt
             if interact or s.active_talk["left"] <= 0:
                 if s.advance_talk(): ev.append("talk"); opened = True
@@ -193,12 +215,15 @@ class Rules:
                 if not q["on"] or q["cooldown"] > 0 or (q["require_done"] and not s.done()): continue
                 if np.hypot(*(q["p"] - pos)) >= BODY + q["radius"]: continue
                 if not (q["auto"] or interact): continue
+                if not available(q, s.variables, s.visits): continue
                 if q["kind"] == "notice":
+                    s.visits[q["id"]] += 1
                     s.show_notice(q["lines"][0], q["duration"], q["speaker"]); s.talk_log.append(q["id"])
                     if q["once"]: q["on"] = False
                     else: q["cooldown"] = q["duration"] + 2.0
                     ev.append("notice")
                 elif s.active_talk is None and not opened:
+                    s.visits[q["id"]] += 1
                     s.active_talk = dict(id=q["id"], speaker=q["speaker"], lines=list(q["lines"]), index=0, left=q["duration"], duration=q["duration"]); s.talk_log.append(q["id"])
                     if q["once"]: q["on"] = False
                     else: q["cooldown"] = q["duration"] * len(q["lines"]) + 2.0
@@ -316,7 +341,7 @@ class Cast:
             p = s.parts["talk"]; v0, _ = s._talk_shape; n0 = len(v0); V = np.empty_like(p.V)
             for idx, q in enumerate(s.r.talks):
                 sl = slice(idx * n0, (idx + 1) * n0)
-                if not q["on"] or (q["require_done"] and not s.r.done()): V[sl] = gone; continue
+                if not q["on"] or (q["require_done"] and not s.r.done()) or not available(q, s.r.variables, s.r.visits): V[sl] = gone; continue
                 a = t * 1.5 + idx; c, d = math.cos(a), math.sin(a); M = np.array([[c, -d, 0], [d, c, 0], [0, 0, 1.]]); V[sl] = v0 @ M.T + [*q["p"], h(*q["p"]) + 1.15 + .08 * math.sin(t * 2.8 + idx)]
             R.add(p, V=V, recalc_normals=False, skip_weld=True)
 
@@ -371,7 +396,12 @@ def hud(r, size, hint=True):
                 text(sx + int(18 * u), ty, msg["speaker"], 24, gold)
                 ty += int(32 * u)
             text(x0 + int(24 * u), ty, msg["text"], 28, ink)
-            if msg["pages"] > 1:
+            opts = r.options()
+            if opts:
+                for j, opt in enumerate(opts):
+                    text(x0 + int(24*u) + j*(x1-x0)//2, y1-int(42*u),
+                         ("[B] ", "[N] ")[j] + opt["text"], 22, gold_hi)
+            elif msg["pages"] > 1:
                 text(x1 - int(22 * u), y1 - int(32 * u), f"{msg['page']}/{msg['pages']}", 18, crystal_hi, 1)
         else:
             text(w / 2, h * .80, msg["text"], 32, gold_hi, .5)
@@ -400,6 +430,6 @@ def hud(r, size, hint=True):
 
 def hud_key(r):
     msg = r.talk_text()
-    mk = None if msg is None else (msg["kind"], msg["speaker"], msg["text"], msg["page"], msg["pages"])
+    mk = None if msg is None else (msg["kind"], msg["speaker"], msg["text"], msg["page"], msg["pages"], msg.get("id"))
     pk = None if r.next_stage is None else (r.next_stage.get("target"), r.next_stage.get("label"))
     return r.life, r.got, r.beaten, r.state, None if r.left is None else math.ceil(r.left), "survive" in r.g["goal"] and math.ceil(r.g["goal"]["survive"] - r.time), r.done(), r.time < 2.5, mk, pk

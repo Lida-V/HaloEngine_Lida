@@ -1,0 +1,1 @@
+{"events":{"choice_a":[{"id":"rock","t":0,"out":[{"to":"sound","kind":"get","pan":0.8}]}],"choice_b":[{"id":"eye","t":3,"out":[{"to":"sound","kind":"get","pan":-1}]}]}}

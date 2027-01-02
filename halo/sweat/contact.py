@@ -342,7 +342,8 @@ class Contact:
                 writer.writeheader()
                 writer.writerows(data)
         if not verbose: return
-        payload = dict(skin_tri=drops.tri,film_kg=drops.film.kg,film_m=drops.film.thickness,
+        payload = dict(skin_tri=drops.tri,film_kg=drops.film.stored(),film_m=drops.film.thickness,
+                       chest_held_kg=drops.film.held,chest_face=-1 if drops.film.held_face is None else drops.film.held_face,
                        drop_face=drops.face,drop_weights=drops.weights,drop_kg=drops.mass,
                        air_seconds=drops.free,air_position=drops.air,air_velocity=drops.velocity)
         for index,(_,model) in enumerate(self.items):

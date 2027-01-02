@@ -70,6 +70,8 @@ class Impacts:
                 film.exported += take
                 self.picked += take
 
+        if getattr(drops,"pool_source",None):
+            drops.pool_source.intercept(drops,first,hits)
         if getattr(drops,"ground",None):
             drops.ground.resolve(drops,first,hits)
         for k,hit in enumerate(hits):

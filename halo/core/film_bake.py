@@ -67,6 +67,20 @@ def load(name, layout):
     return None
 
 
+def load_bytes(name):
+    """頂点数が解いた後で決まる疎な変形。ファイル長を上限で検査してから読む。"""
+    if not name:
+        return None
+    try:
+        size = (DIR / (name + ".bin")).stat().st_size - sha256().digest_size
+    except OSError:
+        return None
+    if not 0 < size <= MAX_ITEM:
+        return None
+    arrays = load(name, [((size,), "u1")])
+    return None if arrays is None else arrays[0]
+
+
 def _trim():
     # この保存先で作る名前だけを対象にする。書き込みのたびに一覧を調べない。
     rows = []

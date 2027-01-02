@@ -73,6 +73,9 @@ def load(place=None):
         size, ptr = ct.c_size_t, ct.c_void_p
         dll.hrs_raster.restype = ct.c_int64
         dll.hrs_raster.argtypes = [ptr, ptr, size, ptr, ptr, size, ptr, size, ptr, size, ptr, ptr]
+        if hasattr(dll, "hrs_rubble_vertices"):
+            dll.hrs_rubble_vertices.restype = ct.c_int64
+            dll.hrs_rubble_vertices.argtypes = [ptr, ptr, size, ptr, size, ptr, ptr]
     except (OSError, AttributeError) as e:
         raise Unavailable(f"Rust版を開けません: {type(e).__name__}") from e
     return dll
@@ -107,6 +110,20 @@ def _result(code):
         message = _ERRORS.get(code, f"不明な状態 {code}")
         raise (ValueError if code == -1 else RuntimeError)(f"Rust版: {message}")
     return code
+
+
+def rubble_vertices(dll, points, owners, states, origin):
+    """局所頂点と部材番号から、面の順を保ったまま世界座標を返す。"""
+    v = _array(points, np.float64, (None, 3))
+    ids = _array(owners, np.int64, (len(v),))
+    a = _array(states, np.float64, (None, 27))
+    o = _array(origin, np.float64, (3,))
+    dst = np.empty_like(v)
+    count = _result(dll.hrs_rubble_vertices(v.ctypes.data, ids.ctypes.data, len(v),
+                                            a.ctypes.data, len(a), o.ctypes.data, dst.ctypes.data))
+    if count != len(v):
+        raise RuntimeError("Rust版の破片の頂点数が一致しません")
+    return dst
 
 
 def raster(dll, points, normals, tri, mat, colors, light, size):
