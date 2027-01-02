@@ -1,7 +1,7 @@
 # Copyright (c) 2026-2027 Lida
 """4-digit semantic versioning (`MAJOR.MINOR.PATCH.BUILD`) for LidaHaloEngine.
 
-Single source of truth: repository root `VERSION` file (default fallback: `"1.0.0.0"`).
+Single source of truth: repository root `VERSION` file (default fallback: `"1.0.2.0"`).
 1st digit (`MAJOR`) changes are strictly locked and require explicit permission from Lida.
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 VERSION_FORMAT = "MAJOR.MINOR.PATCH.BUILD"
-DEFAULT_VERSION = "1.0.0.0"
+DEFAULT_VERSION = "1.0.2.0"
 _VERSION_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)\.(\d+)$")
 _ROOT = Path(__file__).resolve().parents[1]
 

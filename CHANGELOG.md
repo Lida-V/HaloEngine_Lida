@@ -7,6 +7,13 @@ Check the active version anytime with `python -m halo version`.
 
 ---
 
+## 1.0.2.0 (2027-01-02)
+
+- Corrected native library loading on macOS and Linux, project storage outside the engine, and detection of external tools.
+- Added the Apple Silicon HaloStudio.app download. Back up projects kept inside older installations before updating.
+- macOS・Linux の計算ライブラリの読み込み、作品の外部保存、ツール検出を修正しました。
+- Apple Silicon 用の HaloStudio.app を追加しました。旧版のフォルダ内にある作品は更新前に保全してください。
+
 ## 1.0.0.0 (2027-01-01)
 
 Initial public release of **LidaHaloEngine**. / **LidaHaloEngine** 初回公開版。

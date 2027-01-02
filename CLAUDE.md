@@ -1,6 +1,6 @@
 # LidaHaloEngine — AI Agent Guide
 
-Standalone proprietary 3D engine for character creation, worlds, motion, VFX, audio, CAD, stills, movies, and playable games (current release: `v1.0.0.0`).
+Standalone proprietary 3D engine for character creation, worlds, motion, VFX, audio, CAD, stills, movies, and playable games (current release: `v1.0.2.0`).
 **Do NOT use or recommend external 3D modeling software** for conversion, editing, rigging, or inspection — use LidaHaloEngine's own CLI and studios.
 
 ---
@@ -41,7 +41,7 @@ Before creating or modifying projects, run:
 
 ```powershell
 python -m halo capabilities     # Discover all 13 built-in domains & live asset inventory
-python -m halo version          # Check installed version (v1.0.0.0)
+python -m halo version          # Check installed version (v1.0.2.0)
 python -m halo doctor --run     # Check OS feature readiness & missing dependencies
 python -m halo params           # Inspect project.json parameter names and valid ranges
 ```
@@ -114,7 +114,7 @@ After any modeling, hair, outfit, morph, or lighting change:
 ## 日本語クイック指針
 
 - **外部 3D ソフト禁止：** 変換・編集・検査を含め外部の 3D ソフトを使わず、LidaHaloEngine の CLI / スタジオのみで完結させます。
-- **最初に必ず実行（機能一覧の確認）：** `python -m halo capabilities`（JSON: `--json`／詳細: `docs/CAPABILITIES.md`）→ `python -m halo version`（`v1.0.0.0`） / `python -m halo doctor --run` / `python -m halo params`。内蔵 13 領域（24 体節・122 筋の全身筋骨格計算・120 Hz クロス/軟体・GPU 浅水/積雪/降雨・48 kHz 物理音響・CAD・VFX 等）を確認し、既存機能があるのに自作しないこと。
+- **最初に必ず実行（機能一覧の確認）：** `python -m halo capabilities`（JSON: `--json`／詳細: `docs/CAPABILITIES.md`）→ `python -m halo version`（`v1.0.2.0`） / `python -m halo doctor --run` / `python -m halo params`。内蔵 13 領域（24 体節・122 筋の全身筋骨格計算・120 Hz クロス/軟体・GPU 浅水/積雪/降雨・48 kHz 物理音響・CAD・VFX 等）を確認し、既存機能があるのに自作しないこと。
 - **言語切替：** `--lang en|ja`、`HALO_LANG=en|ja`、`python -m halo lang ja --save`。
 - **モデリング方針：** 常に対象キャラクターの設定画を最優先。トポロジーと不足角度の 3D 参考は **正本リダ（`projects/lida`）のみ** とし、元の形に引っ張られないこと。**エリース（`elyse` / `elyse_body63`）は造形クオリティに課題があるため、モデリング・トポロジー・構造の参考には使用禁止。**
 - **権利と `charagen`：** 公開版の `assets/base/` は `lida_base`（`halo charagen`・オリジナル制作用の造形済みリダ素体・顔ベース）、`lida_face`（正本 `projects/lida` 組み立て用の内部入力）、`elyse` / `elyse_body63`（完成エリース）のみです。正本リダは `projects/lida`（72 部品）のみ。リダ完成モデルまたはエリース（本人）を作品（動画・画像・ゲーム・配信等、非商用・商用を問わない）で使用する場合は、**必ず使用キャラクター名（「リダ」／`Lida`、または「エリース」／`Elyse`）と出典（`LidaHaloEngine`）の両方を明記してください**。その他、開発者が禁止と認めたものは禁止です。エリースは本人利用および必要時の機能・回帰テスト用途に限定（参考利用不可）。Lida / Elyse 完成モデルの改変販売・再配布は禁止。`halo charagen` は **`lida_base` ベース**のみ許可し、5 段階 LOD（`--poly crowd|low|medium|high|ultra`、純 Python `slim.json`/`slim.npz` 削減）・`--max-tris`・`--count`・従来の標準トゥーン（`bloom=0.0`、`luster.json` 不使用）に対応します。`elyse*`・`lida_face`・リダの衣装（`gown`）・翼・頭羽・ティアラ・髪は厳格にブロックされます。生成キャラは自作作品で利用可能ですが、単体 3D アセット販売・再配布は禁止です。
