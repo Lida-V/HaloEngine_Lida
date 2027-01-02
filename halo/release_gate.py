@@ -58,13 +58,17 @@ def _check_legal_files(root):
         if "v2.0" not in txt:
             issues.append("LICENSE に v2.0 以降の更新ライセンス方針の記載がありません")
         if "作品制作" not in txt:
-            issues.append("LICENSE に「商用利用は作品制作に限る」方針の記載がありません")
+            issues.append("LICENSE に作品制作の商用利用方針の記載がありません")
+        if "独自ツール" not in txt or "組み込" not in txt:
+            issues.append("LICENSE に独自ツール組込利用の商用方針の記載がありません")
         if "出典" not in txt:
-            issues.append("LICENSE に組込アプリ開発時の出典記載義務がありません")
-        if "派生物" not in txt or "derivatives" not in txt.lower():
+            issues.append("LICENSE に組込ツール開発時の出典記載義務がありません")
+        if "派生物" not in txt or "derivative" not in txt.lower():
             issues.append("LICENSE にツール組み込みによる派生物の出典記載義務がありません")
-        if "販売" not in txt:
-            issues.append("LICENSE に組込ツール・アプリ販売禁止条項の記載がありません")
+        if "不要" not in txt or "not required" not in txt.lower():
+            issues.append("LICENSE に制作作品への出典記載不要の明記がありません")
+        if "再配布" not in txt and "転売" not in txt:
+            issues.append("LICENSE にエンジン本体そのままの再配布・転売禁止条項の記載がありません")
         if "リダ" not in txt or "キャラクター名" not in txt:
             issues.append("LICENSE にリダ使用時のキャラクター名明記義務がありません")
         if "開発者が禁止と認めた" not in txt:
@@ -73,7 +77,7 @@ def _check_legal_files(root):
         issues.append("THIRD_PARTY_LICENSES.txt が欠落または空です")
     if issues:
         return _check("legal_files", "法的ファイル確認（LICENSE / THIRD_PARTY_LICENSES）", "fail", " / ".join(issues))
-    return _check("legal_files", "法的ファイル確認（LICENSE / THIRD_PARTY_LICENSES）", "pass", "FANBOX支援特典・作品制作限定・出典義務（派生物含む）・組込販売禁止・リダ名明記義務・包括禁止条項・v2.0更新方針・第三者表記を確認")
+    return _check("legal_files", "法的ファイル確認（LICENSE / THIRD_PARTY_LICENSES）", "pass", "FANBOX支援特典・作品制作/独自ツール組込商用可・組込/派生物出典義務・制作作品出典不要・本体転売禁止・リダ名明記義務・包括禁止条項・v2.0更新方針・第三者表記を確認")
 
 
 def _check_release_audit(root):

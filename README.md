@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.1"><img src="https://img.shields.io/badge/release-v1.2.0.1-e2b86b?style=flat-square" alt="Release v1.2.0.1" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.2"><img src="https://img.shields.io/badge/release-v1.2.0.2-e2b86b?style=flat-square" alt="Release v1.2.0.2" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev"><img src="https://img.shields.io/badge/Official%20LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
@@ -43,7 +43,7 @@
 
 ## Why LidaHaloEngine?
 
-**LidaHaloEngine** (`v1.2.0.1`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
+**LidaHaloEngine** (`v1.2.0.2`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
 
 - **Zero External 3D App Dependencies** — Native C++ / Direct3D 11 on Windows, SDL_GPU on Linux &amp; macOS, and Python / NumPy / SciPy orchestration.
 - **Unified Coordinate Space** — Characters, multi-layer cloth, rigid-body destruction, GPU fluids, weather, optics, and 48 kHz acoustics all run together inside one consistent world.
@@ -74,7 +74,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # First step: list all 13 built-in domains & live inventory (zero deps!)
 python -m pip install -r requirements.txt
-python -m halo version          # Check installed version (1.2.0.1)
+python -m halo version          # Check installed version (1.2.0.2)
 python -m halo doctor --run     # Diagnose OS readiness & optional features
 ```
 
@@ -262,8 +262,9 @@ The movie exporter automatically writes `<output>.credits.txt` when required. Se
 - **Free Edition / Non-Commercial Use:** Download free from **GitHub** — **https://github.com/Lida-V/HaloEngine_Lida**
 - **Commercial Use:** Requires a **Personal** or **Corporate Commercial License** via official **FANBOX** — [https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)
   - A **1-time FANBOX contribution** covers all **`v1.x.y.z`** updates (`v2.0.0.0+` requires renewal; no recurring subscription required for v1.x).
-  - Commercial use is limited to **creating and using works** made with the engine (3D models, images, videos, audio, games, etc.).
-  - Applications and tools incorporating engine tools or modules, **as well as any derivatives resulting from embedding them** (derivative works, generated outputs, deliverables, etc.), **must clearly credit `LidaHaloEngine` as the source (whether non-commercial or commercial)**. Selling tools, applications, SDKs, or services incorporating the engine or its internal tools/modules remains prohibited even with a Commercial License.
+  - Commercial use covers both creating works AND incorporating/embedding engine tools or modules into custom tools, applications, or services (including commercial offering and sales) — allowed with a valid **Commercial License** (personal/corporate on FANBOX).
+  - **Creative works** made with the engine or embedded tools (images, videos, audio, games, original character works, etc.) do **NOT** require crediting `LidaHaloEngine` (except when using bundled completed models **Lida** or **Elyse** as herself, which requires both character name and `LidaHaloEngine`). **Custom tools, apps, services, and derivative tools/embedded software** incorporating engine tools or modules **MUST** clearly credit `LidaHaloEngine` (whether non-commercial or commercial, incl. sales).
+  - Redistributing, reselling, lending, or sublicensing the engine itself as-is (code, DLLs, shaders, bundled assets, samples, license patch files — wholesale repackaging without substantial custom-tool value) remains prohibited even with a Commercial License.
   - Using bundled **Lida** or **Elyse** in any work (free or commercial) requires crediting **both the character name (`"Lida"` / `"Elyse"`) and source (`LidaHaloEngine`)**.
   - Support is available via the **Discord support channel** for monthly FANBOX supporters. Because the free edition can be tested beforehand, **no refunds apply**.
   - Any other acts or uses deemed prohibited by the developer are prohibited.

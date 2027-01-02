@@ -7,6 +7,14 @@ Check the active version anytime with `python -m halo version`.
 
 ---
 
+## 1.2.0.2 (2027-01-02)
+
+- **Commercial Tool Embedding & Attribution Update:** Commercial use (with a valid Commercial License) now covers both creating works AND incorporating/embedding engine tools or modules into custom tools, applications, or services (including commercial offering and sales). **Creative works** themselves do **NOT** require crediting `LidaHaloEngine` (except when using bundled completed **Lida** or **Elyse** as herself, which requires both character name and `LidaHaloEngine`). **Custom tools, apps, services, and derivative tools/embedded software** incorporating engine tools or modules **MUST** clearly credit `LidaHaloEngine` (non-commercial or commercial, incl. sales). Redistributing, reselling, lending, or sublicensing the engine itself as-is remains prohibited even with a Commercial License.
+
+- **商用ライセンス（独自ツール組込・販売）および出典表記ルールの改定：** 有効な商用ライセンス保有時の商用利用に、作品制作に加えて**独自ツール・アプリ・サービスへのツール／モジュール組込利用・提供（有償提供・販売を含む）**が含まれることを明記しました。本エンジン（または組込ツール）を用いた一般の**制作作品**自体への出典（`LidaHaloEngine`）記載は**不要**（同梱完成モデル **リダ**／**エリース本人** 使用時のみキャラクター名＋`LidaHaloEngine` 必須）とし、ツールやモジュールを組み込んだ**独自ツール・アプリ・サービスおよびその派生物（派生ツール・組込ソフトウェア等）**は非商用・商用・有償販売を問わず**必ず出典（`LidaHaloEngine`）を明記**する規定に整理しました。エンジン本体そのままの再配布・転売・貸与・サブライセンスは引き続き禁止です。
+
+- **商用许可（自有工具集成与销售）及署名规则更新：** 持有有效商用许可证时，商用范围现已同时涵盖作品创作以及**将引擎工具或模块集成至自有工具、应用或服务中进行商用使用与提供（含付费提供与销售）**。一般**制作作品**本身**无需注明出处（`LidaHaloEngine`）**（仅在使用内置成品角色 **莉达** / **爱丽丝本人** 时须同时标注角色名与 `LidaHaloEngine`）；集成引擎工具或模块的**自有工具、应用、服务及其派生物（派生工具、嵌入式软件等）**无论非商用、商用或付费销售均**必须明确注明出处（`LidaHaloEngine`）**。原样再分发、转售、出借或再授权引擎本体仍被禁止。
+
 ## 1.2.0.1 (2027-01-02)
 
 - **Derivative Source Attribution:** Clarified that applications and tools incorporating engine tools or modules, **as well as any derivatives resulting from embedding them** (derivative works, generated outputs, deliverables, etc.), must clearly credit **`LidaHaloEngine`** as the source (whether non-commercial or commercial). Selling tools, applications, SDKs, or services incorporating the engine or its internal tools/modules remains prohibited even with a Commercial License.

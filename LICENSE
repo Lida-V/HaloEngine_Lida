@@ -23,9 +23,13 @@ English Terms
    - Personal Commercial License (個人商用ライセンス)
    - Corporate Commercial License (法人商用ライセンス)
 
-   A single contribution covers v1.x. Commercial use is limited to creating
-   and using works made with the engine, including 3D models, images, videos,
-   audio, and games.
+   A single contribution covers v1.x. Commercial use covers creating
+   and using works made with the engine (3D models, images, videos,
+   audio, games, etc.) as well as incorporating/embedding engine tools
+   or modules into your own custom tools, applications, or services
+   (including commercial offering and sales). Crediting LidaHaloEngine
+   is NOT required for creative works themselves (except when using
+   bundled completed models Lida or Elyse as herself, per Section 3).
 
    Version & update policy:
    - A v1 Commercial License includes all v1.x.y.z updates.
@@ -65,16 +69,23 @@ English Terms
      non-commercial or commercial), you must clearly credit both the
      character name (`"Lida"` / `"Elyse"`) and the source
      (`LidaHaloEngine`).
-   - Applications and tools incorporating engine tools or modules, as well
-     as any derivatives (including derivative works, generated outputs,
-     and deliverables resulting from incorporating or embedding those
-     tools or modules), must clearly credit LidaHaloEngine as the source
-     (whether non-commercial or commercial). Selling tools, applications,
-     SDKs, or services that incorporate the engine or its internal tools
-     or modules is prohibited, even with a Commercial License.
-   - Redistributing, reselling, lending, or sublicensing all or part of
-     the engine itself (code, DLLs, shaders, bundled assets, samples,
-     or license patch files).
+   - Applications, custom tools, and services incorporating engine tools
+     or modules, as well as any derivative tools or embedded software
+     resulting from incorporating or embedding those tools or modules,
+     must clearly credit LidaHaloEngine as the source (whether
+     non-commercial or commercial, including commercial distribution or
+     sales). Creative works themselves made with the engine or such tools
+     (images, videos, audio, games, original character works, etc.) do
+     NOT require crediting LidaHaloEngine (except when using bundled
+     completed models Lida or Elyse as herself, per Section 3).
+   - Commercial use (including commercial offering or sales) of custom
+     tools, applications, or services that incorporate engine tools or
+     modules requires a valid Commercial License under Section 2.
+   - Redistributing, reselling, lending, or sublicensing the engine
+     itself as-is (code, DLLs, shaders, bundled assets, samples, or
+     license patch files — including repackaging the engine wholesale
+     without substantial custom-tool value) is strictly prohibited,
+     even with a Commercial License.
    - Modifying completed Lida or Elyse models for resale or redistribution.
    - Using Elyse (`elyse` / `elyse_body63`) as a modeling, topology, or
      structural reference (due to modeling quality issues; use canonical
@@ -114,8 +125,12 @@ English Terms
    - 法人商用ライセンス（法人・団体向け商用ライセンス）
 
    FANBOXの1回の支援で v1.x を継続利用できます。
-   商用利用は、本ソフトウェアを用いて行う作品制作（3Dモデル・画像・
-   動画・音声・ゲーム等の生成成果物の制作・利用）に限ります。
+   商用利用には、本ソフトウェアを用いて行う作品制作（3Dモデル・画像・
+   動画・音声・ゲーム等）に加え、独自ツール・アプリケーション・サービス
+   等に本ソフトウェアのツール・モジュールを組み込んでの利用・提供
+   （有償提供・販売を含む）も含まれます（有効な商用ライセンスが必要です）。
+   なお、制作した一般の制作作品自体への出典（LidaHaloEngine）の記載は
+   不要です（同梱の完成モデル リダ・エリース本人を使用する場合を除く）。
 
    バージョン・アップデート方針:
    - v1 商用ライセンスには、v1.x.y.z の全アップデートが含まれます。
@@ -154,17 +169,22 @@ English Terms
      使用する場合は、必ず使用キャラクター名（「リダ」／`Lida`、または
      「エリース」／`Elyse`）と出典（`LidaHaloEngine`）の両方を明記して
      ください。
-   - 本ソフトウェア内のツールやモジュール等を組み込んだアプリ・ツール
-     開発を行う場合、ならびにツール・モジュール等の組み込みによる
-     派生物（派生作品・生成物・出力成果物等を含む）を公開・配布・
-     利用する場合は、非商用・商用を問わず必ず出典（LidaHaloEngine）
-     を記載してください。
-   - 本ソフトウェア自体、または内部ツール・モジュール自体を組み込んだ
-     別のツール・アプリケーション・SDK・サービスとして販売・有償提供
-     することは禁止します（商用ライセンス保有の有無を問いません）。
-   - 本ソフトウェア本体（コード、DLL、シェーダー、同梱素材、サンプル、
-     ライセンスパッチファイル）の全部または一部の再配布・転売・貸与・
-     サブライセンス
+   - 本ソフトウェア内のツールやモジュール等を組み込んだ独自ツール・
+     アプリ・サービス、ならびにツール・モジュール等の組み込みによる
+     派生物（派生ツール・組込ソフトウェア・プロダクト等）を公開・配布・
+     提供（非商用・商用・有償販売を含む）する場合は、必ず出典
+     （LidaHaloEngine）を記載してください。
+   - 本ソフトウェア（または組込ツール）を用いて制作した一般の制作作品
+     （画像・動画・音声・ゲーム・オリジナルキャラ作品等）自体への出典
+     （LidaHaloEngine）の記載は不要です（リダまたはエリース本人を
+     使用する場合を除く）。
+   - 商用ライセンス保有下であれば、独自ツール・アプリ・サービスに本エンジンの
+     ツールやモジュールを組み込んで商用利用・有償提供・販売することが
+     可能です（未取得での商用利用・有償提供・販売は禁止です）。
+   - エンジン本体そのまま（コード、DLL、シェーダー、同梱素材、サンプル、
+     ライセンスパッチファイル、または実質的な独自機能を伴わない丸ごとの
+     再配布・転売）の再配布・転売・貸与・サブライセンスは、商用ライセンス
+     保有の有無を問わず禁止します。
    - リダまたはエリースの完成モデルの改変物の販売・再配布
    - 造形クオリティ上の課題があるエリース（`elyse` / `elyse_body63`）を
      モデリング・トポロジー・構造の参考として使用すること
@@ -200,8 +220,11 @@ English Terms
    以下任一商用许可证：
    - 个人商用许可证（Personal Commercial License）
    - 企业商用许可证（Corporate Commercial License）
-   1 次赞助即可持续涵盖 v1.x 全部更新；商用范围限于使用本软件进行的
-   作品制作（3D 模型、图像、视频、音频、游戏等生成成果的制作与使用）。
+   1 次赞助即可持续涵盖 v1.x 全部更新。商用范围除使用本软件进行的作品
+   创作（3D 模型、图像、视频、音频、游戏等）外，亦包含将本软件的工具或
+   模块集成至自有工具、应用程序或服务中进行商用使用与提供（含付费提供
+   与销售，须持有有效商用许可证）。一般制作作品本身无需标注出处
+   （LidaHaloEngine），但使用内置完成角色莉达或爱丽丝本人时仍须按第 3 条署名。
    v2.0.0.0 及后续大版本需另行获取更新许可证。
 
 3. 内置完成角色（莉达 / 爱丽丝）与程序化生成角色
@@ -220,13 +243,16 @@ English Terms
      但禁止作为独立 3D 资产出售/再分发，亦禁止再分发或转售引擎本体。
 
 4. 署名与禁止事项
-   - 集成引擎内部工具或模块的应用/工具开发，以及因集成或嵌入该等工具/
-     模块所产生的任何衍生品（包括衍生作品、生成物与交付成果等），无论
-     非商用或商用，均必须明确注明出处（LidaHaloEngine）。
-   - 即使持有商用许可证，也禁止出售集成引擎本体或内部工具/模块的其他
-     工具、应用程序、SDK 或服务。
-   - 禁止再分发、转售、出借或再授权引擎本体（代码、DLL、着色器、内置
-     素材、示例、许可证补丁文件）。
+   - 集成引擎内部工具或模块的自有工具/应用/服务，以及因集成或嵌入该等
+     工具/模块所产生的派生物（派生工具、嵌入式软件与衍生产品等），无论
+     非商用、商用或付费销售，均必须明确注明出处（LidaHaloEngine）。
+   - 使用本软件（或集成工具）创作的一般制作作品本身（图像、视频、音频、
+     游戏、原创角色作品等）无需注明出处（LidaHaloEngine），使用莉达或
+     爱丽丝本人时除外。
+   - 持有商用许可证时，允许将引擎工具/模块集成至自有工具、应用或服务中
+     进行商用使用、付费提供或销售（未获授权严禁商用提供或销售）。
+   - 即使持有商用许可证，也禁止原样再分发、转售、出借或再授权引擎本体
+     （代码、DLL、着色器、内置素材、示例、许可证补丁文件）。
    - 禁止删除或篡改本文件、版权声明及第三方许可证声明
      （THIRD_PARTY_LICENSES.txt、LICENSES/、NOTICE.txt 等）。
    - 其他开发者认定禁止的行为。

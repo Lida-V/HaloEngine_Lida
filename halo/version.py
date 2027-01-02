@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 VERSION_FORMAT = "MAJOR.MINOR.PATCH.BUILD"
-DEFAULT_VERSION = "1.2.0.1"
+DEFAULT_VERSION = "1.2.0.2"
 _VERSION_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)\.(\d+)$")
 _ROOT = Path(__file__).resolve().parents[1]
 
