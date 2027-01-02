@@ -1,0 +1,25 @@
+name: Add verified Mac app to v1.2.0.0
+on:
+  push:
+    branches: [build/os10-publish-mac1200]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-studio
+          path: ready
+          github-token: ${{ github.token }}
+          run-id: 53274466814
+      - name: Check, attach and read back HaloStudio.app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/macos_dist/attach.py ready
