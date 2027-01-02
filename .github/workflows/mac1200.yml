@@ -1,0 +1,45 @@
+name: Verify HaloStudio macOS v1.2.0.0
+on:
+  push:
+    branches: [build/os10-mac1200]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the Apple Silicon build
+        run: |
+          uname -m
+          sw_vers
+          test "$(uname -m)" = arm64
+          command -v uv >/dev/null || brew install uv
+          uv python install 3.13.18
+          uv venv --managed-python --python 3.13.18 .venv
+          uv pip install --only-binary :all: -r requirements.txt numpy==2.6.0 scipy==1.18.1 Pillow==13.0.0
+          .venv/bin/python -c 'import sys,tkinter as t; print(sys.version,sys.base_prefix,t.Tcl().eval("info library"))'
+          brew install sdl3 molten-vk
+      - name: Fetch official source ZIP
+        run: |
+          curl --retry 3 -fsSL -O https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.2.0.0/LidaHaloEngine-v1.2.0.0-Release.zip
+          echo '88b75cdd04eb695800f4c34715abba19d79fb34737741210f485d6ff4faf2dd9  LidaHaloEngine-v1.2.0.0-Release.zip' | shasum -a 256 -c -
+      - name: Assemble, sign and test the relocated app
+        run: |
+          .venv/bin/python -u tools/macos_dist/build.py
+          shasum -a 256 LidaHaloEngine-v1.2.0.0-macOS-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-studio
+          path: |
+            LidaHaloEngine-v1.2.0.0-macOS-arm64.zip
+            minimum.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
