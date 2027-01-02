@@ -5,7 +5,7 @@
   python -m halo guide 演技                                 この環境で使える素材・体・性格・感情と、ガイドの場所
   python -m halo guide 演技 --example 名前 --out plan.json   ガイドの例を設計ファイルにする
 
-一覧は、文書からでなく今のコードと素材から作る。ガイドは目安で、検査や自動処理はここを読まない。
+一覧は、文書からでなく今のコードと素材から作る。人物制作の必須手順を案内する。検査や自動処理はこの文書を読まない。
 """
 import json
 import re
@@ -72,7 +72,7 @@ def acting():
 def run(topic=None, example=None, out=None):
     if topic is None:
         print("最初に全機能を確認：python -m halo capabilities（--json / --lang en|ja）\n")
-        print("ガイド（どれも目安です。従わなくてかまいません）\n")
+        print("人物制作は原則1部位1セッション。必須検査は python -m halo guide 人物 で確認します。演技のガイドは目安です。\n")
         for k, (f, t) in TOPICS.items():
             if (ROOT/f).is_file():
                 print(f"  python -m halo guide {k:<6}　{t}\n      {f}")
@@ -92,6 +92,17 @@ def run(topic=None, example=None, out=None):
         with Path(out).open("x", encoding="utf8") as f:          # あるファイルは書き換えない
             json.dump(found[example], f, ensure_ascii=False, indent=1)
         print(f"{out} に書きました。次：python -m halo motion-studio projects/sample --plan {out} --out work/新しい名前")
+        return None
+    if key == "人物":
+        print(f"ガイド：{path}")
+        print("""原則1部位1セッション。前回の引継.mdを読み、変更前の図と数値を残します。
+形状変更後は組み直し、次の命令とガイドの部位別検査を実行します。
+  python -m halo check <作品>
+  python -m halo mesh <作品>
+  python -m halo notes <作品> --spin
+  python -m halo rehearse <作品> --all --build --sheet <新しい出力先> --movie
+回転図と全身の動画を目視します。体の動きは利用者の実際の承認だけを --ok-body に記録し、服の動作確認へ進みます。
+数値と目視結果、図・動画の場所、残件、次の部位を引継.mdに記録します。未検査・不合格・承認待ちは未完了です。""")
         return None
     print(f"ガイド：{path}\n（目安です。従わなくてかまいません）\n")
     if key == "演技":
