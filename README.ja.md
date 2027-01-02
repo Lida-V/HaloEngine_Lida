@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.0"><img src="https://img.shields.io/badge/release-v1.2.0.0-e2b86b?style=flat-square" alt="Release v1.2.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.1"><img src="https://img.shields.io/badge/release-v1.2.0.1-e2b86b?style=flat-square" alt="Release v1.2.0.1" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev/?lang=ja"><img src="https://img.shields.io/badge/%E5%85%AC%E5%BC%8FLP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
@@ -43,7 +43,7 @@
 
 ## LidaHaloEngine とは
 
-**LidaHaloEngine**（`v1.2.0.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
+**LidaHaloEngine**（`v1.2.0.1`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
 
 - **外部 3D ソフト不要** — Windows は C++ / Direct3D 11、Linux・macOS は SDL_GPU、制御・計算は Python / NumPy / SciPy で動作します。
 - **同一座標空間での一貫計算** — キャラクター、多層衣装、剛体破壊、GPU 流体、気象、光学、48 kHz 音響をすべて同じ空間で連動させます。
@@ -74,7 +74,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # 最初に実行：全13領域の機能・収録アセット一覧（依存不要）
 python -m pip install -r requirements.txt
-python -m halo version          # 現在のバージョン確認 (1.2.0.0)
+python -m halo version          # 現在のバージョン確認 (1.2.0.1)
 python -m halo doctor --run     # OS ごとの利用可能機能・不足項目を診断
 ```
 
@@ -260,10 +260,10 @@ Windows・Linux・macOS 向けに C++ / C / Rust / HLSL ソースとビルドス
 ## ライセンス・商用利用（FANBOX）・Tripo パートナー特典
 
 - **無料版・非商用利用：** **GitHub** より無償で入手できます — **https://github.com/Lida-V/HaloEngine_Lida**
-- **商用利用：** 公式 **FANBOX** にて **個人商用ライセンス** または **法人商用ライセンス** の取得が必要です — **[https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)**
+- **商用利用：** 公式 **FANBOX** にて **個人商用ライセンス** または **法人商用ライセンス** の取得が必要です — [https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)
   - **1 回の支援**で **`v1.x.y.z`** の全アップデートが含まれます（**`v2.0.0.0` 以降**は別途更新。継続課金不要）。
   - 商用利用の範囲は本エンジンを用いた**作品制作**（3D モデル・画像・動画・音声・ゲーム等）に限ります。
-  - 内部ツール・モジュールを組み込んだアプリ・ツール開発は出典（**`LidaHaloEngine`**）の記載が必須です。**エンジン自体や内部ツール・モジュールを組み込んだ別ツール・アプリ・サービスの販売は禁止**です（商用ライセンスの有無を問いません）。
+  - エンジン内のツールやモジュール等を組み込んだアプリ・ツール開発を行う場合、および**ツール・モジュール等の組み込みによる派生物（派生作品・生成物・出力成果物等）**を公開・配布・利用する場合は、非商用・商用を問わず**必ず出典（`LidaHaloEngine`）を明記してください**。エンジン本体や内部ツール・モジュールを組み込んだ別ツール・アプリ・SDK・サービスの販売は商用ライセンス保有時も禁止です。
   - 同梱の **リダ（`Lida`）**・**エリース（`Elyse` 本人）** を作品で使用する際は（非商用・商用を問わず）、**キャラクター名と出典（`LidaHaloEngine`）の両方**を明記してください。
   - サポートは月額支援特典の **Discord サポートチャンネル** で提供しています。無料版で事前にお試しいただけるため、**返金はありません**。
   - その他、開発者が禁止と認めたものは禁止です。

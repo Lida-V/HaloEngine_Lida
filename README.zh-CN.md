@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.0"><img src="https://img.shields.io/badge/release-v1.2.0.0-e2b86b?style=flat-square" alt="Release v1.2.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.2.0.1"><img src="https://img.shields.io/badge/release-v1.2.0.1-e2b86b?style=flat-square" alt="Release v1.2.0.1" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <img src="https://img.shields.io/badge/lang-EN%20%7C%20JA%20%7C%20%E4%B8%AD%E6%96%87-3a8f6e?style=flat-square" alt="Languages EN | JA | 中文" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev/?lang=zh"><img src="https://img.shields.io/badge/%E5%AE%98%E6%96%B9LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
@@ -43,7 +43,7 @@
 
 ## 为什么选择 LidaHaloEngine？
 
-**LidaHaloEngine**（`v1.2.0.0`）将角色创作、世界构建、多物理场仿真、流体特效、空间音频、精密 CAD、影视制作以及独立游戏打包集成于**同一个自包含引擎**，同时面向交互式创作与 AI 编程智能体。
+**LidaHaloEngine**（`v1.2.0.1`）将角色创作、世界构建、多物理场仿真、流体特效、空间音频、精密 CAD、影视制作以及独立游戏打包集成于**同一个自包含引擎**，同时面向交互式创作与 AI 编程智能体。
 
 - **零外部 3D 软件依赖** — Windows 采用原生 C++ / Direct3D 11，Linux 与 macOS 采用 SDL_GPU，编排与计算基于 Python / NumPy / SciPy。
 - **统一坐标空间协同求解** — 角色、多层布料、刚体破坏、GPU 流体、天气、光学与 48 kHz 物理音频在同一世界空间中实时耦合。
@@ -73,7 +73,7 @@
 git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m pip install -r requirements.txt
-python -m halo version          # 查看当前版本 (1.2.0.0)
+python -m halo version          # 查看当前版本 (1.2.0.1)
 python -m halo doctor --run     # 检测当前系统就绪状态与可选功能
 ```
 
@@ -271,10 +271,10 @@ python -m halo morph ../LidaHaloProjects/my_character --reset                   
 ## 许可证、商用许可（FANBOX）与 Tripo 合作伙伴福利
 
 - **免费版 / 非商用：** 从 **GitHub** 免费获取 — **https://github.com/Lida-V/HaloEngine_Lida**
-- **商用许可：** 需通过官方 **FANBOX** 获取**个人商用许可证**或**企业商用许可证** — **[https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)**
+- **商用许可：** 需通过官方 **FANBOX** 获取**个人商用许可证**或**企业商用许可证** — [https://lida-vt.fanbox.cc/plans](https://lida-vt.fanbox.cc/plans)
   - **1 次赞助**即可持续涵盖全部 **`v1.x.y.z`** 更新（`v2.0.0.0+` 需更新许可证，v1.x 无需持续订阅）。
   - 商用范围限于使用本引擎进行的**作品制作**（3D 模型、图像、视频、音频、游戏等）。
-  - 集成引擎内部工具或模块的应用/工具必须注明来源 **`LidaHaloEngine`**；**即使持有商用许可证，也禁止出售集成引擎本体或内部工具/模块的其他工具、应用或服务。**
+  - 集成引擎内部工具或模块的应用/工具开发，以及**因集成或嵌入该等工具/模块所产生的任何衍生品（衍生作品、生成物与交付成果等）**，无论非商用或商用，**均必须明确注明出处（`LidaHaloEngine`）**。即使持有商用许可证，也禁止出售集成引擎本体或内部工具/模块的其他工具、应用、SDK 或服务。
   - 在任何作品（无论非商用或商用）中使用内置 **Lida（莉达）** 或 **Elyse（爱丽丝本人）** 时，必须同时注明**角色名与来源（`LidaHaloEngine`）**。
   - 月度赞助者可使用 **Discord 专属技术支持频道**。因可提前免费试用，赞助权益**不予退款**。
   - 其他开发者认定禁止的行为均在禁止之列。

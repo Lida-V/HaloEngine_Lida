@@ -65,10 +65,13 @@ English Terms
      non-commercial or commercial), you must clearly credit both the
      character name (`"Lida"` / `"Elyse"`) and the source
      (`LidaHaloEngine`).
-   - Applications and tools incorporating engine tools or modules must
-     credit LidaHaloEngine. Selling tools, applications, or services that
-     incorporate the engine or its internal tools or modules is prohibited,
-     even with a Commercial License.
+   - Applications and tools incorporating engine tools or modules, as well
+     as any derivatives (including derivative works, generated outputs,
+     and deliverables resulting from incorporating or embedding those
+     tools or modules), must clearly credit LidaHaloEngine as the source
+     (whether non-commercial or commercial). Selling tools, applications,
+     SDKs, or services that incorporate the engine or its internal tools
+     or modules is prohibited, even with a Commercial License.
    - Redistributing, reselling, lending, or sublicensing all or part of
      the engine itself (code, DLLs, shaders, bundled assets, samples,
      or license patch files).
@@ -152,10 +155,13 @@ English Terms
      「エリース」／`Elyse`）と出典（`LidaHaloEngine`）の両方を明記して
      ください。
    - 本ソフトウェア内のツールやモジュール等を組み込んだアプリ・ツール
-     開発を行う場合は、必ず出典（LidaHaloEngine）を記載してください。
+     開発を行う場合、ならびにツール・モジュール等の組み込みによる
+     派生物（派生作品・生成物・出力成果物等を含む）を公開・配布・
+     利用する場合は、非商用・商用を問わず必ず出典（LidaHaloEngine）
+     を記載してください。
    - 本ソフトウェア自体、または内部ツール・モジュール自体を組み込んだ
-     別のツール・アプリケーション・サービスとして販売することは禁止します
-     （商用ライセンス保有の有無を問いません）。
+     別のツール・アプリケーション・SDK・サービスとして販売・有償提供
+     することは禁止します（商用ライセンス保有の有無を問いません）。
    - 本ソフトウェア本体（コード、DLL、シェーダー、同梱素材、サンプル、
      ライセンスパッチファイル）の全部または一部の再配布・転売・貸与・
      サブライセンス
@@ -214,9 +220,11 @@ English Terms
      但禁止作为独立 3D 资产出售/再分发，亦禁止再分发或转售引擎本体。
 
 4. 署名与禁止事项
-   - 集成引擎内部工具或模块的应用/工具开发必须注明来源（LidaHaloEngine）。
+   - 集成引擎内部工具或模块的应用/工具开发，以及因集成或嵌入该等工具/
+     模块所产生的任何衍生品（包括衍生作品、生成物与交付成果等），无论
+     非商用或商用，均必须明确注明出处（LidaHaloEngine）。
    - 即使持有商用许可证，也禁止出售集成引擎本体或内部工具/模块的其他
-     工具、应用程序或服务。
+     工具、应用程序、SDK 或服务。
    - 禁止再分发、转售、出借或再授权引擎本体（代码、DLL、着色器、内置
      素材、示例、许可证补丁文件）。
    - 禁止删除或篡改本文件、版权声明及第三方许可证声明

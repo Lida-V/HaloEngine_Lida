@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "LidaHaloEngine v1.2.0.0 public release manifest",
+  "description": "LidaHaloEngine v1.2.0.1 public release manifest",
   "allow_globs": [
     ".gitignore",
     "VERSION",

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 VERSION_FORMAT = "MAJOR.MINOR.PATCH.BUILD"
-DEFAULT_VERSION = "1.2.0.0"
+DEFAULT_VERSION = "1.2.0.1"
 _VERSION_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)\.(\d+)$")
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,33 +22,33 @@ VERSION_RULES: dict[str, Any] = {
         "major": {
             "position": 1,
             "example": "X.0.0.0",
-            "en": "Breaking architectural/schema changes or commercial license generation shift (v1 -> v2). Resets minor/patch/build to 0. REQUIRES explicit approval from Lida.",
-            "ja": "破壊的変更または商用ライセンス世代移行（v1 -> v2）。下位3桁を 0 にリセット。Lida本人の明示的な許可が必須。",
-            "zh": "破坏性架构变更或商用许可证世代迁移（v1 -> v2）。后三位重置为 0。必须获得 Lida 本人的明确批准。",
+            "en": "Major overhaul, breaking architectural/schema changes, or commercial license generation shift (v1 -> v2). Resets minor/patch/build to 0. REQUIRES explicit approval from Lida.",
+            "ja": "大型刷新・破壊的変更または商用ライセンス世代移行（v1 -> v2）。下位3桁を 0 にリセット。Lida本人の明示的な許可が必須。",
+            "zh": "大型升级、破坏性架构/结构变更或商用许可证世代迁移（v1 -> v2）。后三位重置为 0。必须获得 Lida 本人的明确批准。",
             "requires_lida_approval": True,
         },
         "minor": {
             "position": 2,
             "example": "1.X.0.0",
-            "en": "Backward-compatible new features, CLI commands, Studio features, options, templates, or languages. Resets patch/build to 0.",
-            "ja": "後方互換の新機能・CLIコマンド・Studio機能・設定項目・テンプレート・言語追加。下位2桁を 0 にリセット。",
-            "zh": "向后兼容的新功能、CLI 命令、Studio 功能、配置项、模板或语言支持。后两位重置为 0。",
+            "en": "Adding minor brand-new features (e.g., new languages, a brand-new studio, or a new standalone subsystem/feature). Resets patch/build to 0.",
+            "ja": "軽微な「新規機能」の追加（新言語、まったく新しいスタジオ、新しい独立機能の追加など）。下位2桁を 0 にリセット。",
+            "zh": "新增轻量级“全新功能”（如新语言、全新工作室或新的独立功能/子系统）。后两位重置为 0。",
             "requires_lida_approval": False,
         },
         "patch": {
             "position": 3,
-            "example": "1.0.X.0",
-            "en": "Backward-compatible bug fixes, mesh/contact fixes, performance improvements, UI/i18n/error improvements. Resets build to 0.",
-            "ja": "後方互換の不具合修正・網目や接触修正・高速化・UI/多言語/エラー改善。最下位桁を 0 にリセット。",
-            "zh": "向后兼容的缺陷修复、网格/接触修正、性能优化以及 UI/多语言/错误提示改进。最末位重置为 0。",
+            "example": "1.2.X.0",
+            "en": "Updates, enhancements, UI/CLI integrations, performance improvements, or bug fixes to existing features. Resets build to 0.",
+            "ja": "既存機能の更新・改良・UI/CLI統合・性能改善・不具合修正。最下位桁を 0 にリセット。",
+            "zh": "现有功能的更新、改进、UI/CLI 整合、性能优化或缺陷修复。最末位重置为 0。",
             "requires_lida_approval": False,
         },
         "build": {
             "position": 4,
-            "example": "1.0.0.X",
-            "en": "Binary/shader rebuilds, doc/license/sample adjustments, or repackaging with no behavioral change.",
-            "ja": "挙動変更のないバイナリ/シェーダー再ビルド、ドキュメント/ライセンス/サンプル調整、再パッケージング。",
-            "zh": "不改变行为的二进制/着色器重建、文档/许可证/示例调整或重新打包。",
+            "example": "1.2.0.X",
+            "en": "Micro-fixes, binary/shader rebuilds, text/URL/doc/license tweaks, or ZIP repackaging with no feature changes.",
+            "ja": "細かな修正・バイナリ/シェーダー再ビルド・文言/URL/ドキュメント/ライセンス表記の微修正・ZIP再梱包。",
+            "zh": "细微修复、二进制/着色器重建、文案/URL/文档/许可证微调或 ZIP 重新打包（无功能变更）。",
             "requires_lida_approval": False,
         },
     },

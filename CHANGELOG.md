@@ -7,6 +7,17 @@ Check the active version anytime with `python -m halo version`.
 
 ---
 
+## 1.2.0.1 (2027-01-02)
+
+- **Derivative Source Attribution:** Clarified that applications and tools incorporating engine tools or modules, **as well as any derivatives resulting from embedding them** (derivative works, generated outputs, deliverables, etc.), must clearly credit **`LidaHaloEngine`** as the source (whether non-commercial or commercial). Selling tools, applications, SDKs, or services incorporating the engine or its internal tools/modules remains prohibited even with a Commercial License.
+- **4-Digit Versioning Policy Update:** Clarified `MINOR` = new features, `PATCH` = existing updates/fixes, `BUILD` = micro/doc/license tweaks.
+
+- **派生物の出典表記義務の明確化：** エンジン内のツールやモジュール等を組み込んだアプリ・ツール開発に加え、**ツール・モジュール等の組み込みによる派生物（派生作品・生成物・出力成果物等）**を公開・配布・利用する場合も、非商用・商用を問わず**必ず出典（`LidaHaloEngine`）を明記**する規定を明文化しました（エンジン本体や内部ツール・モジュールを組み込んだ別ツール・アプリ・SDK・サービスの販売は商用ライセンス保有時も禁止）。
+- **4 桁バージョン方針の明確化：** `MINOR`＝新機能追加、`PATCH`＝既存機能の更新・修正、`BUILD`＝微細な調整・文書/ライセンス更新。
+
+- **明确衍生品署名义务：** 除集成引擎内部工具或模块的应用/工具开发外，**因集成或嵌入该等工具/模块所产生的任何衍生品（衍生作品、生成物与交付成果等）**在公开、分发或使用时，无论非商用或商用，**均必须明确注明出处（`LidaHaloEngine`）**（即使持有商用许可证，仍禁止出售集成引擎本体或内部工具/模块的其他工具、应用、SDK 或服务）。
+- **明确 4 位版本号规则：** `MINOR`＝新增功能，`PATCH`＝现有功能更新与修复，`BUILD`＝微调、文档或授权条款更新。
+
 ## 1.2.0.0 (2027-01-02)
 
 - **Cloth Simulation Upgrade:** Bundled Windows `bin/halo_contact.dll` alongside Linux/macOS `libhalo_contact.so`/`.dylib` for zero-setup 3-OS native multi-layer cloth intersection solving; added **`halo cloth-action`** (pre-baked waist-local 60 Hz skirt sway cached in `play.cloth/` and spherically interpolated at 120 Hz for local-game action moves); added per-shot **`film_bake`** physics cache for hair, cloth, soft-body/skin-garment follow, VFX particles/gas, and 120 Hz fracture segments (instant re-renders on unchanged shots; Rust-accelerated rubble transform).
