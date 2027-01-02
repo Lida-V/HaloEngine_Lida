@@ -5,7 +5,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-COMMIT = "a9afc4f65386c6d1dfba17e07c6ce80ccf309941"
+COMMIT = "4b3596556d124c923eb4ac9b9eb6089c60260585"
 NAME = "LidaHaloEngine-v1.0.2.0"
 root = Path("engine-src")
 def git(*args):
@@ -16,6 +16,7 @@ assert not git("status", "--porcelain")
 version = NAME.split("-v")[1]
 assert (root/"VERSION").read_text().strip() == version == json.loads((root/"release_edition.json").read_text())["version"]
 assert (root/"CHANGELOG.md").read_text().split("\n## ", 1)[1].startswith(version+" ")
+assert "v"+version+" " in json.loads((root/"assets/release_manifest.json").read_text())["description"]
 paths = git("ls-files", "-z").decode().strip("\0").split("\0")
 assert len(paths) == 1933 and "engine/HaloStudio.sh" in paths
 assert not any(p.startswith((".github/workflows/", "work/", "tests/")) for p in paths)

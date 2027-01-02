@@ -9,7 +9,7 @@ import tempfile
 
 REPO = "Lida-V/HaloEngine_Lida"
 TAG = "v1.0.2.0"
-COMMIT = "a9afc4f65386c6d1dfba17e07c6ce80ccf309941"
+COMMIT = "4b3596556d124c923eb4ac9b9eb6089c60260585"
 SOURCE = f"LidaHaloEngine-{TAG}-Release.zip"
 MAC = f"LidaHaloEngine-{TAG}-macOS-arm64.zip"
 BASE = f"https://github.com/{REPO}/releases/download/{TAG}"
