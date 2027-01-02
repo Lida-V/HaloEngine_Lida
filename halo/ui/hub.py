@@ -59,8 +59,8 @@ def _engine_version():
         pass
     vf = ROOT / "VERSION"
     if vf.is_file():
-        return vf.read_text("utf-8").strip() or "1.0.0.0"
-    return "1.0.0.0"
+        return vf.read_text("utf-8").strip() or "unknown"
+    return "unknown"
 
 
 def _discover_projects():
