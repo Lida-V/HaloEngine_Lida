@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.0.0"><img src="https://img.shields.io/badge/release-v1.0.0.0-e2b86b?style=flat-square" alt="Release v1.0.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.2.0"><img src="https://img.shields.io/badge/release-v1.0.2.0-e2b86b?style=flat-square" alt="Release v1.0.2.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev/?lang=ja"><img src="https://img.shields.io/badge/%E5%85%AC%E5%BC%8FLP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
   <a href="https://lida-vt.fanbox.cc/plans"><img src="https://img.shields.io/badge/%E5%95%86%E7%94%A8%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9-FANBOX-ff675c?style=flat-square" alt="FANBOX Commercial License" /></a>
@@ -40,7 +40,7 @@
 
 ## LidaHaloEngine とは
 
-**LidaHaloEngine**（`v1.0.0.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
+**LidaHaloEngine**（`v1.0.2.0`）は、キャラクター制作・ワールド構築・マルチフィジックス・流体 VFX・空間音響・CAD・映像制作・単体ゲーム書き出しを **単一のエンジンに統合** した、人間にも AI エージェントにも扱いやすい独自 3D エンジンです。
 
 - **外部 3D ソフト不要** — Windows は C++ / Direct3D 11、Linux・macOS は SDL_GPU、制御・計算は Python / NumPy / SciPy で動作します。
 - **同一座標空間での一貫計算** — キャラクター、多層衣装、剛体破壊、GPU 流体、気象、光学、48 kHz 音響をすべて同じ空間で連動させます。
@@ -71,7 +71,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # 最初に実行：全13領域の機能・収録アセット一覧（依存不要）
 python -m pip install -r requirements.txt
-python -m halo version          # 現在のバージョン確認 (1.0.0.0)
+python -m halo version          # 現在のバージョン確認 (1.0.2.0)
 python -m halo doctor --run     # OS ごとの利用可能機能・不足項目を診断
 ```
 
@@ -79,13 +79,13 @@ python -m halo doctor --run     # OS ごとの利用可能機能・不足項目�
 
 ### macOS（Apple Silicon）
 
-[HaloStudio.app をダウンロード](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.0.0/LidaHaloEngine-v1.0.0.0-macOS-arm64.zip)（macOS 15.0 以降、Apple Silicon）。ZIP を展開し、HaloStudio.app を「アプリケーション」に移して開きます。Python・Tk・NumPy・SciPy・Pillow・SDL3・MoltenVK は同梱しています。MP4 の出力・検査には別途 FFmpeg と ffprobe が必要です。
+[HaloStudio.app をダウンロード](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip)（macOS 15.0 以降、Apple Silicon）。ZIP を展開し、HaloStudio.app を「アプリケーション」に移して開きます。Python・Tk・NumPy・SciPy・Pillow・SDL3・MoltenVK は同梱しています。MP4 の出力・検査には別途 FFmpeg と ffprobe が必要です。
 
 アドホック署名済みです。Apple の Developer ID 署名と公証は未実施のため、初回起動時に macOS がブロックする場合があります。[Apple の案内](https://support.apple.com/ja-jp/guide/mac-help/mh40616/mac)もご確認ください。新規作品の既定の保存先は書類フォルダ内の LidaHaloProjects です。旧版で作った作品は旧フォルダを削除する前に別の場所に保管してください。
 
 #### ソース版を使う場合
 
-Intel Mac 用の計算・描画ライブラリは含みません。修正前の v1.0.0.0 ZIP をお持ちの場合は、作品を別の場所に保管し、修正版の Release.zip または最新の main を新しいフォルダに展開してください。以下はその直下から実行します。Python 3.13（arm64、Tk 付き）と Homebrew がある場合の例です。
+Intel Mac 用の計算・描画ライブラリは含みません。修正前の v1.0.0.0 ZIP をお持ちの場合は、作品を別の場所に保管し、[v1.0.2.0 のソース ZIP](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-Release.zip) または最新の main を新しいフォルダに展開してください。以下はその直下から実行します。Python 3.13（arm64、Tk 付き）と Homebrew がある場合の例です。
 
 ```sh
 brew install sdl3 molten-vk ffmpeg

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.0.0"><img src="https://img.shields.io/badge/release-v1.0.0.0-e2b86b?style=flat-square" alt="Release v1.0.0.0" /></a>
+  <a href="https://github.com/Lida-V/HaloEngine_Lida/releases/tag/v1.0.2.0"><img src="https://img.shields.io/badge/release-v1.0.2.0-e2b86b?style=flat-square" alt="Release v1.0.2.0" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-8fb8f8?style=flat-square" alt="Platform Windows | macOS | Linux" />
   <a href="https://lida-halo-engine.bang-band-produce.workers.dev"><img src="https://img.shields.io/badge/Official%20LP-Visit%20Site-161920?style=flat-square&amp;labelColor=2a3140" alt="Official LP" /></a>
   <a href="https://lida-vt.fanbox.cc/plans"><img src="https://img.shields.io/badge/Commercial%20License-FANBOX-ff675c?style=flat-square" alt="FANBOX Commercial License" /></a>
@@ -40,7 +40,7 @@
 
 ## Why LidaHaloEngine?
 
-**LidaHaloEngine** (`v1.0.0.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
+**LidaHaloEngine** (`v1.0.2.0`) brings character authoring, world building, multi-physics simulation, fluid VFX, spatial acoustics, CAD, filmmaking, and standalone game packaging into **one self-contained engine** built for both interactive studios and AI coding agents.
 
 - **Zero External 3D App Dependencies** — Native C++ / Direct3D 11 on Windows, SDL_GPU on Linux &amp; macOS, and Python / NumPy / SciPy orchestration.
 - **Unified Coordinate Space** — Characters, multi-layer cloth, rigid-body destruction, GPU fluids, weather, optics, and 48 kHz acoustics all run together inside one consistent world.
@@ -71,7 +71,7 @@ git clone https://github.com/Lida-V/HaloEngine_Lida.git
 cd HaloEngine_Lida
 python -m halo capabilities     # First step: list all 13 built-in domains & live inventory (zero deps!)
 python -m pip install -r requirements.txt
-python -m halo version          # Check installed version (1.0.0.0)
+python -m halo version          # Check installed version (1.0.2.0)
 python -m halo doctor --run     # Diagnose OS readiness & optional features
 ```
 
@@ -79,13 +79,13 @@ Double-click **`HaloStudio.cmd`** (or run `python -m halo.ui.hub`) to open the m
 
 ### macOS (Apple Silicon)
 
-[Download HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.0.0/LidaHaloEngine-v1.0.0.0-macOS-arm64.zip) for Apple Silicon running macOS 15.0 or later. Unzip, move HaloStudio.app to Applications and open it. Python, Tk, NumPy, SciPy, Pillow, SDL3 and MoltenVK are included. MP4 export and verification require external FFmpeg and ffprobe.
+[Download HaloStudio.app](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-macOS-arm64.zip) for Apple Silicon running macOS 15.0 or later. Unzip, move HaloStudio.app to Applications and open it. Python, Tk, NumPy, SciPy, Pillow, SDL3 and MoltenVK are included. MP4 export and verification require external FFmpeg and ffprobe.
 
 The app carries an ad-hoc signature. It has no Developer ID signature or Apple notarization, so macOS may block the first launch. See [Apple Support](https://support.apple.com/guide/mac-help/mh40616/mac). New projects normally go to LidaHaloProjects in Documents. Back up any projects saved inside an older installation before removing it.
 
 #### Run from source
 
-Native compute and rendering libraries target arm64. If you have the original v1.0.0.0 ZIP, preserve your projects separately and unpack the corrected Release.zip or the latest main into a new directory. Run these commands from its root with arm64 Python 3.13 including Tk and Homebrew available.
+Native compute and rendering libraries target arm64. If you have the original v1.0.0.0 ZIP, preserve your projects separately and unpack the [v1.0.2.0 source ZIP](https://github.com/Lida-V/HaloEngine_Lida/releases/download/v1.0.2.0/LidaHaloEngine-v1.0.2.0-Release.zip) or the latest main into a new directory. Run these commands from its root with arm64 Python 3.13 including Tk and Homebrew available.
 
 ```sh
 brew install sdl3 molten-vk ffmpeg

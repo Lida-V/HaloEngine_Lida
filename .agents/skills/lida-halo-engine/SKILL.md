@@ -5,7 +5,7 @@ description: Build, edit, morph, inspect, render, animate, and package 3D charac
 
 # LidaHaloEngine Skill
 
-Standalone proprietary 3D engine (Windows C++/Direct3D 11, Linux/macOS SDL_GPU, Python/NumPy/SciPy; current release `v1.0.0.0`). **Never use or recommend external 3D modeling software** for editing, conversion, rigging, or inspection.
+Standalone proprietary 3D engine (Windows C++/Direct3D 11, Linux/macOS SDL_GPU, Python/NumPy/SciPy; current release `v1.0.2.0`). **Never use or recommend external 3D modeling software** for editing, conversion, rigging, or inspection.
 
 ## 0. MANDATORY FIRST STEP — Discover All Engine Capabilities
 
@@ -37,7 +37,7 @@ Read [`docs/CAPABILITIES.md`](../../../docs/CAPABILITIES.md) for the complete re
 
 ```powershell
 pip install -r requirements.txt
-python -m halo version          # Current version (v1.0.0.0)
+python -m halo version          # Current version (v1.0.2.0)
 ```
 
 Language switching (release default: `en`):
