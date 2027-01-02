@@ -102,7 +102,10 @@ def run(topic=None, example=None, out=None):
   python -m halo notes <作品> --spin
   python -m halo rehearse <作品> --all --build --sheet <新しい出力先> --movie
 回転図と全身の動画を目視します。体の動きは利用者の実際の承認だけを --ok-body に記録し、服の動作確認へ進みます。
-数値と目視結果、図・動画の場所、残件、次の部位を引継.mdに記録します。未検査・不合格・承認待ちは未完了です。""")
+数値と目視結果、図・動画の場所、残件、次の部位を引継.mdに記録します。未検査・不合格・承認待ちは未完了です。
+保存済みの動作検査から下書きを作る例（段は体または服、部位は部品名の一部）
+  python -m halo.rehearse.handoff <作品> --stage 服 --part 段4 --out <新規ファイル.md>
+省略時は画面表示。必要なら --report <last.json> で記録を指定し、図と承認は実際に確認して追記します。""")
         return None
     print(f"ガイド：{path}\n（目安です。従わなくてかまいません）\n")
     if key == "演技":
